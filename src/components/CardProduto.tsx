@@ -3,7 +3,7 @@ import { Produto, formatarPreco, emojiDaCategoria } from "@/data/catalogo";
 import { fotoDe } from "@/lib/fotos";
 import { temTamanho } from "@/data/adicionais";
 import { FotoProduto } from "@/components/FotoProduto";
-import { BotaoEditarProduto, BotaoPausarProduto, SetinhasProduto } from "@/components/EditarProduto";
+import { BotaoEditarProduto, BotaoPausarProduto, SetinhasProduto } from "@/components/AdminProduto";
 
 export function CardProduto({ produto }: { produto: Produto }) {
   const foto = produto.foto === undefined ? fotoDe(produto.slug) : produto.foto;
@@ -24,7 +24,7 @@ export function CardProduto({ produto }: { produto: Produto }) {
       ) : produto.selo === "novo" ? (
         <span className="card-selo card-selo-novo">Novo</span>
       ) : null}
-      <Link href={`/produto/${produto.slug}`} className="card-link">
+      <Link href={`/produto/${produto.slug}`} className="card-link" prefetch>
         <span className="card-foto" style={{ viewTransitionName: `foto-${produto.slug.replace(/[^a-z0-9-]/gi, "-")}` } as React.CSSProperties}>
           {foto ? <FotoProduto src={foto} alt={produto.nome} largura={92} altura={92} sizes="92px" /> : <span className="card-foto-emoji" aria-hidden="true">{emojiDaCategoria(produto.categoria)}</span>}
         </span>

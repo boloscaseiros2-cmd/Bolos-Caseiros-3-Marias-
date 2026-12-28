@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CardProduto } from "@/components/CardProduto";
 import { EstadoVazio } from "@/components/Estado";
-import { BotaoAdicionarProduto } from "@/components/EditarProduto";
+import { BotaoAdicionarProduto } from "@/components/AdminProduto";
 import { lerCatalogoServidor } from "@/lib/catalogo-servidor";
 import { ehAdminDaPagina } from "@/lib/admin-servidor";
 import { produtosPublicos } from "@/lib/produto-validacao";

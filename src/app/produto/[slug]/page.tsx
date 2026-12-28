@@ -7,7 +7,7 @@ import { fotoDe } from "@/lib/fotos";
 import { gruposDe } from "@/data/adicionais";
 import { MontarItem } from "@/components/MontarItem";
 import { FotoProduto } from "@/components/FotoProduto";
-import { BotaoEditarProduto } from "@/components/EditarProduto";
+import { BotaoEditarProduto } from "@/components/AdminProduto";
 import { lerCatalogoServidor } from "@/lib/catalogo-servidor";
 import { ehAdminDaPagina } from "@/lib/admin-servidor";
 

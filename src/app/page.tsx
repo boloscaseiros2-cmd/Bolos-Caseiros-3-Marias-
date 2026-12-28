@@ -7,7 +7,7 @@ import { HorarioLoja } from "@/components/HorarioLoja";
 import { StatusLoja } from "@/components/StatusLoja";
 import { EditarHorarioLoja } from "@/components/EditarHorarioLoja";
 import { DestaquesLeque } from "@/components/DestaquesLeque";
-import { BotaoAdicionarCategoria, BotaoAdicionarProduto, ControlesCategoria } from "@/components/EditarProduto";
+import { BotaoAdicionarCategoria, BotaoAdicionarProduto, ControlesCategoria } from "@/components/AdminProduto";
 import { lerCatalogoServidor } from "@/lib/catalogo-servidor";
 import { ehAdminDaPagina } from "@/lib/admin-servidor";
 import { produtosPublicos } from "@/lib/produto-validacao";
@@ -39,7 +39,7 @@ export default async function Inicio() {
         <StatusLoja />
         <div className="hero-marca">
           <a href="/" aria-label="Ir para a página inicial">
-            <img className="hero-logo" src={loja.logo} alt={`Logo ${loja.nome}`} />
+            <img className="hero-logo" src={loja.logo} alt={`Logo ${loja.nome}`} width={96} height={96} fetchPriority="high" />
           </a>
           <h1 id="titulo-loja" className="hero-titulo">{loja.nome}</h1>
         </div>

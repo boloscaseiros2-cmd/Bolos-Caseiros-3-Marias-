@@ -431,7 +431,7 @@ export function PaginaCarrinho() {
       ) : null}
 
       <div className="acoes-carrinho">
-        <Link href="/checkout" className="botao botao-principal botao-finalizar-brilho">Finalizar pedido</Link>
+        <Link href="/checkout" prefetch className="botao botao-principal botao-finalizar-brilho">Finalizar pedido</Link>
         <button type="button" className="botao botao-secundario" onClick={async () => { if (await confirmar("Esvaziar carrinho?", "Esvaziar", true)) limpar(); }}>
           Esvaziar carrinho
         </button>
