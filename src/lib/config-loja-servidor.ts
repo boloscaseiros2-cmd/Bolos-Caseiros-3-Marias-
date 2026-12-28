@@ -28,7 +28,11 @@ export type ConfigLojaServidor = {
   origem: "banco" | "codigo";
 };
 
+// Fresco por 15s; vencido, serve a cópia por até 60s renovando em
+// segundo plano (single-flight). Salvar zera o cache.
 const CACHE_MS = 15_000;
+const CACHE_VELHO_MS = 60_000;
+let atualizando: Promise<ConfigLojaServidor> | null = null;
 let cache: { valor: ConfigLojaServidor; expira: number } | null = null;
 
 function doCodigo(liberado: boolean): ConfigLojaServidor {
@@ -77,7 +81,23 @@ function configDaLinha(linha: Record<string, unknown>): ConfigLojaServidor {
 export async function lerConfigLojaServidor(
   opcoes?: { forcar?: boolean }
 ): Promise<ConfigLojaServidor> {
-  if (!opcoes?.forcar && cache && cache.expira > Date.now()) return cache.valor;
+  if (!opcoes?.forcar && cache) {
+    const agora = Date.now();
+    if (cache.expira > agora) return cache.valor;
+    if (cache.expira + CACHE_VELHO_MS > agora) {
+      if (!atualizando) {
+        atualizando = atualizarConfig().finally(() => { atualizando = null; });
+      }
+      return cache.valor;
+    }
+  }
+  if (!atualizando) {
+    atualizando = atualizarConfig().finally(() => { atualizando = null; });
+  }
+  return atualizando;
+}
+
+async function atualizarConfig(): Promise<ConfigLojaServidor> {
   let valor: ConfigLojaServidor;
   const sb = supabaseServidor();
   if (!sb) {

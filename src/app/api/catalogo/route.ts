@@ -18,5 +18,11 @@ export async function GET(req: Request) {
     );
   }
   const produtos = await lerCatalogoPublicoServidor();
-  return jsonApi({ ok: true, produtos });
+  // Catálogo público igual para todo mundo: a CDN guarda por 30s e
+  // serve a cópia enquanto renova (stale-while-revalidate), então
+  // visita repetida nem chama a função nem bate no Supabase.
+  return jsonApi(
+    { ok: true, produtos },
+    { headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=300" } }
+  );
 }

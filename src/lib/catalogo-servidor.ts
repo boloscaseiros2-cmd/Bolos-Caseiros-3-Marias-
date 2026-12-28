@@ -35,8 +35,15 @@ export type CatalogoServidor = {
   origem: "banco" | "codigo";
 };
 
-const CACHE_MS = 15_000;
+// Cache com stale-while-revalidate (performance, 28/12/2026): fresco
+// por 30s; vencido, continua servindo a cópia por até 5 min enquanto
+// UMA atualização roda em segundo plano (single-flight) — sob muita
+// gente simultânea, quase nenhuma visita espera o Supabase. Edição da
+// dona zera o cache (cache = null nas escritas) e aparece na hora.
+const CACHE_MS = 30_000;
+const CACHE_VELHO_MS = 5 * 60_000;
 let cache: { valor: CatalogoServidor; expira: number } | null = null;
+let atualizando: Promise<CatalogoServidor> | null = null;
 
 const COLUNAS = "slug,nome,categoria,preco,observacao,pendente,foto,pausado,destaque,selo,preco_antigo,ordem,grupos";
 // Antes dos SQL 011/012 as colunas novas não existem: lê sem elas.
@@ -82,14 +89,35 @@ function doCodigo(liberado: boolean): CatalogoServidor {
 export async function lerCatalogoServidor(
   opcoes?: { forcar?: boolean }
 ): Promise<CatalogoServidor> {
-  if (!opcoes?.forcar && cache && cache.expira > Date.now()) return cache.valor;
+  if (!opcoes?.forcar && cache) {
+    const agora = Date.now();
+    if (cache.expira > agora) return cache.valor;
+    if (cache.expira + CACHE_VELHO_MS > agora) {
+      // Vencido mas utilizável: serve já e renova em segundo plano.
+      if (!atualizando) {
+        atualizando = atualizarCatalogo().finally(() => { atualizando = null; });
+      }
+      return cache.valor;
+    }
+  }
+  if (!atualizando) {
+    atualizando = atualizarCatalogo().finally(() => { atualizando = null; });
+  }
+  return atualizando;
+}
+
+async function atualizarCatalogo(): Promise<CatalogoServidor> {
   let valor: CatalogoServidor;
   const sb = supabaseServidor();
   if (!sb) {
     valor = doCodigo(false);
   } else {
     try {
-      const r = await lerLinhasProdutos(sb);
+      // Produtos e categorias em paralelo, nunca em fila.
+      const [r, categorias] = await Promise.all([
+        lerLinhasProdutos(sb),
+        lerCategoriasBanco(sb),
+      ]);
       if (!r.ok) {
         // Tabela ainda não criada (404) ou outra falha: código manda.
         valor = doCodigo(false);
@@ -103,7 +131,6 @@ export async function lerCatalogoServidor(
         // Tabela existe mas está vazia (seed não rodou): edição
         // liberada, e até o seed entrar vale o catálogo do código —
         // cardápio vazio para o cliente, nunca.
-        const categorias = await lerCategoriasBanco(sb);
         valor = produtos.length
           ? { produtos, categorias, liberado: true, origem: "banco" }
           : { ...doCodigo(true), categorias };
