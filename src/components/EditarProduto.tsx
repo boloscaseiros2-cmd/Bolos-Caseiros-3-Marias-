@@ -620,9 +620,9 @@ export function BotaoPausarProduto({ produto }: { produto: Produto }) {
       className={`editar-produto-botao editar-produto-pausar${pausado ? " despausar" : ""}`}
       onClick={alternar}
       disabled={ocupado}
-      aria-label={`${produto.nome}: ${pausado ? "pausado, toque para ativar" : "ativo, toque para pausar"}`} aria-pressed={!pausado}
+      aria-label={`${produto.nome}: ${pausado ? "pausado, toque para deixar disponível" : "disponível, toque para pausar"}`} aria-pressed={!pausado}
     >
-      {ocupado ? "Aguarde…" : erro ? "Tentar de novo" : pausado ? "○ Pausado" : "● Ativo"}
+      {ocupado ? "Aguarde…" : erro ? "Tentar de novo" : pausado ? "○ Pausado" : "● Disponível"}
     </button>
   );
 }
