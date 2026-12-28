@@ -4,6 +4,7 @@ import Link from "next/link";
 import { formatarPreco } from "@/data/catalogo";
 import { linkPedido } from "@/lib/site";
 import { tocarSom } from "@/lib/sons";
+import { loja } from "@/config/loja";
 import { useCarrinho, substituirItens } from "@/components/Carrinho";
 import { guardarUltimoPedido } from "@/lib/repetir";
 import { revalidarItens } from "@/lib/preco";
@@ -495,6 +496,13 @@ export function PaginaCheckout() {
             Adicionar endereço
           </button>
         </div>
+        {modoEfetivo !== "balcao" ? (
+          <p className="alerta" role="status">
+            Na Entrega por Uber, é você quem chama o Uber para fazer a
+            retirada na loja e levar até você. Endereço da loja para
+            colocar no aplicativo: <strong>{loja.endereco}</strong>
+          </p>
+        ) : null}
         {logado && carregandoEnderecos ? (
           <p className="ajuda" role="status">Buscando seus endereços salvos…</p>
         ) : null}
@@ -633,7 +641,7 @@ export function PaginaCheckout() {
           <div><dt>Valor total</dt><dd>{formatarMoeda(valorAPagar)}</dd></div>
         </dl>
         {modoEfetivo !== "balcao" ? (
-          <p className="ajuda">Entrega por Uber: o valor do Uber é combinado pelo WhatsApp e não entra neste total.</p>
+          <p className="ajuda">Entrega por Uber: você chama o Uber para retirar na loja ({loja.endereco}) e o valor do Uber não entra neste total.</p>
         ) : null}
         <p className="valor-pagar">Valor a pagar: <strong>{formatarMoeda(valorAPagar)}</strong></p>
         {temPendente ? (
