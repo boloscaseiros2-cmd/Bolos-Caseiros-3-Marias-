@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, scrypt, timingSafeEqual } from "crypto";
 import { fetchComTimeout, TIMEOUT_LEITURA_MS } from "@/lib/fetch-timeout";
+import { normalizarUrlSupabase, limparValorEnv } from "@/lib/supabase/publico";
 
 // Conta do cliente do jeito que o Gustavo pediu: só nome, telefone e
 // senha. Sem e-mail, sem SMS, sem código de verificação.
@@ -41,13 +42,13 @@ export function telefoneEhAdmin(telefone: string): boolean {
 }
 
 export function supabaseServidor(): { url: string; chave: string } | null {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const chave = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = normalizarUrlSupabase(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const chave = limparValorEnv(process.env.SUPABASE_SERVICE_ROLE_KEY);
   if (!url || !chave) return null;
   if (/SEU-PROJETO|exemplo|ficticio/i.test(url) || /exemplo|ficticio/i.test(chave)) {
     return null;
   }
-  return { url: url.replace(/\/$/, ""), chave };
+  return { url, chave };
 }
 
 export function cabecalhosServidor(chave: string): Record<string, string> {
@@ -96,7 +97,7 @@ export const COOKIE_CONTA = "bm_conta";
 const SESSAO_DIAS = 30;
 
 function segredoSessao(): string | null {
-  const chave = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const chave = limparValorEnv(process.env.SUPABASE_SERVICE_ROLE_KEY);
   if (!chave || /exemplo|ficticio/i.test(chave)) return null;
   return createHmac("sha256", chave).update("sessao-conta-bolos-3-marias").digest("hex");
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { validarCelularBR, mascaraCelularBR } from "@/lib/telefone";
 import { limparCacheConta } from "@/lib/conta";
+import CampoSenha from "@/components/CampoSenha";
 
 // Entrar: só telefone + senha (sem e-mail, sem SMS, sem código).
 export default function Login() {
@@ -53,8 +54,8 @@ export default function Login() {
         </div>
         <div className="campo-grupo">
           <label className="rotulo" htmlFor="senha">Senha</label>
-          <input id="senha" className="campo" type="password" value={senha}
-            onChange={(e) => setSenha(e.target.value)} autoComplete="current-password" required />
+          <CampoSenha id="senha" autoComplete="current-password" value={senha}
+            onChange={setSenha} />
         </div>
         {erro ? <p className="erro" role="alert">{erro}</p> : null}
         <button type="submit" className="botao botao-principal" disabled={enviando}>

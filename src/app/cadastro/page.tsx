@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { validarCelularBR, mascaraCelularBR } from "@/lib/telefone";
 import { limparCacheConta } from "@/lib/conta";
+import CampoSenha from "@/components/CampoSenha";
 
 // Cadastro simples, do jeito que o Gustavo pediu: só nome, telefone
 // e senha. Sem e-mail, sem SMS, sem código de verificação. O número
@@ -71,8 +72,8 @@ export default function Cadastro() {
         </div>
         <div className="campo-grupo">
           <label className="rotulo" htmlFor="senha">Senha (mínimo 6 caracteres)</label>
-          <input id="senha" className="campo" type="password" autoComplete="new-password"
-            value={senha} maxLength={72} onChange={(e) => setSenha(e.target.value)} required />
+          <CampoSenha id="senha" autoComplete="new-password" value={senha}
+            maxLength={72} onChange={setSenha} />
         </div>
         <label className="opcao aceite-termos">
           <input type="checkbox" checked={aceite}

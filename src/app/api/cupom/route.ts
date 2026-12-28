@@ -6,6 +6,7 @@ import {
   limitarTaxaIdentificador, hashIdentidadeCliente,
 } from "@/lib/servidor-seguranca";
 import { fetchComTimeout, TIMEOUT_LEITURA_MS } from "@/lib/fetch-timeout";
+import { supabaseServidor } from "@/lib/conta-servidor";
 
 // Conferência de cupom no servidor. O cliente manda só o código e os itens
 // (slug, opções, quantidade): o subtotal é recalculado da fonte e o desconto
@@ -52,8 +53,9 @@ export async function POST(req: Request) {
     return jsonApi({ valido: false, erro: validados.erro }, { status: 400 });
   }
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const chave = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const sb = supabaseServidor();
+  const url = sb?.url;
+  const chave = sb?.chave;
   if (!url || !chave) {
     return jsonApi({ valido: false, erro: "Não foi possível conferir o cupom agora. Tente novamente em instantes." });
   }

@@ -6,7 +6,7 @@ import { MINIMO_PEDIDO, formatarMoeda } from "@/lib/entrega";
 import { loja } from "@/config/loja";
 import { lerStatusLojaServidor } from "@/lib/loja-servidor";
 import { mensagemLojaFechada } from "@/lib/loja-horario";
-import { clienteDaRequisicao } from "@/lib/conta-servidor";
+import { clienteDaRequisicao, supabaseServidor } from "@/lib/conta-servidor";
 import { validarCelularBR } from "@/lib/telefone";
 import {
   jsonApi, origemPermitida, escaparIlike, limitarTaxa, detectarArquivo, sha256Hex,
@@ -78,8 +78,9 @@ export async function POST(req: Request) {
     );
   }
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const chave = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const sb = supabaseServidor();
+  const url = sb?.url;
+  const chave = sb?.chave;
   if (!url || !chave) {
     return jsonApi({ ok: false, erro: "Não foi possível registrar o pedido agora." }, { status: 503 });
   }

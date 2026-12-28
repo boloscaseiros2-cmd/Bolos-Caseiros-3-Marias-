@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createHash, createHmac } from "crypto";
+import { normalizarUrlSupabase, limparValorEnv } from "@/lib/supabase/publico";
 
 // Helpers de segurança das rotas /api (somente servidor — nunca importar
 // de componente do navegador): origem, tamanho de payload, limite de taxa
@@ -166,8 +167,8 @@ function contarMemoria(chave: string, janelaSegundos: number, contar: boolean): 
 async function contarCompartilhado(
   chave: string, limite: number, janelaSegundos: number, contar: boolean
 ): Promise<number | null> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const chaveServico = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = normalizarUrlSupabase(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const chaveServico = limparValorEnv(process.env.SUPABASE_SERVICE_ROLE_KEY);
   if (!url || !chaveServico || Date.now() < rpcIndisponivelAte) return null;
   try {
     const r = await fetch(`${url}/rest/v1/rpc/registrar_tentativa`, {
