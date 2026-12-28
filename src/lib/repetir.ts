@@ -4,6 +4,7 @@
 // e o nome dele volta em `faltaram` para avisar o cliente.
 import { PRODUTOS } from "@/data/catalogo";
 import { revalidarItens } from "@/lib/preco";
+import { buscarCatalogoCliente } from "@/lib/catalogo-cliente";
 import { substituirItens, type ItemCarrinho } from "@/components/Carrinho";
 
 export type ItemRepetir = {
@@ -29,7 +30,8 @@ export async function repetirPedido(
   itens: ItemRepetir[]
 ): Promise<{ ok: boolean; faltaram: string[] }> {
   const porNome = new Map<string, string>();
-  for (const p of PRODUTOS) porNome.set(p.nome, p.slug);
+  const catalogo = (await buscarCatalogoCliente()) ?? PRODUTOS;
+  for (const p of catalogo) porNome.set(p.nome, p.slug);
 
   const faltaram: string[] = [];
   const candidatos: ItemCarrinho[] = [];

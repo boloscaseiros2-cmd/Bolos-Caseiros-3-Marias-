@@ -1,0 +1,350 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { CATEGORIAS, type Produto } from "@/data/catalogo";
+import { buscarConta } from "@/lib/conta";
+import { limparCacheCatalogo } from "@/lib/catalogo-cliente";
+
+// Edição inline de produto (fase B): botão "Editar" discreto em cada
+// card e "Adicionar produto" no fim de cada categoria, visíveis
+// SOMENTE para a dona logada como admin (telefone em ADMIN_TELEFONES,
+// conferido no servidor em toda chamada). A folha segue o design da
+// loja (mobile primeiro, mesma folha da fase A): nome, preço (ou
+// preço a confirmar), categoria, descrição, pausar/reativar
+// (esgotado — excluir nunca apaga) e trocar foto com prévia.
+// Salvar/confirmação/erro acontecem na própria folha; ao salvar, o
+// cardápio recarrega os dados sem sair da página nem perder o modo
+// edição. Quem não é admin não vê botão nenhum.
+
+function useAdmin(): boolean {
+  const [admin, setAdmin] = useState(false);
+  const conferir = useCallback(() => {
+    void buscarConta().then((c) => setAdmin(c?.admin === true));
+  }, []);
+  useEffect(() => {
+    conferir();
+    window.addEventListener("conta-mudou", conferir);
+    return () => window.removeEventListener("conta-mudou", conferir);
+  }, [conferir]);
+  return admin;
+}
+
+function precoParaTexto(preco: number | null): string {
+  return preco === null ? "" : preco.toFixed(2).replace(".", ",");
+}
+
+// "14,90" / "14.90" / "14" -> 14.9; vazio/inválido -> null.
+function textoParaPreco(texto: string): number | null {
+  const limpo = texto.trim().replace(/\s/g, "").replace(",", ".");
+  if (!limpo || !/^\d+(\.\d{1,2})?$/.test(limpo)) return null;
+  const valor = Number(limpo);
+  return Number.isFinite(valor) ? valor : null;
+}
+
+function FolhaProduto({
+  produto,
+  categoriaInicial,
+  fechar,
+}: {
+  produto: Produto | null; // null = produto novo
+  categoriaInicial: string;
+  fechar: () => void;
+}) {
+  const router = useRouter();
+  const [liberado, setLiberado] = useState<boolean | null>(null);
+  const [nome, setNome] = useState(produto?.nome ?? "");
+  const [categoria, setCategoria] = useState(produto?.categoria ?? categoriaInicial);
+  const [precoTexto, setPrecoTexto] = useState(precoParaTexto(produto?.preco ?? null));
+  const [aConfirmar, setAConfirmar] = useState(produto ? produto.preco === null : false);
+  const [descricao, setDescricao] = useState(produto?.observacao ?? "");
+  const [pausado, setPausado] = useState(produto?.pausado === true);
+  const [arquivo, setArquivo] = useState<File | null>(null);
+  const [previa, setPrevia] = useState<string | null>(produto?.foto ?? null);
+  const [salvando, setSalvando] = useState(false);
+  const [erro, setErro] = useState("");
+  const [salvo, setSalvo] = useState("");
+  const primeiroCampo = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === "Escape") fechar();
+    };
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  }, [fechar]);
+
+  useEffect(() => {
+    let vivo = true;
+    void fetch("/api/admin/produto", { cache: "no-store" })
+      .then((r) => r.json().catch(() => null))
+      .then((d) => {
+        if (vivo) setLiberado(d?.liberado === true);
+      })
+      .catch(() => {
+        if (vivo) setLiberado(false);
+      });
+    window.setTimeout(() => primeiroCampo.current?.focus(), 60);
+    return () => {
+      vivo = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!arquivo) return;
+    const url = URL.createObjectURL(arquivo);
+    setPrevia(url);
+    return () => URL.revokeObjectURL(url);
+  }, [arquivo]);
+
+  async function salvar(e: React.FormEvent) {
+    e.preventDefault();
+    setErro("");
+    setSalvo("");
+    if (nome.trim().length < 2) {
+      setErro("Informe o nome do produto.");
+      return;
+    }
+    const preco = aConfirmar ? null : textoParaPreco(precoTexto);
+    if (!aConfirmar && preco === null) {
+      setErro("Informe o preço (ex.: 14,90) ou marque preço a confirmar.");
+      return;
+    }
+    if (arquivo && arquivo.size > 5 * 1024 * 1024) {
+      setErro("A foto passa de 5 MB. Envie uma foto menor.");
+      return;
+    }
+    setSalvando(true);
+    try {
+      const r = await fetch("/api/admin/produto", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          slug: produto?.slug ?? null,
+          nome: nome.trim(),
+          categoria,
+          preco,
+          observacao: descricao.trim(),
+          pausado,
+        }),
+      });
+      const d = await r.json().catch(() => null);
+      if (!r.ok || !d?.ok) {
+        setErro(d?.erro ?? "Não foi possível salvar agora. Tente novamente.");
+        return;
+      }
+      const slug = String(d.produto?.slug ?? produto?.slug ?? "");
+      if (arquivo && slug) {
+        const forma = new FormData();
+        forma.set("slug", slug);
+        forma.set("foto", arquivo);
+        const rf = await fetch("/api/admin/produto/foto", {
+          method: "POST",
+          body: forma,
+        });
+        const df = await rf.json().catch(() => null);
+        if (!rf.ok || !df?.ok) {
+          // Produto salvou; só a foto não. Recado claro na folha e o
+          // cardápio já atualiza com o resto.
+          limparCacheCatalogo();
+          router.refresh();
+          setErro(df?.erro ?? "O produto foi salvo, mas a foto não subiu. Tente trocar a foto de novo.");
+          return;
+        }
+      }
+      limparCacheCatalogo();
+      setSalvo(
+        pausado
+          ? "Produto pausado. Ele saiu do cardápio do cliente."
+          : produto
+            ? "Produto salvo. O cardápio já está atualizado."
+            : "Produto adicionado ao cardápio."
+      );
+      router.refresh();
+      window.setTimeout(fechar, 1400);
+    } catch {
+      setErro("Sem conexão. Confira sua internet e tente novamente.");
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  return (
+    <div
+      className="editar-loja-fundo"
+      role="dialog"
+      aria-modal="true"
+      aria-label={produto ? `Editar ${produto.nome}` : "Adicionar produto"}
+      onClick={fechar}
+    >
+      <form
+        className="editar-loja-folha"
+        onClick={(e) => e.stopPropagation()}
+        onSubmit={salvar}
+        noValidate
+      >
+        <h2 className="editar-loja-titulo">
+          {produto ? "Editar produto" : "Adicionar produto"}
+        </h2>
+        {liberado === false && (
+          <p className="editar-loja-aviso" role="status">
+            A edição ainda não está liberada nesta loja. Assim que
+            liberar, salvar aqui passa a funcionar.
+          </p>
+        )}
+
+        <label className="editar-loja-campo">
+          <span>Nome do produto</span>
+          <input
+            ref={primeiroCampo}
+            type="text"
+            value={nome}
+            maxLength={120}
+            onChange={(e) => setNome(e.target.value)}
+            placeholder="Ex.: Bolo de cenoura"
+          />
+        </label>
+
+        <div className="editar-produto-preco">
+          <label className="editar-loja-campo">
+            <span>Preço (R$)</span>
+            <input
+              type="text"
+              inputMode="decimal"
+              value={precoTexto}
+              disabled={aConfirmar}
+              onChange={(e) => setPrecoTexto(e.target.value)}
+              placeholder="14,90"
+            />
+          </label>
+          <label className={`editar-loja-dia${aConfirmar ? " marcado" : ""}`}>
+            <input
+              type="checkbox"
+              checked={aConfirmar}
+              onChange={(e) => setAConfirmar(e.target.checked)}
+            />
+            Preço a confirmar
+          </label>
+        </div>
+
+        <label className="editar-loja-campo">
+          <span>Categoria</span>
+          <select
+            className="editar-produto-select"
+            value={categoria}
+            onChange={(e) => setCategoria(e.target.value)}
+          >
+            {CATEGORIAS.map((c) => (
+              <option key={c.slug} value={c.slug}>{c.nome}</option>
+            ))}
+          </select>
+        </label>
+
+        <label className="editar-loja-campo">
+          <span>Descrição</span>
+          <textarea
+            value={descricao}
+            maxLength={500}
+            rows={3}
+            onChange={(e) => setDescricao(e.target.value)}
+            placeholder="Ex.: Bolo caseiro de cenoura sem cobertura, aprox. 550g."
+          />
+          <small className="editar-loja-contador">{descricao.trim().length}/500</small>
+        </label>
+
+        <div className="editar-produto-foto">
+          {previa ? (
+            // Prévia local (arquivo escolhido ou foto atual): <img>
+            // comum, sem otimizador, para mostrar na hora.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={previa} alt="Foto do produto" width={84} height={84} />
+          ) : (
+            <span className="editar-produto-sem-foto">Sem foto</span>
+          )}
+          <label className="botao botao-secundario editar-produto-trocar-foto">
+            {previa ? "Trocar foto" : "Adicionar foto"}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              hidden
+              onChange={(e) => setArquivo(e.target.files?.[0] ?? null)}
+            />
+          </label>
+        </div>
+
+        <label className={`editar-loja-modo${pausado ? " marcado" : ""}`}>
+          <input
+            type="checkbox"
+            checked={pausado}
+            onChange={(e) => setPausado(e.target.checked)}
+          />
+          <span>
+            <strong>Pausado (esgotado)</strong>
+            <small>
+              Some do cardápio do cliente até você reativar. Nada é apagado.
+            </small>
+          </span>
+        </label>
+
+        {erro && <p className="editar-loja-erro" role="alert">{erro}</p>}
+        {salvo && <p className="editar-loja-salvo" role="status">{salvo}</p>}
+        <div className="editar-loja-botoes">
+          <button type="button" className="botao botao-secundario" onClick={fechar}>
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            className="botao botao-principal"
+            disabled={salvando || liberado === false}
+          >
+            {salvando ? "Salvando…" : "Salvar"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+export function BotaoEditarProduto({ produto }: { produto: Produto }) {
+  const admin = useAdmin();
+  const [aberta, setAberta] = useState(false);
+  const fechar = useCallback(() => setAberta(false), []);
+  if (!admin) return null;
+  return (
+    <>
+      <button
+        type="button"
+        className="editar-produto-botao"
+        onClick={() => setAberta(true)}
+        aria-haspopup="dialog"
+        aria-label={`Editar ${produto.nome}`}
+      >
+        Editar
+      </button>
+      {aberta && (
+        <FolhaProduto produto={produto} categoriaInicial={produto.categoria} fechar={fechar} />
+      )}
+    </>
+  );
+}
+
+export function BotaoAdicionarProduto({ categoria }: { categoria: string }) {
+  const admin = useAdmin();
+  const [aberta, setAberta] = useState(false);
+  const fechar = useCallback(() => setAberta(false), []);
+  if (!admin) return null;
+  return (
+    <>
+      <button
+        type="button"
+        className="editar-produto-adicionar"
+        onClick={() => setAberta(true)}
+        aria-haspopup="dialog"
+      >
+        + Adicionar produto
+      </button>
+      {aberta && (
+        <FolhaProduto produto={null} categoriaInicial={categoria} fechar={fechar} />
+      )}
+    </>
+  );
+}

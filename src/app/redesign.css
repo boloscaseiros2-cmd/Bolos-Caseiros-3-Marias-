@@ -666,3 +666,36 @@ body::before{content:"";position:fixed;inset:-40%;z-index:-1;pointer-events:none
 .editar-loja-botoes .botao{width:100%}
 @media(min-width:640px){.editar-loja-fundo{align-items:center}}
 @media(prefers-reduced-motion:reduce){.editar-loja-fundo,.editar-loja-folha{animation:none}}
+
+/* Edição inline de produto (fase B): botão Editar em cada card,
+   Adicionar produto no fim da categoria, selo Pausado e folha de
+   produto no design da loja, mobile primeiro — só a admin vê.
+   38. Folha de produto sobe da base (remover: apagar este bloco,
+   src/components/EditarProduto.tsx e os usos dele; a edição some e
+   o cardápio volta a ser só o do código/banco sem editar na tela). */
+.card-pausado{opacity:.72}
+.card-selo-pausado{display:inline-block;margin:2px 0 4px;padding:2px 10px;border-radius:999px;
+  background:#7a1f2b;border:1px solid #e5484d;color:#ffd7d7;font-size:.78rem;font-weight:800}
+.editar-produto-botao{display:block;width:calc(100% - 24px);min-height:44px;margin:0 12px 12px;
+  border-radius:999px;border:1px dashed rgba(232,179,75,.65);background:transparent;color:#e8b34b;
+  font:inherit;font-weight:800;font-size:.88rem;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.editar-produto-botao:active{transform:scale(.98);background:#e8b34b;color:#1d0f06}
+.editar-produto-adicionar{display:block;width:100%;min-height:52px;margin-top:12px;
+  border-radius:18px;border:1px dashed rgba(232,179,75,.65);background:rgba(55,32,15,.55);color:#e8b34b;
+  font:inherit;font-weight:800;font-size:1rem;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.editar-produto-adicionar:active{transform:scale(.985);background:#e8b34b;color:#1d0f06}
+.produto-info .editar-produto-botao{width:100%;margin:0 0 14px}
+.editar-produto-preco{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+.editar-produto-preco .editar-loja-campo{margin-bottom:14px}
+.editar-produto-preco .editar-loja-dia{margin-bottom:14px}
+.editar-produto-select{font:inherit;font-size:16px;min-height:48px;border-radius:14px;
+  border:1px solid #5a3a1c;background:#211207;color:#fdf3e3;padding:10px 12px;width:100%}
+.editar-produto-foto{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.editar-produto-foto img{width:84px;height:84px;object-fit:cover;border-radius:16px;
+  border:1px solid rgba(232,179,75,.35);background:#211207}
+.editar-produto-sem-foto{display:grid;place-items:center;width:84px;height:84px;border-radius:16px;
+  border:1px dashed #5a3a1c;background:#211207;color:#ecd9ba;font-weight:700;font-size:.85rem}
+.editar-produto-trocar-foto{display:inline-flex;align-items:center;min-height:48px;cursor:pointer}
+.editar-loja-campo input:disabled{opacity:.45}

@@ -1,5 +1,6 @@
 import { randomUUID, randomInt } from "crypto";
 import { revalidarItens, validarItensServidor } from "@/lib/preco";
+import { lerCatalogoServidor } from "@/lib/catalogo-servidor";
 import { descontoDoCupom } from "@/lib/cupons";
 import { MINIMO_PEDIDO, formatarMoeda } from "@/lib/entrega";
 import { loja } from "@/config/loja";
@@ -163,7 +164,8 @@ export async function POST(req: Request) {
   // catálogo ou sem opção obrigatória recusa o pedido inteiro abaixo.
   let revalidado;
   try {
-    revalidado = await revalidarItens(validados.itens);
+    const catalogo = await lerCatalogoServidor();
+    revalidado = await revalidarItens(validados.itens, catalogo.produtos);
   } catch {
     return jsonApi(
       { ok: false, erro: "Não foi possível registrar o pedido agora. Tente novamente em instantes." },

@@ -1,4 +1,4 @@
-import { clienteDaRequisicao } from "@/lib/conta-servidor";
+import { EDICAO_NAO_LIBERADA, exigirAdmin } from "@/lib/admin-servidor";
 import {
   lerConfigLojaServidor, salvarConfigLojaServidor,
 } from "@/lib/config-loja-servidor";
@@ -18,30 +18,6 @@ import {
 // rodado), salvar responde o recado amigável, sem detalhe técnico.
 
 const CORPO_MAX = 4 * 1024;
-const NAO_LIBERADA = "A edição ainda não está liberada nesta loja.";
-
-async function exigirAdmin(req: Request) {
-  const cliente = await clienteDaRequisicao(req).catch(() => null);
-  if (!cliente) {
-    return {
-      ok: false as const,
-      resposta: jsonApi(
-        { ok: false, erro: "Entre na sua conta para editar a loja." },
-        { status: 401 }
-      ),
-    };
-  }
-  if (!cliente.admin) {
-    return {
-      ok: false as const,
-      resposta: jsonApi(
-        { ok: false, erro: "Esta conta não pode editar a loja." },
-        { status: 403 }
-      ),
-    };
-  }
-  return { ok: true as const, cliente };
-}
 
 // Config atual para preencher a folha de edição + se já pode salvar.
 export async function GET(req: Request) {
@@ -86,7 +62,7 @@ export async function POST(req: Request) {
   }
   const salvou = await salvarConfigLojaServidor(validado.config);
   if (!salvou) {
-    return jsonApi({ ok: false, erro: NAO_LIBERADA }, { status: 503 });
+    return jsonApi({ ok: false, erro: EDICAO_NAO_LIBERADA }, { status: 503 });
   }
   return jsonApi({
     ok: true,

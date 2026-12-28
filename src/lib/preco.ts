@@ -1,4 +1,4 @@
-import { PRODUTOS } from "@/data/catalogo";
+import { PRODUTOS, type Produto } from "@/data/catalogo";
 import {
   gruposDe, grupoSemMinimo, precoComExtras, type Escolhas, type Grupo,
 } from "@/data/adicionais";
@@ -55,7 +55,7 @@ function quantidadeDe(x: Record<string, unknown>): number {
 
 // Valida as escolhas contra os grupos reais do produto: opção inexistente
 // sai, repetida sai e o limite de cada grupo é respeitado. O preço é sempre
-// recalculado da fonte (catálogo do código), nunca do navegador.
+// recalculado da fonte (catálogo do banco, fallback do código), nunca do navegador.
 // Com `exigirMinimos` (venda no servidor), grupo obrigatório (min > 0, os
 // mesmos mínimos da tela) sem o mínimo recusa o item com motivo próprio —
 // nenhum mínimo é inventado onde o grupo é opcional (min = 0).
@@ -108,17 +108,20 @@ function montarValidado(
 // observação. Produto fora do catálogo (apagado/renomeado) sai do carrinho.
 function normalizarItemDetalhado(
   bruto: unknown,
-  exigirMinimos = false
+  exigirMinimos = false,
+  catalogo: Produto[] = PRODUTOS
 ): MontagemValidada {
   if (!bruto || typeof bruto !== "object") return { motivo: "indisponivel" };
   const x = bruto as Record<string, unknown>;
   if (typeof x.slug !== "string") return { motivo: "indisponivel" };
 
-  const produto = PRODUTOS.find((p) => p.slug === x.slug);
+  // Pausado (esgotado) é indisponível para comprar, igual a produto
+  // fora do catálogo — nome/preço/grupos vêm sempre da fonte.
+  const produto = catalogo.find((p) => p.slug === x.slug && !p.pausado);
   if (!produto) return { motivo: "indisponivel" };
   return montarValidado(
     x, produto.slug, produto.nome, produto.preco,
-    gruposDe(produto.slug, produto.categoria),
+    produto.grupos ?? gruposDe(produto.slug, produto.categoria),
     produto.foto === undefined ? fotoDe(produto.slug) : produto.foto,
     exigirMinimos
   );
@@ -131,11 +134,14 @@ export function normalizarItem(bruto: unknown): ItemCarrinho[] {
 
 // Recalcula tudo a partir do catálogo. Usado ao finalizar o pedido: se
 // algum item sumiu ou o preço mudou, o cliente confere antes de enviar.
-// No servidor (/api/pedido, /api/cupom) é a
-// conferência que vale: mínimos obrigatórios dos grupos são impostos.
-// No navegador segue a mesma conta (a recusa final é sempre do servidor).
+// Fase B: no servidor, as rotas (/api/pedido, /api/cupom) passam o
+// catálogo do banco (lerCatalogoServidor, com fallback do código) e os
+// mínimos obrigatórios dos grupos são impostos — preço nunca vem do
+// navegador. No navegador, busca /api/catalogo com fallback para o
+// catálogo do código; a recusa final é sempre do servidor.
 export async function revalidarItens(
-  itens: ItemCarrinho[]
+  itens: ItemCarrinho[],
+  catalogoServidor?: Produto[]
 ): Promise<{
   itens: ItemCarrinho[];
   mudou: boolean;
@@ -143,11 +149,18 @@ export async function revalidarItens(
   semMinimo: string[];
 }> {
   const noServidor = typeof window === "undefined";
+  let catalogo = catalogoServidor;
+  if (!catalogo && !noServidor) {
+    // Import dinâmico: catalogo-cliente é do navegador e não pode
+    // entrar no pacote do servidor (e vice-versa).
+    const { buscarCatalogoCliente } = await import("@/lib/catalogo-cliente");
+    catalogo = (await buscarCatalogoCliente()) ?? undefined;
+  }
   const novos: ItemCarrinho[] = [];
   const removidos: string[] = [];
   const semMinimo: string[] = [];
   for (const i of itens) {
-    const r = normalizarItemDetalhado(i, noServidor);
+    const r = normalizarItemDetalhado(i, noServidor, catalogo);
     if ("item" in r) novos.push(r.item);
     else if (r.motivo === "sem-minimo") semMinimo.push(i.slug);
     else removidos.push(i.slug);

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import Link from "next/link";
 import { exemploObservacao, formatarPreco } from "@/data/catalogo";
-import { normalizarItem } from "@/lib/preco";
+import { revalidarItens } from "@/lib/preco";
 import { fotoDe } from "@/lib/fotos";
 import { FotoProduto } from "@/components/FotoProduto";
 import { confirmar } from "@/components/Confirmar";
@@ -21,13 +21,42 @@ export type ItemCarrinho = {
   foto?: string | null;
 };
 
+// Item guardado no aparelho, só conferido de forma (slug/nome/
+// quantidade/opções). Nome e preço guardados são só exibição: ao
+// abrir, useCarrinho recalcula tudo do catálogo (banco via
+// /api/catalogo, fallback código) e o servidor recalcula de novo no
+// pedido — produto novo/editado/pausado nunca some nem fica com
+// preço velho por causa do que estava guardado.
+function itemGuardado(bruto: unknown): ItemCarrinho[] {
+  if (!bruto || typeof bruto !== "object" || Array.isArray(bruto)) return [];
+  const x = bruto as Record<string, unknown>;
+  if (typeof x.slug !== "string" || !x.slug || x.slug.length > 120) return [];
+  const quantidade = Math.floor(Number(x.quantidade));
+  return [{
+    id: typeof x.id === "string" && x.id ? x.id : x.slug,
+    slug: x.slug,
+    nome: typeof x.nome === "string" ? x.nome.slice(0, 120) : x.slug,
+    preco: typeof x.preco === "number" && Number.isFinite(x.preco) && x.preco >= 0
+      ? x.preco
+      : null,
+    quantidade: Number.isFinite(quantidade)
+      ? Math.min(99, Math.max(1, quantidade))
+      : 1,
+    obs: typeof x.obs === "string" ? x.obs.slice(0, 250) : "",
+    montagem: Array.isArray(x.montagem)
+      ? x.montagem.filter((n): n is string => typeof n === "string").slice(0, 500)
+      : [],
+    foto: typeof x.foto === "string" ? x.foto : null,
+  }];
+}
+
 function ler(): ItemCarrinho[] {
   if (typeof window === "undefined") return [];
   try {
     const bruto = window.localStorage.getItem(CHAVE);
     if (!bruto) return [];
     const dados = JSON.parse(bruto);
-    return Array.isArray(dados) ? dados.flatMap((item: unknown) => normalizarItem(item)) : [];
+    return Array.isArray(dados) ? dados.flatMap(itemGuardado) : [];
   } catch {
     return [];
   }
@@ -61,8 +90,15 @@ export function useCarrinho() {
   useEffect(() => {
     setItens(ler());
     setCarregado(true);
-    // Itens guardados são recalculados do catálogo ao ler (ler()):
-    // nome/preço/opções atuais, item fora do catálogo sai.
+    // Recalcula os itens guardados do catálogo atual (banco via
+    // /api/catalogo, fallback código): nome/preço/opções de hoje,
+    // item pausado/fora do cardápio sai. Só grava se mudou.
+    const guardados = ler();
+    if (guardados.length) {
+      void revalidarItens(guardados).then((rev) => {
+        if (rev.mudou || rev.removidos.length) gravar(rev.itens);
+      }).catch(() => undefined);
+    }
     const aoMudar = () => setItens(ler());
     window.addEventListener("cardapio:carrinho-mudou", aoMudar);
     window.addEventListener("storage", aoMudar);

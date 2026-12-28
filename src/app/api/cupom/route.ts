@@ -1,4 +1,5 @@
 import { revalidarItens, validarItensServidor } from "@/lib/preco";
+import { lerCatalogoServidor } from "@/lib/catalogo-servidor";
 import { descontoDoCupom } from "@/lib/cupons";
 import {
   jsonApi, origemPermitida, lerCorpoJson, escaparIlike, limitarTaxa,
@@ -51,7 +52,8 @@ export async function POST(req: Request) {
   // Item fora do catálogo e mínimo obrigatório são impostos aqui.
   let revalidado;
   try {
-    revalidado = await revalidarItens(validados.itens);
+    const catalogo = await lerCatalogoServidor();
+    revalidado = await revalidarItens(validados.itens, catalogo.produtos);
   } catch {
     return jsonApi(
       { valido: false, erro: "Não foi possível conferir o cupom agora. Tente novamente em instantes." },

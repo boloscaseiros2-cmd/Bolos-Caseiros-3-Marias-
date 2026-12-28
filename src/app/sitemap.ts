@@ -1,10 +1,14 @@
 import type { MetadataRoute } from "next";
-import { CATEGORIAS, PRODUTOS } from "@/data/catalogo";
+import { CATEGORIAS } from "@/data/catalogo";
+import { lerCatalogoPublicoServidor } from "@/lib/catalogo-servidor";
 import { urlDoSite } from "@/lib/site";
 
-// Somente páginas públicas. Áreas privadas (conta, checkout, APIs)
-// ficam de fora.
-export default function sitemap(): MetadataRoute.Sitemap {
+// Somente páginas públicas (produto pausado fica de fora; catálogo do
+// banco com fallback do código). Áreas privadas (conta, checkout,
+// APIs) ficam de fora.
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = urlDoSite();
   const agora = new Date();
   const fixas = ["", "/busca", "/avaliacoes"].map((c) => ({
@@ -19,7 +23,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: "weekly" as const,
     priority: 0.7,
   }));
-  const prods = PRODUTOS.map((p) => ({
+  const produtos = await lerCatalogoPublicoServidor();
+  const prods = produtos.map((p) => ({
     url: `${base}/produto/${p.slug}`,
     lastModified: agora,
     changeFrequency: "weekly" as const,

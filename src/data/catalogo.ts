@@ -14,6 +14,11 @@
 // de tamanho — não inventar tamanhos/preços; completar quando a loja
 // passar os valores.
 // =====================================================================
+// Fase B: o catálogo editável mora no banco (supabase/008_produtos.sql,
+// seed destes 21 produtos) e é lido no servidor com fallback total
+// para esta lista — sem SQL/banco, vale o código, como sempre.
+
+import type { Grupo } from "@/data/adicionais";
 
 export type Categoria = {
   /** Identificador único na URL, sem espaços/acentos (ex.: "lanches"). */
@@ -46,6 +51,10 @@ export type Produto = {
    * ou URL pública. null/ausente = marcador com o emoji da categoria.
    */
   foto?: string | null;
+  /** true = pausado/esgotado: some para o cliente, admin vê com selo. */
+  pausado?: boolean;
+  /** Grupos vindos do banco (fase B); ausente = gruposDe do código. */
+  grupos?: Grupo[];
 };
 
 // A ordem desta lista é a ordem do trilho e das seções na página inicial.
@@ -329,10 +338,12 @@ export function correspondeBusca(termo: string, nome: string, categoriaNome: str
   return pontuarBusca(termo, nome, categoriaNome, observacao) >= 0;
 }
 
-export function buscar(termo: string): Produto[] {
+// Busca numa lista qualquer (catálogo do banco via /api/catalogo ou
+// o do código): mesma pontuação de sempre.
+export function buscarEm(produtos: Produto[], termo: string): Produto[] {
   if (!termo.trim()) return [];
   const nomeCategoria = new Map(CATEGORIAS.map((c) => [c.slug, c.nome]));
-  return PRODUTOS
+  return produtos
     .map((p) => ({ p, pontos: pontuarBusca(termo, p.nome, nomeCategoria.get(p.categoria) ?? p.categoria, p.observacao) }))
     .filter((x) => x.pontos >= 0)
     .sort((a, b) => b.pontos - a.pontos)
@@ -380,4 +391,8 @@ export function exemploObservacao(slug: string, categoria?: string): string {
     (categoria ? EXEMPLOS_OBSERVACAO_CATEGORIA[categoria] : undefined) ??
     "Ex.: algum capricho especial? Conta aqui"
   );
+}
+
+export function buscar(termo: string): Produto[] {
+  return buscarEm(PRODUTOS, termo);
 }

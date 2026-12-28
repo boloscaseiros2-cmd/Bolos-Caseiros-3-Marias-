@@ -270,3 +270,16 @@ página. Onde: `src/components/EditarHorarioLoja.tsx` e bloco
 `src/app/redesign.css`. Remover: apagar esse bloco CSS, o componente
 e o uso `<EditarHorarioLoja />` em `src/components/Cabecalho.tsx`
 (a edição some; o horário volta a ser só o da config do código).
+
+## 38. Folha de edição de produto sobe da base
+Botão "Editar" em cada card e "+ Adicionar produto" no fim de cada
+categoria (só para a dona logada como admin, telefone em
+`ADMIN_TELEFONES`) abrem a folha de produto subindo da base do
+celular, no mesmo movimento da folha de horário (37) e das
+confirmações da página: nome, preço, categoria, descrição, foto com
+prévia e pausar/reativar. Onde: `src/components/EditarProduto.tsx` e
+bloco `/* Edição inline de produto (fase B) ... 38. ... */` no fim de
+`src/app/redesign.css`. Remover: apagar esse bloco CSS, o componente
+e os usos dele em `CardProduto.tsx`, `src/app/page.tsx`,
+`src/app/categoria/[slug]/page.tsx` e `src/app/produto/[slug]/page.tsx`
+(a edição some; o cardápio segue lendo o banco/código como estiver).

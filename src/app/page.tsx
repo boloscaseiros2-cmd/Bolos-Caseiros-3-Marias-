@@ -1,20 +1,35 @@
-import { CATEGORIAS, PRODUTOS, formatarPreco } from "@/data/catalogo";
+import { CATEGORIAS, formatarPreco } from "@/data/catalogo";
 import { loja } from "@/config/loja";
 import { CardProduto } from "@/components/CardProduto";
 import { BuscaInline } from "@/components/BuscaInline";
 import { AvaliacoesHome } from "@/components/AvaliacoesHome";
 import { HorarioLoja } from "@/components/HorarioLoja";
 import { DestaquesLeque } from "@/components/DestaquesLeque";
+import { BotaoAdicionarProduto } from "@/components/EditarProduto";
+import { lerCatalogoServidor } from "@/lib/catalogo-servidor";
+import { ehAdminDaPagina } from "@/lib/admin-servidor";
+import { produtosPublicos } from "@/lib/produto-validacao";
 
 // Página inicial do cardápio: hero da loja, busca inline, trilho de
 // categorias e uma seção por categoria (ordem de src/data/catalogo.ts).
 // Catálogo inteiro já carregado ao abrir — sem revelação ao rolar.
 // Aberto/fechado é lido no navegador (useLoja) e conferido no servidor
 // no pedido/cupom, então cache nunca mostra status errado.
-export default function Inicio() {
+// Fase B: produtos vêm do banco (fallback total para o código);
+// pausado some para o cliente e a admin logada vê com selo "Pausado"
+// + botões de edição. Dinâmica porque depende de banco e de quem
+// está logado; o catálogo em si tem cache curto no servidor.
+export const dynamic = "force-dynamic";
+
+export default async function Inicio() {
+  const [{ produtos }, admin] = await Promise.all([
+    lerCatalogoServidor(),
+    ehAdminDaPagina(),
+  ]);
+  const visiveis = admin ? produtos : produtosPublicos(produtos);
   const grupos = CATEGORIAS
-    .map((c) => ({ ...c, itens: PRODUTOS.filter((p) => p.categoria === c.slug) }))
-    .filter((c) => c.itens.length);
+    .map((c) => ({ ...c, itens: visiveis.filter((p) => p.categoria === c.slug) }))
+    .filter((c) => c.itens.length || admin);
 
   return (
     <>
@@ -34,7 +49,7 @@ export default function Inicio() {
       {/* 36. Leque de fotos: destaques reais do catálogo em leque
           (DestaquesLeque.tsx), substituindo o carrossel 28. */}
       <DestaquesLeque
-        itens={PRODUTOS.filter((p) => p.foto).slice(0, 6).map((p) => ({
+        itens={produtosPublicos(produtos).filter((p) => p.foto).slice(0, 6).map((p) => ({
           slug: p.slug,
           nome: p.nome,
           preco: formatarPreco(p.preco),
@@ -56,6 +71,8 @@ export default function Inicio() {
           <ul className="grade-produtos">
             {c.itens.map((p) => <CardProduto key={p.slug} produto={p} />)}
           </ul>
+          {/* Só a admin logada vê (EditarProduto confere a conta). */}
+          <BotaoAdicionarProduto categoria={c.slug} />
         </section>
       ))}
 
