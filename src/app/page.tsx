@@ -4,6 +4,8 @@ import { CardProduto } from "@/components/CardProduto";
 import { BuscaInline } from "@/components/BuscaInline";
 import { AvaliacoesHome } from "@/components/AvaliacoesHome";
 import { HorarioLoja } from "@/components/HorarioLoja";
+import { StatusLoja } from "@/components/StatusLoja";
+import { EditarHorarioLoja } from "@/components/EditarHorarioLoja";
 import { DestaquesLeque } from "@/components/DestaquesLeque";
 import { BotaoAdicionarProduto } from "@/components/EditarProduto";
 import { lerCatalogoServidor } from "@/lib/catalogo-servidor";
@@ -34,6 +36,7 @@ export default async function Inicio() {
   return (
     <>
       <section className="hero" aria-labelledby="titulo-loja">
+        <StatusLoja />
         <div className="hero-marca">
           <a href="/" aria-label="Ir para a página inicial">
             <img className="hero-logo" src={loja.logo} alt={`Logo ${loja.nome}`} />
@@ -41,7 +44,7 @@ export default async function Inicio() {
           <h1 id="titulo-loja" className="hero-titulo">{loja.nome}</h1>
         </div>
         <p>{loja.slogan}</p>
-        <p>Horário: <strong><HorarioLoja /></strong></p>
+        <p>Horário: <strong><HorarioLoja /></strong> <EditarHorarioLoja /></p>
         <BuscaInline />
       </section>
 

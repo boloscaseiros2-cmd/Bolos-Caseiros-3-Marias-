@@ -870,3 +870,13 @@ html,body{overscroll-behavior-y:auto}
 /* Topo sem marca duplicada (28/12/2026): só carrinho + menu no
    canto superior direito; logo/nome ficam só no hero. */
 .cabecalho-so-acoes{justify-content:flex-end;padding-top:10px;padding-bottom:2px}
+/* Topo alinhado ao hero (28/12/2026): sem faixa de horário em cima
+   (horário só embaixo do slogan, no hero), sem linha vermelha fixa
+   — no topo fica só a barrinha que enche ao rolar (24). Carrinho e
+   três tracinhos alinhados ao canto superior do retângulo do hero,
+   sem espaço vazio flutuando. Selo Aberto no canto superior direito
+   do hero, em frente ao nome. */
+.cabecalho{box-shadow:none;border-bottom:0}
+.cabecalho-so-acoes{padding:8px 16px 4px}
+main.conteudo{padding-top:10px}
+.hero-status{position:absolute;top:16px;right:16px;z-index:2}

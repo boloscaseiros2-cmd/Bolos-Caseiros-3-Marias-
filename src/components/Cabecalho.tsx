@@ -3,10 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useCarrinho } from "@/components/Carrinho";
-import { horarioTextoLoja } from "@/config/loja";
 import { linkWhatsApp } from "@/lib/site";
-import { useLoja } from "@/lib/loja";
-import { EditarHorarioLoja } from "@/components/EditarHorarioLoja";
 import { buscarConta } from "@/lib/conta";
 import { tocarSom } from "@/lib/sons";
 
@@ -15,7 +12,6 @@ export function Cabecalho() {
   const [menu, setMenu] = useState(false);
   const rota = usePathname();
   const { quantidade } = useCarrinho();
-  const statusLoja = useLoja();
   const atual = (href: string) => (rota === href ? ("page" as const) : undefined);
   // Animação 5: sacola balança quando item entra (só quando a quantidade sobe).
   const [balancou, setBalancou] = useState(0);
@@ -71,18 +67,6 @@ export function Cabecalho() {
           </div>
         </div>
 
-        <div className="faixa-loja">
-          {statusLoja ? (
-            <span className={statusLoja.aberta ? "status-loja aberto" : "status-loja fechado"}>
-              <span className="ponto-status" aria-hidden="true" />
-              {statusLoja.aberta ? "Aberto" : "Fechado"}
-            </span>
-          ) : null}
-          <span>
-            Horário de funcionamento: <strong>{statusLoja ? statusLoja.horarioTexto : horarioTextoLoja}</strong>
-          </span>
-          <EditarHorarioLoja />
-        </div>
         <nav id="menu-principal" className={`menu${menu ? " menu-aberto" : ""}`} aria-label="Navegação principal">
           <Link href="/" aria-current={atual("/")} onClick={() => setMenu(false)}>Início</Link>
           <Link href="/#busca" onClick={() => setMenu(false)}>Pesquisar</Link>
