@@ -33,7 +33,7 @@ export default async function PaginaProduto({ params }: { params: Promise<{ slug
   ]);
   const produto = produtos.find((p) => p.slug === slug);
   if (!produto || (produto.pausado && !admin)) notFound();
-  const grupos = produto.grupos ?? gruposDe(produto.slug, produto.categoria);
+  const grupos = (produto.grupos?.length ? produto.grupos : gruposDe(produto.slug, produto.categoria));
   const aPartirDe = grupos.some((g) => g.definePreco);
 
   const categoria = CATEGORIAS.find((c) => c.slug === produto.categoria);

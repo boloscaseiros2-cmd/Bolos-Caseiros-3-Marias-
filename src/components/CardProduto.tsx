@@ -9,7 +9,7 @@ export function CardProduto({ produto }: { produto: Produto }) {
   const foto = produto.foto === undefined ? fotoDe(produto.slug) : produto.foto;
   // "A partir de" quando algum grupo define o preço (tamanho): grupos
   // do banco quando vieram, senão os do código.
-  const aPartirDe = produto.grupos
+  const aPartirDe = produto.grupos?.length
     ? produto.grupos.some((g) => g.definePreco)
     : temTamanho(produto.slug, produto.categoria);
   const emPromocao = produto.preco !== null && produto.precoAntigo != null

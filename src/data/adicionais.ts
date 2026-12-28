@@ -93,13 +93,13 @@ const POR_PRODUTO: Record<string, Grupo[]> = {
   "maracuja-brigadeiro": [tamanhoBolo(59.9, 68.9)],
   "maracuja-com-prestigio": [tamanhoBolo(59.9, 68.9)],
 
-  // Bolos Simples: pequeno no preço atual, grande R$ 34,90
-  // (Gustavo, 28/12/2026 — todos os bolos simples).
+  // Bolos Simples: pequeno no preço atual, grande R$ 34,90;
+  // milho e fubá com queijo grande R$ 36,90 (Gustavo, 28/12/2026).
   "bolo-de-cenoura": [tamanhoBolo(22.9, 34.9)],
   "bolo-de-chocolate": [tamanhoBolo(22.9, 34.9)],
-  "bolo-de-fuba-com-queijo": [tamanhoBolo(24.9, 34.9)],
+  "bolo-de-fuba-com-queijo": [tamanhoBolo(24.9, 36.9)],
   "bolo-de-laranja": [tamanhoBolo(22.9, 34.9)],
-  "bolo-de-milho": [tamanhoBolo(24.9, 34.9)],
+  "bolo-de-milho": [tamanhoBolo(24.9, 36.9)],
   "bolo-mesclado": [tamanhoBolo(22.9, 34.9)],
 
   // Bebidas

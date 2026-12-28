@@ -1,3 +1,4 @@
+import { emojiDaCategoria } from "@/lib/emoji-categoria";
 import { EDICAO_NAO_LIBERADA, exigirAdmin } from "@/lib/admin-servidor";
 import {
   excluirCategoriaServidor, lerCatalogoServidor,
@@ -55,9 +56,7 @@ export async function POST(req: Request) {
   if (nome.length < 2) {
     return jsonApi({ ok: false, erro: "Informe o nome da categoria." }, { status: 400 });
   }
-  const emoji = typeof lido.corpo.emoji === "string"
-    ? lido.corpo.emoji.trim().slice(0, 8)
-    : "";
+  const emoji = emojiDaCategoria(nome);
   const resultado = await salvarCategoriaServidor(nome, emoji);
   if (!resultado.ok) {
     return jsonApi(
@@ -99,9 +98,7 @@ export async function PATCH(req: Request) {
   if (!slugValido(lido.corpo.slug) || nome.length < 2) {
     return jsonApi({ ok: false, erro: "Informe o nome da categoria." }, { status: 400 });
   }
-  const emoji = typeof lido.corpo.emoji === "string"
-    ? lido.corpo.emoji.trim().slice(0, 8)
-    : "";
+  const emoji = emojiDaCategoria(nome);
   const ok = await renomearCategoriaServidor(lido.corpo.slug, nome, emoji);
   if (!ok) return jsonApi({ ok: false, erro: EDICAO_NAO_LIBERADA }, { status: 503 });
   return jsonApi({ ok: true });

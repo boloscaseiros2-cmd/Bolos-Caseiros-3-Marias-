@@ -121,7 +121,7 @@ function normalizarItemDetalhado(
   if (!produto) return { motivo: "indisponivel" };
   return montarValidado(
     x, produto.slug, produto.nome, produto.preco,
-    produto.grupos ?? gruposDe(produto.slug, produto.categoria),
+    (produto.grupos?.length ? produto.grupos : gruposDe(produto.slug, produto.categoria)),
     produto.foto === undefined ? fotoDe(produto.slug) : produto.foto,
     exigirMinimos
   );
