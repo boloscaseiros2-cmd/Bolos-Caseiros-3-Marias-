@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CATEGORIAS, type Produto } from "@/data/catalogo";
+import type { Grupo } from "@/data/adicionais";
 import { buscarConta } from "@/lib/conta";
 import { limparCacheCatalogo } from "@/lib/catalogo-cliente";
 
@@ -58,6 +59,9 @@ function FolhaProduto({
   const [aConfirmar, setAConfirmar] = useState(produto ? produto.preco === null : false);
   const [descricao, setDescricao] = useState(produto?.observacao ?? "");
   const [pausado, setPausado] = useState(produto?.pausado === true);
+  const [grupos, setGrupos] = useState<Grupo[]>(() =>
+    (produto?.grupos ?? []).map((g) => ({ ...g, opcoes: g.opcoes.map((o) => ({ ...o })) }))
+  );
   const [arquivo, setArquivo] = useState<File | null>(null);
   const [previa, setPrevia] = useState<string | null>(produto?.foto ?? null);
   const [salvando, setSalvando] = useState(false);
@@ -125,6 +129,15 @@ function FolhaProduto({
           preco,
           observacao: descricao.trim(),
           pausado,
+          grupos: grupos
+            .map((g) => ({
+              ...g,
+              titulo: g.titulo.trim(),
+              opcoes: g.opcoes
+                .map((o) => ({ nome: o.nome.trim(), ...(o.preco !== undefined ? { preco: o.preco } : {}) }))
+                .filter((o) => o.nome),
+            }))
+            .filter((g) => g.titulo && g.opcoes.length > 0),
         }),
       });
       const d = await r.json().catch(() => null);
@@ -269,6 +282,71 @@ function FolhaProduto({
               onChange={(e) => setArquivo(e.target.files?.[0] ?? null)}
             />
           </label>
+        </div>
+
+
+        <div className="editar-grupos">
+          <span className="editar-grupos-titulo">Tamanhos e complementos</span>
+          {grupos.map((g, gi) => (
+            <div key={gi} className="editar-grupo">
+              <div className="editar-grupo-cabeca">
+                <input type="text" value={g.titulo} maxLength={60} aria-label="Nome do grupo"
+                  onChange={(e) => setGrupos(grupos.map((x, i) => i === gi ? { ...x, titulo: e.target.value } : x))} />
+                <button type="button" className="botao botao-remover"
+                  onClick={() => setGrupos(grupos.filter((_, i) => i !== gi))}>Excluir grupo</button>
+              </div>
+              <label className="editar-grupo-opcao">
+                <input type="checkbox" checked={g.min >= 1}
+                  onChange={(e) => setGrupos(grupos.map((x, i) => i === gi ? { ...x, min: e.target.checked ? 1 : 0 } : x))} />
+                Obrigatório escolher
+              </label>
+              <label className="editar-grupo-opcao">
+                <input type="checkbox" checked={g.definePreco === true}
+                  onChange={(e) => setGrupos(grupos.map((x, i) => i === gi ? { ...x, definePreco: e.target.checked || undefined } : x))} />
+                O preço da opção é o preço do produto (tamanho)
+              </label>
+              {g.opcoes.map((o, oi) => (
+                <div key={oi} className="editar-grupo-linha">
+                  <input type="text" value={o.nome} maxLength={60} placeholder="Ex.: Grande (G)" aria-label="Nome da opção"
+                    onChange={(e) => setGrupos(grupos.map((x, i) => i === gi
+                      ? { ...x, opcoes: x.opcoes.map((y, j) => j === oi ? { ...y, nome: e.target.value } : y) } : x))} />
+                  <input type="text" inputMode="decimal" aria-label="Preço da opção" placeholder="0,00"
+                    value={o.preco === undefined ? "" : String(o.preco).replace(".", ",")}
+                    onChange={(e) => {
+                      const v = textoParaPreco(e.target.value);
+                      setGrupos(grupos.map((x, i) => i === gi
+                        ? { ...x, opcoes: x.opcoes.map((y, j) => j === oi ? { nome: y.nome, ...(v !== null ? { preco: v } : {}) } : y) } : x));
+                    }} />
+                  <button type="button" className="botao botao-remover" aria-label="Excluir opção"
+                    onClick={() => setGrupos(grupos.map((x, i) => i === gi
+                      ? { ...x, opcoes: x.opcoes.filter((_, j) => j !== oi) } : x))}>×</button>
+                </div>
+              ))}
+              <button type="button" className="botao botao-secundario"
+                onClick={() => setGrupos(grupos.map((x, i) => i === gi
+                  ? { ...x, opcoes: [...x.opcoes, { nome: "" }] } : x))}>
+                + Adicionar opção
+              </button>
+            </div>
+          ))}
+          <div className="editar-grupos-botoes">
+            <button type="button" className="botao botao-secundario"
+              onClick={() => setGrupos([...grupos, {
+                id: `tamanho-${Date.now()}`, titulo: "Escolha o tamanho", min: 1, max: 1,
+                tipo: "unica", definePreco: true,
+                opcoes: [{ nome: "Pequeno (P)" }, { nome: "Grande (G)" }],
+              }])}>
+              + Tamanhos P e G
+            </button>
+            <button type="button" className="botao botao-secundario"
+              onClick={() => setGrupos([...grupos, {
+                id: `complementos-${Date.now()}`, titulo: "Complementos", min: 0, max: 10,
+                tipo: "quantidade", opcoes: [{ nome: "" }],
+              }])}>
+              + Complementos
+            </button>
+          </div>
+          <small>Preço vazio na opção = sem custo extra. Em tamanho, preencha o preço de cada um.</small>
         </div>
 
         <label className={`editar-loja-modo${pausado ? " marcado" : ""}`}>

@@ -884,3 +884,14 @@ main.conteudo{padding-top:10px}
    digitar continuam selecionáveis/editáveis normalmente. */
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text}
+
+/* Editor de tamanhos/complementos na folha do produto (admin) */
+.editar-grupos{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.editar-grupos-titulo{font-weight:700}
+.editar-grupo{border:1px solid var(--borda,#5a3a22);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.editar-grupo-cabeca,.editar-grupo-linha{display:flex;gap:8px;align-items:center}
+.editar-grupo-cabeca input,.editar-grupo-linha input:first-child{flex:1;min-width:0}
+.editar-grupo-linha input:nth-child(2){width:84px}
+.editar-grupo input[type="text"]{padding:10px;border-radius:10px;border:1px solid var(--borda,#5a3a22);background:rgba(0,0,0,.25);color:inherit}
+.editar-grupo-opcao{display:flex;gap:8px;align-items:center;font-size:.88rem}
+.editar-grupos-botoes{display:flex;gap:8px;flex-wrap:wrap}

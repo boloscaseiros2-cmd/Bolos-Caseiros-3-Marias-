@@ -15,7 +15,7 @@ import {
 // Sem banco/tabela (SQL ainda não rodado), salvar responde o recado
 // amigável, sem detalhe técnico.
 
-const CORPO_MAX = 8 * 1024;
+const CORPO_MAX = 32 * 1024;
 
 // A folha de edição pergunta se já pode salvar (tabela existe?).
 export async function GET(req: Request) {

@@ -107,8 +107,7 @@ export default function Conta() {
         <p className="estado-texto">
           Entre na sua conta para acompanhar cada pedido de pertinho e, depois
           que ele for finalizado, deixar sua avaliação. Ainda não tem conta?
-          Criar é rapidinho — e o cardápio continua aberto para você, com ou
-          sem cadastro.
+          Criar é rapidinho.
         </p>
         {ultimoAparelho.length > 0 ? (
           <div className="acoes-carrinho">

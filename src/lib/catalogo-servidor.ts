@@ -160,8 +160,8 @@ export async function salvarProdutoServidor(
       foto: atual?.foto ?? null,
       pausado: editado.pausado,
       ordem,
-      // Edição preserva os grupos; produto novo nasce sem grupos.
-      grupos: atual?.grupos ?? [],
+      // Grupos editados na folha valem; sem edição, preserva os atuais.
+      grupos: editado.grupos ?? atual?.grupos ?? [],
       atualizado_em: new Date().toISOString(),
     };
 

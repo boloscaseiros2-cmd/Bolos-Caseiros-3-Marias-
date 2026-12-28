@@ -55,6 +55,8 @@ export type ProdutoEditado = {
   preco: number | null;
   observacao: string;
   pausado: boolean;
+  /** Grupos editados pela dona; null = preservar os do banco. */
+  grupos: Grupo[] | null;
 };
 
 export type ValidacaoProduto =
@@ -106,9 +108,13 @@ export function validarProdutoAdmin(corpo: Record<string, unknown>): ValidacaoPr
     return { ok: false, erro: "Produto inválido." };
   }
 
+  const grupos = Array.isArray(corpo.grupos)
+    ? sanitizarGrupos(corpo.grupos)
+    : null;
+
   return {
     ok: true,
-    produto: { slug, nome, categoria, preco, observacao, pausado: corpo.pausado === true },
+    produto: { slug, nome, categoria, preco, observacao, pausado: corpo.pausado === true, grupos },
   };
 }
 
