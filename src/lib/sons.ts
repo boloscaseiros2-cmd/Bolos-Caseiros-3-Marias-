@@ -65,7 +65,7 @@ export function tocarSom(som: Som) {
       break;
     case "remover": {
       // Papel rasgando: ruído filtrado descendo, com estalinhos.
-      const dur = 0.38;
+      const dur = 0.18; // curto, poucos milissegundos
       const buffer = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate);
       const dados = buffer.getChannelData(0);
       for (let i = 0; i < dados.length; i++) {
