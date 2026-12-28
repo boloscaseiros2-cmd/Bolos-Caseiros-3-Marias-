@@ -326,3 +326,12 @@ O hero abre com um recorte suave de baixo para cima em cerca de
 0,55 s ao abrir a página, sem atrasar o catálogo (já carregado).
 Onde: hero da página inicial. Remover: bloco
 `/* 42. Hero revela com máscara suave */` em `src/app/redesign.css`.
+
+## 44. Sonzinhos do site
+Sons curtos sintetizados no navegador (sem arquivo, sempre baixinhos,
+só a partir de toque do cliente): plim subindo ao adicionar ao
+carrinho, descendo ao remover, tick ao trocar de categoria,
+cliquezinho no +/-, arpejo alegre no cupom aplicado, sininho no
+pedido enviado, soprinho no menu e dois tons baixos no erro de cupom.
+Onde: `src/lib/sons.ts` e chamadas `tocarSom(...)` em Interacoes,
+Cabecalho, Carrinho e Checkout. Remover: apagar `sons.ts` e as chamadas.

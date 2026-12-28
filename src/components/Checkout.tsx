@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { formatarPreco } from "@/data/catalogo";
 import { linkPedido } from "@/lib/site";
+import { tocarSom } from "@/lib/sons";
 import { useCarrinho, substituirItens } from "@/components/Carrinho";
 import { guardarUltimoPedido } from "@/lib/repetir";
 import { revalidarItens } from "@/lib/preco";
@@ -263,8 +264,9 @@ export function PaginaCheckout() {
     setAplicandoCupom(true); setCupomErro("");
     const resultado = await conferirCupom(codigo);
     setAplicandoCupom(false);
-    if ("erro" in resultado) { setCupomAplicado(null); setCupomErro(resultado.erro); return; }
+    if ("erro" in resultado) { setCupomAplicado(null); setCupomErro(resultado.erro); tocarSom("erro"); return; }
     setCupomAplicado(resultado);
+    tocarSom("cupom");
   }
 
   // Enter no número: carrega o endereço lembrado NESTE aparelho para
@@ -836,6 +838,7 @@ export function PaginaCheckout() {
             }
             if (modoEfetivo === "novo-endereco") salvarNoAparelho(celular, nome, camposNovoEndereco);
             setEnviado(true);
+            tocarSom("pedido");
             // Mensagem do pedido no modelo da loja (o código do
             // registro fica no banco; a loja confirma pelo WhatsApp).
             void codigoPedido;

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect } from "react";
+import { tocarSom } from "@/lib/sons";
 
 const ALVOS = ".botao, .chip, .menu a, .menu-botao, .contador button, .card-link, .carrinho-atalho";
 
@@ -68,6 +69,7 @@ export function Interacoes() {
     // Só a categoria do trilho desce devagar até a seção (~950ms).
     const aoClicarLink = (e: MouseEvent) => {
       const ancora = (e.target as Element).closest<HTMLAnchorElement>('.trilho a[href^="#"]');
+      if (ancora) tocarSom("categoria"); // 44. tick ao trocar de categoria
       if (ancora && !reduzido) {
         // Resposta imediata ao toque (mobile): pílula já desliza para a
         // categoria tocada, sem esperar a rolagem chegar na seção.
@@ -191,6 +193,7 @@ export function Interacoes() {
     pilha.className = "pilha-avisos";
     document.body.appendChild(pilha);
     const aoAdicionar = (e: Event) => {
+      tocarSom("adicionar"); // 44. plim ao entrar no carrinho
       const nome = (e as CustomEvent<{ nome?: string }>).detail?.nome ?? "Produto";
       const aviso = document.createElement("a");
       aviso.className = "aviso-pilha";

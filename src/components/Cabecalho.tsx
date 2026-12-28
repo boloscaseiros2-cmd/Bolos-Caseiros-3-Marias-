@@ -8,6 +8,7 @@ import { linkWhatsApp } from "@/lib/site";
 import { useLoja } from "@/lib/loja";
 import { EditarHorarioLoja } from "@/components/EditarHorarioLoja";
 import { buscarConta } from "@/lib/conta";
+import { tocarSom } from "@/lib/sons";
 
 
 export function Cabecalho() {
@@ -60,7 +61,7 @@ export function Cabecalho() {
             </Link>
             <button
               className="menu-botao"
-              onClick={() => setMenu((v) => !v)}
+              onClick={() => { tocarSom("menu"); setMenu((v) => !v); }}
               aria-expanded={menu}
               aria-controls="menu-principal"
               aria-label={menu ? "Fechar menu" : "Abrir menu"}

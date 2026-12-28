@@ -6,6 +6,7 @@ import { revalidarItens } from "@/lib/preco";
 import { fotoDe } from "@/lib/fotos";
 import { FotoProduto } from "@/components/FotoProduto";
 import { confirmar } from "@/components/Confirmar";
+import { tocarSom } from "@/lib/sons";
 
 const CHAVE = "cardapio:carrinho";
 export const LIMITE_OBS_ITEM = 250;
@@ -123,6 +124,7 @@ export function useCarrinho() {
   }, []);
 
   const alterar = useCallback((id: string, qtd: number) => {
+    tocarSom(qtd <= 0 ? "remover" : "quantidade");
     let atual = ler();
     if (qtd <= 0) atual = atual.filter((x) => x.id !== id);
     else atual = atual.map((x) => (x.id === id ? { ...x, quantidade: Math.min(99, Math.floor(qtd)) } : x));
@@ -134,6 +136,7 @@ export function useCarrinho() {
   }, []);
 
   const remover = useCallback((id: string) => {
+    tocarSom("remover");
     gravar(ler().filter((x) => x.id !== id));
   }, []);
 
