@@ -120,7 +120,7 @@ export const loja: ConfigLoja = {
   assinatura: "Vila Ré - São Paulo/SP",
   slogan: "Bolos recheados e gelados",
   descricao: "Bolos caseiros recheados e gelados, sobremesas da vovó e bolos simples na Vila Ré, São Paulo/SP. Peça pelo WhatsApp.",
-  logo: "/logo.svg",
+  logo: "/logo.png",
   fotoEntrada: "/fotos/06-brigadeiro-com-brigadeiro.jpg",
   whatsapp: "5511976670076",
   whatsappExibicao: "+55 (11) 97667-0076",

@@ -11,6 +11,6 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: loja.cores.fundo,
     theme_color: loja.cores.principalEscura,
     lang: "pt-BR",
-    icons: [{ src: loja.logo, sizes: "512x512", type: "image/svg+xml", purpose: "any" }],
+    icons: [{ src: loja.logo, sizes: "512x512", type: "image/png", purpose: "any" }],
   };
 }

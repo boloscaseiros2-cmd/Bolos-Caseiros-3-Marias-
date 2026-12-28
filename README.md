@@ -23,7 +23,7 @@ descrições sem nada inventado.
   com preço (grupos obrigatórios/opcionais de cada produto).
 - `public/fotos/` — fotos dos produtos (`01-...` a `21-...`), ligadas
   pelo campo `foto` do catálogo.
-- `public/logo.svg` — logo provisória em SVG, até a loja mandar a real.
+- `public/logo.png` — logo real da loja (cantos tratados, fundo transparente).
 - `.env.example` — variáveis de ambiente (só nomes e placeholders).
 - `supabase/` — SQL do banco; rodar **na ordem numérica** no SQL Editor
   do Supabase (arquivo completo, um por vez).
@@ -44,7 +44,6 @@ avaliações e registro de pedido degradam sem mensagem técnica.
 
 - **Chave Pix** — ainda não fornecida; preencher em `src/config/loja.ts`
   (`pix.tipoChave`, `pix.chave`, `pix.recebedor`). Não inventar.
-- **Logo real** — a atual é provisória; substituir `public/logo.svg`.
 - **Tamanhos do Pudim de Leite Condensado** — a fonte diz "a partir de
   R$ 35,90 (com opções de tamanho)" sem os preços dos tamanhos;
   cadastrado a R$ 35,90 sem grupo de tamanho (ver comentário em
