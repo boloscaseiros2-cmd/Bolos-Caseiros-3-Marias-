@@ -25,6 +25,19 @@ const DURACAO_MS = 4400;
 // Dissolução do pote/overlay um pouquinho mais devagar (pedido do
 // Gustavo) e voo da logo até a lateral dentro dessa janela.
 const SAIDA_MS = 1550;
+// Grãos (granulado) que caem de cima quando o pote já completou.
+const GRAOS = [
+  { x: 16, atraso: 3.95, cor: "#3d2110", giro: 24 },
+  { x: 28, atraso: 4.05, cor: "#fdf3e3", giro: -32 },
+  { x: 40, atraso: 4.0, cor: "#3d2110", giro: 58 },
+  { x: 52, atraso: 4.12, cor: "#e8b34b", giro: -18 },
+  { x: 64, atraso: 3.98, cor: "#3d2110", giro: 41 },
+  { x: 76, atraso: 4.15, cor: "#fdf3e3", giro: -55 },
+  { x: 22, atraso: 4.18, cor: "#e8b34b", giro: -24 },
+  { x: 46, atraso: 4.22, cor: "#3d2110", giro: 33 },
+  { x: 58, atraso: 4.1, cor: "#fdf3e3", giro: -44 },
+  { x: 84, atraso: 4.02, cor: "#3d2110", giro: 19 },
+];
 const VOO_MS = 1050;
 const VOO_ATRASO_MS = 60;
 
@@ -174,6 +187,19 @@ export function Entrada({ aoTerminar }: { aoTerminar: () => void }) {
             <span className="entrada-nivel">
               <span className="entrada-nivel-foto" />
             </span>
+            {/* Grãos caindo de cima depois que o pote completa. */}
+            {GRAOS.map((g, i) => (
+              <span
+                key={i}
+                className="entrada-grao"
+                style={{
+                  left: `${g.x}%`,
+                  background: g.cor,
+                  animationDelay: `${g.atraso}s`,
+                  ["--giro" as string]: `${g.giro}deg`,
+                }}
+              />
+            ))}
             <span className="entrada-vidro-brilho" />
           </div>
           <span className="entrada-pote-sombra" />

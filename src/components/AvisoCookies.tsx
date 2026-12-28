@@ -26,9 +26,7 @@ export function AvisoCookies() {
   return (
     <div className="aviso-cookies" role="region" aria-label="Aviso de cookies">
       <p>
-        Usamos só o necessário para o site funcionar (sua conta e o
-        carrinho neste aparelho), sem rastreadores de publicidade.{" "}
-        <Link href="/cookies">Saiba mais</Link>
+        Cookies. <Link href="/cookies">Saiba mais</Link>
       </p>
       <div className="aviso-cookies-botoes">
         <button type="button" className="botao botao-principal" onClick={aceitar}>

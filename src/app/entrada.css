@@ -230,3 +230,13 @@ body.intro-abrindo main.conteudo{animation:intro-cardapio-abre 1.5s cubic-bezier
   84%{height:74%}
   91%{height:74%}
   100%{height:100%}}
+/* Pote físico branco transparente + grãos no fim (28/12/2026). */
+.entrada-pote-foto{border:3px solid rgba(255,255,255,.75);border-top-width:7px;
+  border-radius:12px 12px 26px 26px;
+  box-shadow:0 26px 54px rgba(0,0,0,.55),inset 0 0 0 2px rgba(255,255,255,.25),inset 14px 0 22px rgba(255,255,255,.14),inset -14px 0 22px rgba(0,0,0,.18)}
+.entrada-grao{position:absolute;top:-4%;width:5px;height:11px;border-radius:3px;z-index:3;
+  opacity:0;animation:entrada-grao-cai .5s cubic-bezier(.4,0,.7,1) forwards}
+@keyframes entrada-grao-cai{
+  0%{opacity:0;transform:translateY(0) rotate(0)}
+  25%{opacity:1}
+  100%{opacity:1;transform:translateY(34px) rotate(var(--giro,30deg))}}
