@@ -20,6 +20,10 @@ export function Abertura() {
 
   useEffect(() => {
     if (document.documentElement.classList.contains("sem-intro")) {
+      // Voltou para a inicial na mesma sessão: garante rolagem livre
+      // e logo visível, sem resto da intro anterior.
+      document.documentElement.classList.remove("com-intro");
+      document.body.style.overflow = "";
       setMostrar(false);
     }
   }, []);

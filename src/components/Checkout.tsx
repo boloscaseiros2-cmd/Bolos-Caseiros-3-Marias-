@@ -455,6 +455,7 @@ export function PaginaCheckout() {
               <span className="opcao-detalhe">{MODOS_ENTREGA[1].detalhe}</span>
             </span>
           </label>
+        </fieldset>
         {modoEfetivo !== "balcao" ? (
           <p className="alerta" role="status">
             Na Entrega por Uber, é você quem chama o Uber para fazer a

@@ -49,7 +49,13 @@ export function Entrada({ aoTerminar }: { aoTerminar: () => void }) {
   useEffect(() => {
     const pendentes = timers.current;
     pendentes.push(window.setTimeout(sair, DURACAO_MS));
-    return () => pendentes.forEach((t) => window.clearTimeout(t));
+    return () => {
+      pendentes.forEach((t) => window.clearTimeout(t));
+      // Sair da página no meio da intro não pode deixar a rolagem
+      // travada nem a logo do hero invisível ao voltar (bug 28/12).
+      document.documentElement.classList.remove("com-intro");
+      document.body.style.overflow = "";
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
