@@ -841,6 +841,7 @@ export function PaginaCheckout() {
             void codigoPedido;
             const link = linkPedido(
               itens.map((i) => ({
+                slug: i.slug,
                 nome: i.nome, quantidade: i.quantidade, preco: i.preco,
                 montagem: i.montagem, obs: i.obs,
               })),

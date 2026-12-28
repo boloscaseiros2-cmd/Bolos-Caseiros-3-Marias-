@@ -1,4 +1,5 @@
 import { loja } from "@/config/loja";
+import { gruposDe } from "@/data/adicionais";
 
 // Links de WhatsApp da loja (número vem de src/config/loja.ts).
 export function linkWhatsApp(mensagem?: string): string {
@@ -12,6 +13,7 @@ function moeda(v: number): string {
 }
 
 export type ItemMensagemPedido = {
+  slug?: string;
   nome: string;
   quantidade: number;
   preco: number | null;
@@ -54,8 +56,35 @@ export function linkPedido(
   for (const i of itens) {
     const preco = i.preco !== null ? ` — ${moeda(i.preco * i.quantidade)}` : "";
     partes.push(`• ${i.quantidade}x ${i.nome}${preco}`);
+    // Toda variação vai nomeada na mensagem (pedido do Gustavo):
+    // tamanho sempre explícito — Pequeno (P) / Grande (G) — e
+    // sabor/opção com o nome do grupo. Variação desconhecida não
+    // some: entra como "Variação: ...".
     if (i.montagem && i.montagem.length > 0) {
-      partes.push(`   Opções: ${i.montagem.join(" · ")}`);
+      const grupos = i.slug ? gruposDe(i.slug, "") : [];
+      const rotulos = i.montagem.map((nomeOpcao) => {
+        const grupo = grupos.find((g) =>
+          g.opcoes.some((o) => o.nome === nomeOpcao)
+        );
+        const ehTamanho =
+          grupo?.id === "tamanho" ||
+          /^(pequeno|grande|p|g)\b/i.test(nomeOpcao.trim());
+        if (ehTamanho) {
+          const grande = /^(grande|g)\b/i.test(nomeOpcao.trim());
+          const resto = nomeOpcao
+            .replace(/^(pequeno|grande|p|g)\s*[-–]?\s*/i, "")
+            .trim();
+          return `Tamanho: ${grande ? "Grande (G)" : "Pequeno (P)"}${resto ? ` - ${resto}` : ""}`;
+        }
+        if (grupo) {
+          const titulo = grupo.titulo
+            .replace(/^escolha (o|a)\s+/i, "")
+            .replace(/\s*\(conforme disponibilidade\)/i, "");
+          return `${titulo.charAt(0).toUpperCase()}${titulo.slice(1)}: ${nomeOpcao}`;
+        }
+        return `Variação: ${nomeOpcao}`;
+      });
+      partes.push(`   ${rotulos.join(" · ")}`);
     }
     if (i.obs?.trim()) partes.push(`   Obs.: ${i.obs.trim()}`);
   }
