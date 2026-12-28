@@ -76,12 +76,10 @@ export function Cabecalho() {
             <>
               <Link href="/pedidos-da-loja" aria-current={atual("/pedidos-da-loja")} onClick={() => setMenu(false)}>Pedidos da loja</Link>
               <Link href="/cupons-da-loja" aria-current={atual("/cupons-da-loja")} onClick={() => setMenu(false)}>Cupons</Link>
+              <Link href="/usuarios-da-loja" aria-current={atual("/usuarios-da-loja")} onClick={() => setMenu(false)}>Usuários</Link>
             </>
           )}
           <Link href="/#avaliacoes" onClick={() => setMenu(false)}>Avaliações</Link>
-          <a href={linkWhatsApp()} target="_blank" rel="noopener noreferrer" onClick={() => setMenu(false)}>
-            Chamar no WhatsApp
-          </a>
         </nav>
       </header>
 
