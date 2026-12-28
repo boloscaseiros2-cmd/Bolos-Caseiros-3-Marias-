@@ -908,3 +908,45 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-sel
 .editar-produto-pausar{border-style:solid;border-color:rgba(229,72,77,.7);color:#ff9d9d}
 .editar-produto-pausar.despausar{border-color:rgba(74,222,128,.7);color:#86efac}
 .editar-produto-pausar:disabled{opacity:.6}
+
+/* 45. Selo do produto (Mais vendido/Novo) com pop + pulso suave */
+.card{position:relative}
+.card-selo{position:absolute;top:10px;left:10px;z-index:2;padding:4px 10px;border-radius:999px;
+  font-size:.72rem;font-weight:800;letter-spacing:.02em;color:#1d0f06;
+  animation:selo-pop .45s cubic-bezier(.2,1.6,.4,1) both, selo-pulso 2.6s ease-in-out .5s infinite}
+.card-selo-vendido{background:linear-gradient(135deg,#e8b34b,#f5d78e)}
+.card-selo-novo{background:linear-gradient(135deg,#86efac,#bbf7d0)}
+@keyframes selo-pop{from{transform:scale(.4) rotate(-8deg);opacity:0}to{transform:scale(1) rotate(-3deg);opacity:1}}
+@keyframes selo-pulso{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.07) rotate(-3deg)}}
+/* 46. Promoção: preço antigo riscado + selinho de desconto */
+.card-preco-antigo{color:var(--texto-suave);font-size:.85rem;font-weight:600;margin-right:6px}
+.card-desconto{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;
+  background:#7a1f2b;border:1px solid #e5484d;color:#ffd7d7;font-size:.75rem;font-weight:800;
+  animation:selo-pop .45s cubic-bezier(.2,1.6,.4,1) both}
+/* 47. Aviso de encomenda para festa */
+.aviso-festa{margin:14px 0;padding:16px;border-radius:20px;text-align:center;
+  background:linear-gradient(135deg,rgba(232,179,75,.16),rgba(122,31,43,.22));
+  border:1px dashed rgba(232,179,75,.65);animation:aviso-festa-entra .6s ease both}
+.aviso-festa p{margin:0 0 12px;line-height:1.5}
+.aviso-festa-botao{display:inline-flex;align-items:center;min-height:48px}
+@keyframes aviso-festa-entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* 48. Resuminho do dia da dona */
+.resumo-dia{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.resumo-dia-item{padding:14px 8px;border-radius:18px;text-align:center;
+  background:rgba(55,32,15,.55);border:1px solid rgba(232,179,75,.45);
+  animation:selo-pop .5s cubic-bezier(.2,1.6,.4,1) both}
+.resumo-dia-item strong{display:block;font-size:1.25rem;color:#e8b34b}
+.resumo-dia-item span{font-size:.78rem;color:#ecd9ba}
+/* Setinhas de ordem e controles de categoria (login especial) */
+.ordem-setinhas{display:inline-flex;gap:6px;align-items:center}
+.ordem-setinhas button{min-width:44px;min-height:44px;padding:0 10px;border-radius:999px;
+  border:1px dashed rgba(232,179,75,.65);background:transparent;color:#e8b34b;
+  font:inherit;font-weight:800;font-size:.85rem;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ordem-setinhas button:active{transform:scale(.94);background:#e8b34b;color:#1d0f06}
+.ordem-setinhas button:disabled{opacity:.5}
+.ordem-setinhas button.perigo{border-color:rgba(229,72,77,.7);color:#ff9d9d}
+.categoria-controles{margin-left:8px;vertical-align:middle;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){
+  .card-selo,.card-desconto,.aviso-festa,.resumo-dia-item{animation:none}
+}
