@@ -136,9 +136,9 @@ export function tocarSom(som: Som) {
       break;
     case "pedido":
       // Sininho da porta da confeitaria: entrou pedido!
-      sino(ac, t, 1318, 0.1, 1.1);
-      sino(ac, t + 0.16, 1760, 0.09, 1.2);
-      ruido(ac, t, 0.06, 0.03, "highpass", 4000, 5000);
+      sino(ac, t, 1318, 0.055, 1.1);
+      sino(ac, t + 0.16, 1760, 0.05, 1.2);
+      ruido(ac, t, 0.06, 0.015, "highpass", 4000, 5000);
       break;
     case "menu":
       // Pano do avental balançando.

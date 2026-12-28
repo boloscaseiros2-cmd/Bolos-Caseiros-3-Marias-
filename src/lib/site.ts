@@ -105,7 +105,9 @@ export function linkPedido(
   }
   partes.push(
     "",
-    "Aguardo a confirmação do meu pedido e as orientações para pagamento via PIX.",
+    dados.entrega
+      ? "Aguardo confirmação do meu pedido e as orientações para pagamento Pix e para eu chamar o Uber."
+      : "Aguardo a confirmação do meu pedido e as orientações para pagamento via PIX.",
     "",
     "Obrigado!"
   );

@@ -228,7 +228,7 @@ export function PaginaCheckout() {
   const enderecoFinal =
     modoEfetivo === "balcao"
       ? detalhe.detalhe
-      : `Retirada por Uber na loja: ${loja.endereco} (o cliente chama o Uber)`;
+      : `Retirada por Uber na loja: ${loja.endereco}`;
 
   // Só confere o cupom (não conta uso): quem consome um uso, de forma
   // atômica, é o servidor ao registrar o pedido em /api/pedido.
