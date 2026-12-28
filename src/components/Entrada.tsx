@@ -2,10 +2,11 @@
 import { useEffect, useRef, useState } from "react";
 import { loja } from "@/config/loja";
 
-// Animação 20 — entrada só com o bolo (removível, ver
+// Animação 20 — entrada com o bolo de pote (removível, ver
 // docs/ANIMACOES.md; substitui a 19, montagem→tampa, aposentada).
-// Ao carregar: só o bolo (vídeo, câmera chegando com zoom e giro
-// leve, sem logo nem texto na cena) e botão
+// Ao carregar: bolo de pote com a logo em cima, um pouco de longe
+// e completo no quadro; câmera aproxima, sobe e os pedaços somem
+// um, dois, três, até sumir o bolo todo. Botão
 // "Ver cardápio" visível desde o início — o cardápio já está carregado
 // por baixo, nada espera o vídeo.
 // Fonte do vídeo: primeiro /fotos/animacao-entrada.mp4 (arquivo que o
@@ -14,7 +15,7 @@ import { loja } from "@/config/loja";
 // se as duas falharem, fica foto de reserva + botão, sem tela
 // travada nem mensagem técnica.
 // Fim da animação (vídeo termina, clique no botão ou toque na tela):
-// o bolo minimiza devagar e voa para o atalho do carrinho
+// o bolo de pote minimiza devagar e voa para o atalho do carrinho
 // (FLIP com posição real).
 // O motivo ("fim" natural ou "clique") vai para quem chamou decidir o
 // destino (cardápio ou cadastro uma única vez — ver Abertura.tsx).

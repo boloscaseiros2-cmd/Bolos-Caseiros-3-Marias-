@@ -127,10 +127,12 @@ Substituída pela 20 em 28/12/2026. Os vídeos `entrada-montagem.mp4` e
 `entrada-tampa.mp4` saíram do código e do mapa embutido; não reativar
 sem pedir.
 
-## 20. Vídeo só do bolo na entrada + voo + cadastro uma vez
-Ao carregar (uma vez por sessão, só na página inicial): só o bolo
-no vídeo (sem logo nem texto na cena; câmera se aproximando com
-giro leve, automático, sem som),
+## 20. Vídeo do bolo de pote na entrada + voo + cadastro uma vez
+Ao carregar (uma vez por sessão, só na página inicial): bolo de
+pote com a logo em cima, um pouco de longe e completo no quadro;
+a câmera aproxima, sobe para cima do bolo de pote e os pedaços
+vão sumindo um, dois, três, até sumir o bolo todo (sem colher nem
+mão aparecendo; automático, sem som),
 botão "Ver cardápio" visível desde o início e cardápio já carregado
 por baixo, sem delay.
 Fonte do vídeo: primeiro `/fotos/animacao-entrada.mp4` (arquivo que o
@@ -141,7 +143,7 @@ gerado por `scripts/gerar-videos.mjs` a partir de `public/videos/`,
 servido pela rota `src/app/videos/[arquivo]/route.ts`). Se as duas
 falharem, fica foto de reserva + botão, sem tela travada.
 Fim da animação (vídeo termina, clique em "Ver cardápio" ou toque na
-tela): o bolo minimiza devagar e voa para o atalho do carrinho (~1,4 s, FLIP com posições
+tela): o bolo de pote minimiza devagar e voa para o atalho do carrinho (~1,4 s, FLIP com posições
 reais). Destino: clique vai para o cardápio; se o vídeo terminar
 sozinho sem clique, na primeira visita (sem conta/logado e sem já ter
 passado por isso, `localStorage`) vai automaticamente para
@@ -169,3 +171,67 @@ O brilho vermelho/dourado do botão principal pulsa devagar (para
 quando o botão está desabilitado).
 Remover: bloco `/* 23. Brilho LED ... */` em `src/app/redesign.css`
 (keyframes `led-botao`).
+
+## 24. Scroll que enche
+Barra fina vermelho→dourado no topo da tela enche conforme a página rola.
+Onde: todas as páginas. Remover: bloco `/* 24. Scroll que enche */` em
+`src/app/redesign.css` e o trecho 24 em `src/components/Interacoes.tsx`.
+
+## 25. Texto que se decifra
+O título da loja no hero resolve letra a letra ao abrir (uma vez, rápido).
+Onde: hero da página inicial. Remover: trecho 25 em
+`src/components/Interacoes.tsx`.
+
+## 26. Modo lanterna
+Luz quente segue o dedo/mouse dentro do hero.
+Onde: hero da página inicial. Remover: bloco `/* 26. Modo lanterna */`
+em `src/app/redesign.css` e o trecho 26 em `src/components/Interacoes.tsx`.
+
+## 27. Tema que escorre
+Calda de chocolate escorrendo devagar na base do hero.
+Onde: hero da página inicial. Remover: bloco `/* 27. Tema que escorre */`
+em `src/app/redesign.css` e a criação de `.hero-calda` em
+`src/components/Interacoes.tsx`.
+
+## 28. Carrossel com profundidade
+Vitrine "Destaques" (produtos reais do catálogo) entre o hero e as
+categorias: desliza com o dedo, o item do centro cresce e os lados
+giram em 3D. Onde: página inicial. Remover: bloco
+`/* 28. Carrossel com profundidade */` em `src/app/redesign.css`, a
+seção `.destaques` em `src/app/page.tsx` e o trecho 28 em
+`src/components/Interacoes.tsx`.
+
+## 29. Paralaxe 3D nos cards
+O card do produto inclina levemente para o ponto do toque.
+Onde: cards do catálogo. Remover: bloco `/* 29. Paralaxe 3D */` em
+`src/app/redesign.css` e o trecho 29 em `src/components/Interacoes.tsx`.
+
+## 30. Pilha de avisos
+Ao adicionar ao carrinho, avisos empilham no canto inferior
+("produto no carrinho — ver", toque abre o carrinho, somem sozinhos).
+Onde: página do produto. Remover: bloco `/* 30. Pilha de avisos */` em
+`src/app/redesign.css` e o trecho 30 em `src/components/Interacoes.tsx`.
+
+## 31. Check que se desenha
+O ✓ do botão "Adicionado!" se desenha traço a traço.
+Onde: botão Adicionar da página do produto. Remover: bloco
+`/* 31. Check que se desenha */` em `src/app/redesign.css` e o SVG
+`.check-desenha` em `src/components/MontarItem.tsx`.
+
+## 32. Arrastar com peso
+Arrastar item do carrinho para revelar Remover: além do limite o item
+resiste (anda 35% do dedo) e volta com encaixe elástico.
+Onde: itens do carrinho. Remover: bloco `/* 32. Arrastar com peso */`
+em `src/app/redesign.css` e a resistência no `onPointerMove` de
+`src/components/Carrinho.tsx`.
+
+## 33. Excluir com dobra
+Ao remover o item de vez, ele dobra e colapsa antes de sair.
+Onde: itens do carrinho. Remover: bloco `/* 33. Excluir com dobra */`
+em `src/app/redesign.css` e `dobrarERemover` em
+`src/components/Carrinho.tsx`.
+
+## 34. Botão venom
+O botão do WhatsApp vira bolha orgânica ao tocar/segurar.
+Onde: botão flutuante do WhatsApp. Remover: bloco
+`/* 34. Botão venom */` em `src/app/redesign.css`.

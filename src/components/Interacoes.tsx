@@ -165,5 +165,128 @@ export function Interacoes() {
       cancelAnimationFrame(quadro);
     };
   }, []);
+
+  // ===== Efeitos 24–30 (28/12/2026, ver docs/ANIMACOES.md) =====
+  useEffect(() => {
+    const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const limpezas: Array<() => void> = [];
+
+    // 24. Scroll que enche: barra fina no topo enche conforme rola.
+    const barra = document.createElement("div");
+    barra.className = "progresso-scroll";
+    barra.setAttribute("aria-hidden", "true");
+    document.body.appendChild(barra);
+    const encher = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      barra.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
+    };
+    encher();
+    window.addEventListener("scroll", encher, { passive: true });
+    limpezas.push(() => { window.removeEventListener("scroll", encher); barra.remove(); });
+
+    // 30. Pilha de avisos: "adicionado" empilha no canto, toque abre o carrinho.
+    const pilha = document.createElement("div");
+    pilha.className = "pilha-avisos";
+    document.body.appendChild(pilha);
+    const aoAdicionar = (e: Event) => {
+      const nome = (e as CustomEvent<{ nome?: string }>).detail?.nome ?? "Produto";
+      const aviso = document.createElement("a");
+      aviso.className = "aviso-pilha";
+      aviso.href = "/carrinho";
+      aviso.textContent = `${nome} no carrinho — ver`;
+      pilha.appendChild(aviso);
+      while (pilha.children.length > 3) pilha.firstElementChild?.remove();
+      window.setTimeout(() => { aviso.classList.add("saindo"); window.setTimeout(() => aviso.remove(), 300); }, 2600);
+    };
+    window.addEventListener("cardapio:adicionar", aoAdicionar);
+    limpezas.push(() => { window.removeEventListener("cardapio:adicionar", aoAdicionar); pilha.remove(); });
+
+    if (!reduzido) {
+      // 25. Texto que se decifra: título do hero resolve letra a letra, 1x.
+      const titulo = document.querySelector<HTMLElement>(".hero-titulo");
+      if (titulo && !titulo.dataset.decifrado) {
+        titulo.dataset.decifrado = "1";
+        const final = titulo.textContent ?? "";
+        const letras = "abcçdefghijlmnoprstuv";
+        let passo = 0;
+        const timer = window.setInterval(() => {
+          passo += 1;
+          titulo.textContent = final.split("").map((c, i) =>
+            c === " " || i < passo ? c : letras[Math.floor(Math.random() * letras.length)]).join("");
+          if (passo >= final.length) { titulo.textContent = final; window.clearInterval(timer); }
+        }, 45);
+        limpezas.push(() => { window.clearInterval(timer); titulo.textContent = final; });
+      }
+
+      // 26. Modo lanterna + 27. tema que escorre (calda) no hero.
+      const hero = document.querySelector<HTMLElement>(".hero");
+      if (hero) {
+        const luz = document.createElement("span");
+        luz.className = "hero-lanterna";
+        luz.setAttribute("aria-hidden", "true");
+        hero.appendChild(luz);
+        const calda = document.createElement("span");
+        calda.className = "hero-calda";
+        calda.setAttribute("aria-hidden", "true");
+        hero.appendChild(calda);
+        const moverLuz = (e: PointerEvent) => {
+          const r = hero.getBoundingClientRect();
+          luz.style.setProperty("--lx", `${e.clientX - r.left}px`);
+          luz.style.setProperty("--ly", `${e.clientY - r.top}px`);
+          luz.style.opacity = "1";
+        };
+        const apagarLuz = () => { luz.style.opacity = "0"; };
+        hero.addEventListener("pointermove", moverLuz);
+        hero.addEventListener("pointerdown", moverLuz);
+        hero.addEventListener("pointerleave", apagarLuz);
+        limpezas.push(() => {
+          hero.removeEventListener("pointermove", moverLuz);
+          hero.removeEventListener("pointerdown", moverLuz);
+          hero.removeEventListener("pointerleave", apagarLuz);
+          luz.remove(); calda.remove();
+        });
+      }
+
+      // 28. Carrossel com profundidade: centro cresce, lados giram.
+      const trilhoDest = document.querySelector<HTMLElement>(".destaques-trilho");
+      if (trilhoDest) {
+        const profundidade = () => {
+          const centro = trilhoDest.getBoundingClientRect().left + trilhoDest.clientWidth / 2;
+          trilhoDest.querySelectorAll<HTMLElement>(".destaque").forEach((item) => {
+            const r = item.getBoundingClientRect();
+            const dist = Math.max(-1, Math.min(1, (r.left + r.width / 2 - centro) / trilhoDest.clientWidth));
+            item.style.transform = `perspective(700px) rotateY(${dist * -28}deg) scale(${1 - Math.abs(dist) * 0.14})`;
+            item.style.opacity = String(1 - Math.abs(dist) * 0.35);
+          });
+        };
+        profundidade();
+        trilhoDest.addEventListener("scroll", profundidade, { passive: true });
+        limpezas.push(() => trilhoDest.removeEventListener("scroll", profundidade));
+      }
+
+      // 29. Paralaxe 3D: card inclina para o ponto do toque.
+      const inclinar = (e: PointerEvent) => {
+        const card = (e.target as Element).closest<HTMLElement>(".card");
+        if (!card) return;
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `perspective(600px) rotateY(${px * 7}deg) rotateX(${py * -7}deg)`;
+      };
+      const desinclinar = () => {
+        document.querySelectorAll<HTMLElement>(".card").forEach((c) => { c.style.transform = ""; });
+      };
+      document.addEventListener("pointerdown", inclinar);
+      document.addEventListener("pointerup", desinclinar);
+      document.addEventListener("pointercancel", desinclinar);
+      limpezas.push(() => {
+        document.removeEventListener("pointerdown", inclinar);
+        document.removeEventListener("pointerup", desinclinar);
+        document.removeEventListener("pointercancel", desinclinar);
+        desinclinar();
+      });
+    }
+    return () => limpezas.forEach((f) => f());
+  }, []);
   return null;
 }

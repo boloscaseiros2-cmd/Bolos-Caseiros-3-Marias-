@@ -1,4 +1,4 @@
-import { CATEGORIAS, PRODUTOS } from "@/data/catalogo";
+import { CATEGORIAS, PRODUTOS, formatarPreco } from "@/data/catalogo";
 import { loja } from "@/config/loja";
 import { CardProduto } from "@/components/CardProduto";
 import { BuscaInline } from "@/components/BuscaInline";
@@ -28,6 +28,21 @@ export default function Inicio() {
         <p>{loja.endereco}</p>
         <p>Horário: <strong><HorarioLoja /></strong></p>
         <BuscaInline />
+      </section>
+
+      {/* 28. Carrossel com profundidade: destaques reais do catálogo,
+          desliza com o dedo e o item do centro cresce (Interacoes.tsx). */}
+      <section className="destaques" aria-label="Destaques da loja">
+        <h2 className="destaques-titulo">Destaques</h2>
+        <div className="destaques-trilho">
+          {PRODUTOS.filter((p) => p.foto).slice(0, 6).map((p) => (
+            <a key={p.slug} className="destaque" href={`/produto/${p.slug}`}>
+              <img src={p.foto!} alt={p.nome} loading="lazy" width={220} height={160} />
+              <span className="destaque-nome">{p.nome}</span>
+              <span className="destaque-preco">{formatarPreco(p.preco)}</span>
+            </a>
+          ))}
+        </div>
       </section>
 
       <nav className="trilho" aria-label="Categorias">

@@ -181,6 +181,13 @@ export function PaginaCarrinho() {
   // Com quantidade 1, remove direto, sem seletor.
   const [removendo, setRemovendo] = useState<{ id: string; qtd: number } | null>(null);
   const [avisoRemocao, setAvisoRemocao] = useState("");
+  // 33. Excluir com dobra: o item dobra e colapsa antes de sair.
+  const [dobrandoId, setDobrandoId] = useState<string | null>(null);
+  const dobrarERemover = (id: string, removerFn: () => void) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { removerFn(); return; }
+    setDobrandoId(id);
+    window.setTimeout(() => { removerFn(); setDobrandoId(null); }, 380);
+  };
   const confirmarRemocaoRef = useRef<HTMLButtonElement | null>(null);
   const botoesRemoverRef = useRef(new Map<string, HTMLButtonElement>());
   const removendoId = removendo?.id ?? null;
@@ -207,7 +214,7 @@ export function PaginaCarrinho() {
     }
     if (i.quantidade <= 1) {
       setRemovendo(null);
-      remover(i.id);
+      dobrarERemover(i.id, () => remover(i.id));
       setAvisoRemocao(`${i.nome} removido do carrinho.`);
       return;
     }
@@ -216,7 +223,8 @@ export function PaginaCarrinho() {
 
   const confirmarRemocao = (i: ItemCarrinho, qtd: number) => {
     const restante = i.quantidade - qtd;
-    removerQuantidade(i.id, qtd);
+    if (restante <= 0) dobrarERemover(i.id, () => removerQuantidade(i.id, qtd));
+    else removerQuantidade(i.id, qtd);
     setRemovendo(null);
     setArrasto(null);
     setAvisoRemocao(restante > 0
@@ -250,7 +258,7 @@ export function PaginaCarrinho() {
           const dxArrasto = arrasto?.id === i.id ? arrasto.dx : 0;
           const arrastoAberto = dxArrasto <= -LARGURA_REMOVER_ARRASTO + 1;
           return (
-          <li key={i.id} className="item-arrasto">
+          <li key={i.id} className={`item-arrasto${dobrandoId === i.id ? " dobrando" : ""}`}>
             {/* Botão atrás do item, dentro da largura do card: ao arrastar
                 o conteúdo desliza e o botão aparece inteiro, sem corte.
                 Vale o mesmo Remover por quantidade do botão normal. */}
@@ -273,7 +281,12 @@ export function PaginaCarrinho() {
               }}
               onPointerMove={(e) => {
                 if (arrasto?.id !== i.id || !arrasto.arrastando) return;
-                const dx = Math.max(-LARGURA_REMOVER_ARRASTO, Math.min(0, e.clientX - inicioX.current));
+                // 32. Arrastar com peso: além do limite, o item resiste
+                // (anda só 35% do dedo) e volta com encaixe elástico.
+                const bruto = e.clientX - inicioX.current;
+                const dx = bruto < -LARGURA_REMOVER_ARRASTO
+                  ? -LARGURA_REMOVER_ARRASTO + (bruto + LARGURA_REMOVER_ARRASTO) * 0.35
+                  : Math.min(0, bruto);
                 if (Math.abs(dx - dxArrasto) > 2) moveuArrasto.current = true;
                 // Sem transição durante o arrasto (classe .arrastando):
                 // o item acompanha o dedo na hora, sem atraso.

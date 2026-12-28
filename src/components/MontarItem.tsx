@@ -141,7 +141,7 @@ export function MontarItem({ produto, grupos: gruposProp }: {
             onClick={() => definirQuantidade(quantidade + 1)}>+</button>
         </div>
         <button type="button" className={`botao botao-principal botao-adicionar${adicionado ? " adicionou" : ""}`} onClick={adicionar} disabled={Boolean(falta)}>
-          {adicionado ? "✓ Adicionado!" : total !== null ? `${formatarMoeda(total * quantidade)} | Adicionar` : "Adicionar ao carrinho"}
+          {adicionado ? <><svg className="check-desenha" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 L9.5 18 L20 6" /></svg> Adicionado!</> : total !== null ? `${formatarMoeda(total * quantidade)} | Adicionar` : "Adicionar ao carrinho"}
         </button>
       </div>
       <p className="feedback" role="status" aria-live="polite">
