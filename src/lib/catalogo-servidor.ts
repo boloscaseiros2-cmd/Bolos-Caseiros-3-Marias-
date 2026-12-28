@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto";
-import { PRODUTOS, type Produto } from "@/data/catalogo";
+import { CATEGORIAS, PRODUTOS, type Categoria, type Produto } from "@/data/catalogo";
 import { gruposDe } from "@/data/adicionais";
 import {
   cabecalhosServidor, supabaseServidor,
@@ -9,7 +9,7 @@ import {
   TIMEOUT_UPLOAD_MS,
 } from "@/lib/fetch-timeout";
 import {
-  produtoDaLinha, produtosPublicos, slugUnico,
+  produtoDaLinha, produtosPublicos, slugUnico, slugValido,
   type ProdutoEditado,
 } from "@/lib/produto-validacao";
 
@@ -26,6 +26,8 @@ import {
 // liberado=false só aparece para a admin na folha de edição.
 
 export type CatalogoServidor = {
+  /** Categorias na ordem do trilho (banco, com fallback do código). */
+  categorias: Categoria[];
   /** Todos os produtos, inclusive pausados, na ordem do cardápio. */
   produtos: Produto[];
   /** true = tabela existe e a edição pode salvar. */
@@ -42,6 +44,7 @@ function doCodigo(liberado: boolean): CatalogoServidor {
   return {
     liberado,
     origem: "codigo",
+    categorias: CATEGORIAS,
     produtos: PRODUTOS.map((p) => ({
       ...p,
       pausado: false,
@@ -82,9 +85,10 @@ export async function lerCatalogoServidor(
         // Tabela existe mas está vazia (seed não rodou): edição
         // liberada, e até o seed entrar vale o catálogo do código —
         // cardápio vazio para o cliente, nunca.
+        const categorias = await lerCategoriasBanco(sb);
         valor = produtos.length
-          ? { produtos, liberado: true, origem: "banco" }
-          : doCodigo(true);
+          ? { produtos, categorias, liberado: true, origem: "banco" }
+          : { ...doCodigo(true), categorias };
       }
     } catch {
       valor = doCodigo(false);
@@ -92,6 +96,86 @@ export async function lerCatalogoServidor(
   }
   cache = { valor, expira: Date.now() + CACHE_MS };
   return valor;
+}
+
+// Categorias do banco (010_categorias.sql) mescladas com as do
+// código: as do banco mandam na ordem/nome; categoria do código que
+// ainda não está no banco continua aparecendo. Sem tabela (SQL não
+// rodado), valem só as do código.
+async function lerCategoriasBanco(
+  sb: { url: string; chave: string }
+): Promise<Categoria[]> {
+  try {
+    const r = await fetchComTimeout(
+      `${sb.url}/rest/v1/categorias?select=slug,nome,emoji,ordem&order=ordem.asc,slug.asc&limit=100`,
+      { headers: cabecalhosServidor(sb.chave), cache: "no-store" },
+      TIMEOUT_LEITURA_MS
+    );
+    if (!r.ok) return CATEGORIAS;
+    const linhas = await r.json().catch(() => null);
+    if (!Array.isArray(linhas)) return CATEGORIAS;
+    const doBanco: Categoria[] = [];
+    for (const l of linhas as Record<string, unknown>[]) {
+      if (slugValido(l?.slug) && typeof l?.nome === "string" && l.nome.trim()) {
+        doBanco.push({
+          slug: l.slug,
+          nome: l.nome.trim().slice(0, 80),
+          emoji: typeof l.emoji === "string" && l.emoji ? l.emoji.slice(0, 8) : undefined,
+        });
+      }
+    }
+    if (!doBanco.length) return CATEGORIAS;
+    const slugs = new Set(doBanco.map((c) => c.slug));
+    return [...doBanco, ...CATEGORIAS.filter((c) => !slugs.has(c.slug))];
+  } catch {
+    return CATEGORIAS;
+  }
+}
+
+export type ResultadoSalvarCategoria =
+  | { ok: true; categoria: Categoria }
+  | { ok: false; motivo: "nao-liberado" | "ja-existe" };
+
+// Cria categoria nova pelo login especial, no fim do trilho.
+export async function salvarCategoriaServidor(
+  nome: string,
+  emoji: string
+): Promise<ResultadoSalvarCategoria> {
+  const sb = supabaseServidor();
+  if (!sb) return { ok: false, motivo: "nao-liberado" };
+  try {
+    const atuais = await lerCategoriasBanco(sb);
+    const slug = slugUnico(nome, atuais.map((c) => c.slug));
+    const r = await fetchComTimeout(
+      `${sb.url}/rest/v1/categorias`,
+      {
+        method: "POST",
+        headers: {
+          ...cabecalhosServidor(sb.chave),
+          "content-type": "application/json",
+          Prefer: "return=representation",
+        },
+        body: JSON.stringify({
+          slug,
+          nome,
+          emoji,
+          ordem: atuais.length,
+          atualizado_em: new Date().toISOString(),
+        }),
+        cache: "no-store",
+      },
+      TIMEOUT_ESCRITA_MS
+    );
+    if (!r.ok) {
+      const dados = await r.json().catch(() => null);
+      const codigo = String((dados as { code?: string } | null)?.code ?? "");
+      return { ok: false, motivo: codigo === "23505" ? "ja-existe" : "nao-liberado" };
+    }
+    cache = null;
+    return { ok: true, categoria: { slug, nome, emoji: emoji || undefined } };
+  } catch {
+    return { ok: false, motivo: "nao-liberado" };
+  }
 }
 
 // Catálogo que o cliente pode ver/comprar (sem pausados).

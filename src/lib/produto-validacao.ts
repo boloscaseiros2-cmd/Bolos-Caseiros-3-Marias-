@@ -5,7 +5,7 @@
 // estranho é recusado (escrita) ou descartado (leitura), nunca corrigido
 // para um dado que a loja não passou.
 
-import { CATEGORIAS, type Produto } from "@/data/catalogo";
+import type { Produto } from "@/data/catalogo";
 import type { Grupo } from "@/data/adicionais";
 
 export const NOME_MIN = 2;
@@ -79,7 +79,7 @@ export function validarProdutoAdmin(corpo: Record<string, unknown>): ValidacaoPr
   }
 
   const categoria = typeof corpo.categoria === "string" ? corpo.categoria : "";
-  if (!CATEGORIAS.some((c) => c.slug === categoria)) {
+  if (!slugValido(categoria)) {
     return { ok: false, erro: "Escolha uma categoria da loja." };
   }
 
@@ -193,7 +193,7 @@ export function produtoDaLinha(linha: unknown): Produto | null {
   const nome = typeof l.nome === "string" ? l.nome.trim() : "";
   if (nome.length < 1 || nome.length > NOME_MAX) return null;
   const categoria = typeof l.categoria === "string" ? l.categoria : "";
-  if (!CATEGORIAS.some((c) => c.slug === categoria)) return null;
+  if (!slugValido(categoria)) return null;
 
   // numeric do PostgREST pode vir como número ou texto ("14.90").
   const precoBruto = typeof l.preco === "string" && l.preco.trim() !== ""

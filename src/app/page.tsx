@@ -1,4 +1,4 @@
-import { CATEGORIAS, formatarPreco } from "@/data/catalogo";
+import { formatarPreco } from "@/data/catalogo";
 import { loja } from "@/config/loja";
 import { CardProduto } from "@/components/CardProduto";
 import { BuscaInline } from "@/components/BuscaInline";
@@ -7,7 +7,7 @@ import { HorarioLoja } from "@/components/HorarioLoja";
 import { StatusLoja } from "@/components/StatusLoja";
 import { EditarHorarioLoja } from "@/components/EditarHorarioLoja";
 import { DestaquesLeque } from "@/components/DestaquesLeque";
-import { BotaoAdicionarProduto } from "@/components/EditarProduto";
+import { BotaoAdicionarCategoria, BotaoAdicionarProduto } from "@/components/EditarProduto";
 import { lerCatalogoServidor } from "@/lib/catalogo-servidor";
 import { ehAdminDaPagina } from "@/lib/admin-servidor";
 import { produtosPublicos } from "@/lib/produto-validacao";
@@ -24,12 +24,12 @@ import { produtosPublicos } from "@/lib/produto-validacao";
 export const dynamic = "force-dynamic";
 
 export default async function Inicio() {
-  const [{ produtos }, admin] = await Promise.all([
+  const [{ produtos, categorias }, admin] = await Promise.all([
     lerCatalogoServidor(),
     ehAdminDaPagina(),
   ]);
   const visiveis = admin ? produtos : produtosPublicos(produtos);
-  const grupos = CATEGORIAS
+  const grupos = categorias
     .map((c) => ({ ...c, itens: visiveis.filter((p) => p.categoria === c.slug) }))
     .filter((c) => c.itens.length || admin);
 
@@ -77,6 +77,8 @@ export default async function Inicio() {
           <BotaoAdicionarProduto categoria={c.slug} />
         </section>
       ))}
+
+      <BotaoAdicionarCategoria />
 
       <AvaliacoesHome />
     </>

@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CATEGORIAS, type Produto } from "@/data/catalogo";
+import { CATEGORIAS, type Categoria, type Produto } from "@/data/catalogo";
 import type { Grupo } from "@/data/adicionais";
 import { buscarConta } from "@/lib/conta";
 import { limparCacheCatalogo } from "@/lib/catalogo-cliente";
@@ -53,6 +53,7 @@ function FolhaProduto({
 }) {
   const router = useRouter();
   const [liberado, setLiberado] = useState<boolean | null>(null);
+  const [categorias, setCategorias] = useState<Categoria[]>(CATEGORIAS);
   const [nome, setNome] = useState(produto?.nome ?? "");
   const [categoria, setCategoria] = useState(produto?.categoria ?? categoriaInicial);
   const [precoTexto, setPrecoTexto] = useState(precoParaTexto(produto?.preco ?? null));
@@ -79,6 +80,14 @@ function FolhaProduto({
 
   useEffect(() => {
     let vivo = true;
+    void fetch("/api/admin/categorias", { cache: "no-store" })
+      .then((r) => r.json().catch(() => null))
+      .then((d) => {
+        if (vivo && Array.isArray(d?.categorias) && d.categorias.length) {
+          setCategorias(d.categorias);
+        }
+      })
+      .catch(() => undefined);
     void fetch("/api/admin/produto", { cache: "no-store" })
       .then((r) => r.json().catch(() => null))
       .then((d) => {
@@ -246,7 +255,7 @@ function FolhaProduto({
             value={categoria}
             onChange={(e) => setCategoria(e.target.value)}
           >
-            {CATEGORIAS.map((c) => (
+            {categorias.map((c) => (
               <option key={c.slug} value={c.slug}>{c.nome}</option>
             ))}
           </select>
@@ -422,6 +431,100 @@ export function BotaoAdicionarProduto({ categoria }: { categoria: string }) {
       </button>
       {aberta && (
         <FolhaProduto produto={null} categoriaInicial={categoria} fechar={fechar} />
+      )}
+    </>
+  );
+}
+
+// Adicionar categoria nova pelo login especial: botão no fim do
+// cardápio, só para a dona logada. Nome + emoji opcional; a categoria
+// entra no fim do trilho e já aceita produto novo nela.
+export function BotaoAdicionarCategoria() {
+  const admin = useAdmin();
+  const router = useRouter();
+  const [aberta, setAberta] = useState(false);
+  const [nome, setNome] = useState("");
+  const [emoji, setEmoji] = useState("");
+  const [salvando, setSalvando] = useState(false);
+  const [erro, setErro] = useState("");
+  if (!admin) return null;
+
+  async function salvar(e: React.FormEvent) {
+    e.preventDefault();
+    setErro("");
+    if (nome.trim().length < 2) {
+      setErro("Informe o nome da categoria.");
+      return;
+    }
+    setSalvando(true);
+    try {
+      const r = await fetch("/api/admin/categorias", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ nome: nome.trim(), emoji: emoji.trim() }),
+      });
+      const d = await r.json().catch(() => null);
+      if (!r.ok || !d?.ok) {
+        setErro(d?.erro ?? "Não foi possível adicionar a categoria agora.");
+        return;
+      }
+      setNome("");
+      setEmoji("");
+      setAberta(false);
+      limparCacheCatalogo();
+      router.refresh();
+    } catch {
+      setErro("Sem conexão. Confira sua internet e tente novamente.");
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        className="editar-produto-adicionar"
+        onClick={() => setAberta(true)}
+        aria-haspopup="dialog"
+      >
+        + Adicionar categoria
+      </button>
+      {aberta && (
+        <div className="editar-loja-fundo" role="dialog" aria-modal="true" aria-label="Adicionar categoria">
+          <form className="editar-loja-folha" onSubmit={salvar}>
+            <h2 className="editar-loja-titulo">Nova categoria</h2>
+            <label className="editar-loja-campo">
+              <span>Nome da categoria</span>
+              <input
+                value={nome}
+                maxLength={80}
+                onChange={(e) => setNome(e.target.value)}
+                placeholder="Ex.: Salgados"
+                autoFocus
+                required
+              />
+            </label>
+            <label className="editar-loja-campo">
+              <span>Emoji (opcional)</span>
+              <input
+                value={emoji}
+                maxLength={8}
+                onChange={(e) => setEmoji(e.target.value)}
+                placeholder="Ex.: 🧀"
+              />
+            </label>
+            {erro ? <p className="editar-loja-erro" role="alert">{erro}</p> : null}
+            <div className="editar-loja-botoes">
+              <button type="button" className="botao botao-secundario" onClick={() => setAberta(false)}>
+                Cancelar
+              </button>
+              <button type="submit" className="botao botao-principal" disabled={salvando}>
+                {salvando ? "Adicionando…" : "Adicionar categoria"}
+              </button>
+            </div>
+          </form>
+        </div>
       )}
     </>
   );

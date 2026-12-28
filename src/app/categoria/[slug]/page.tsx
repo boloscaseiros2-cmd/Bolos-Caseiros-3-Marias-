@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CATEGORIAS } from "@/data/catalogo";
 import { CardProduto } from "@/components/CardProduto";
 import { EstadoVazio } from "@/components/Estado";
 import { BotaoAdicionarProduto } from "@/components/EditarProduto";
@@ -14,19 +13,20 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const cat = CATEGORIAS.find((c) => c.slug === slug);
+  const { categorias } = await lerCatalogoServidor();
+  const cat = categorias.find((c) => c.slug === slug);
   if (!cat) return { title: "Categoria não encontrada" };
   return { title: cat.nome, description: `Produtos da categoria ${cat.nome}.` };
 }
 
 export default async function PaginaCategoria({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const cat = CATEGORIAS.find((c) => c.slug === slug);
-  if (!cat) notFound();
-  const [{ produtos }, admin] = await Promise.all([
+  const [{ produtos, categorias }, admin] = await Promise.all([
     lerCatalogoServidor(),
     ehAdminDaPagina(),
   ]);
+  const cat = categorias.find((c) => c.slug === slug);
+  if (!cat) notFound();
   const visiveis = admin ? produtos : produtosPublicos(produtos);
   const itens = visiveis.filter((p) => p.categoria === cat.slug);
 
