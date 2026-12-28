@@ -451,3 +451,87 @@ body::before{content:"";position:fixed;inset:-40%;z-index:-1;pointer-events:none
 @keyframes confirmar-sobe{from{opacity:0;transform:translateY(48px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(min-width:640px){.confirmar-fundo{align-items:center}}
 @media(prefers-reduced-motion:reduce){.confirmar-fundo,.confirmar-caixa{animation:none}}
+
+/* ===== Paleta vermelha + bordas LED + logo redonda (28/12/2026) =====
+   Família vermelha da logo (pano xadrez e blusas das vovós) somada ao
+   marrom/creme/dourado, para o site não ficar de uma cor só. */
+:root{
+  --vinho:#7a1f2b;            /* fundo/acento escuro */
+  --vermelho-terracota:#c0392b; /* botão/destaque (branco em cima: 5,44:1) */
+  --vermelho-vivo:#e5484d;    /* LED/borda (sobre o fundo: 4,65:1) */
+  --vermelho-claro:#ff8a7a;   /* texto vermelho legível (sobre superfície: 6,66:1) */
+  --led-vermelho:rgba(229,72,77,.55);
+  --led-dourado:rgba(232,179,75,.5);
+}
+/* Hero ganha vinho/vermelho no gradiente; orbes em vermelho e dourado */
+.hero{background:linear-gradient(120deg,#7a1f2b,#2e1a0b 52%,#8c3d22)}
+.hero::before{background:var(--vermelho-vivo)}
+.hero::after{background:var(--destaque)}
+.faixa-loja{border-bottom:2px solid var(--vermelho-vivo)}
+.grupo h2{border-left-color:var(--vermelho-vivo)}
+.grupo>h2::after{background:linear-gradient(90deg,var(--vermelho-vivo),var(--tema-principal),var(--destaque))}
+/* Preço em vermelho claro legível; nome do card acende em dourado */
+.card-preco,.produto-preco{color:var(--vermelho-claro)}
+/* Pílula da categoria ativa em vermelho terracota com texto branco */
+.trilho-pilula{background:linear-gradient(120deg,var(--vermelho-terracota),#a84a2b);
+  box-shadow:0 4px 18px var(--led-vermelho),0 0 0 2px rgba(229,72,77,.35)}
+.trilho.com-pilula a.ativo{color:#fff}
+/* Botão principal: terracota→vermelho, texto branco, brilho LED sutil */
+.botao-principal{background:linear-gradient(120deg,#c05f33,var(--vermelho-terracota));color:#fff;
+  box-shadow:0 6px 20px rgba(192,57,43,.45),0 0 0 1px rgba(229,72,77,.35)}
+.botao-principal:hover{background:linear-gradient(120deg,var(--vermelho-terracota),#c05f33);color:#fff}
+.botao-adicionar.adicionou{background:linear-gradient(120deg,var(--vinho),var(--vermelho-terracota))}
+/* Bordas LED: fio vermelho/dourado com brilho leve nos cards e blocos;
+   ao tocar/focar, o brilho acende (resposta visível no mobile) */
+.card,.item-carrinho,.bloco,.montar-grupo,.form,.estado,.resumo{
+  border:1px solid rgba(229,72,77,.28);
+  box-shadow:0 3px 0 #170b04,0 0 14px rgba(229,72,77,.14),inset 0 0 0 1px rgba(232,179,75,.06)}
+.card:active,.card:focus-within,.item-carrinho:focus-within,.bloco:focus-within{
+  border-color:var(--vermelho-vivo);
+  box-shadow:0 2px 10px rgba(0,0,0,.3),0 0 22px var(--led-vermelho),0 0 6px var(--led-dourado)}
+.card::after{border-color:var(--vermelho-vivo)}
+.campo:focus{border-color:var(--vermelho-vivo);box-shadow:0 0 0 3px rgba(229,72,77,.3);outline:none}
+.montar-opcao:has(input:checked),.bloco .opcao:has(input:checked){
+  background:rgba(122,31,43,.45);border-color:var(--vermelho-vivo);
+  box-shadow:0 0 12px rgba(229,72,77,.3)}
+.montar-opcao:has(input:checked) .opcao-check{background:var(--vermelho-vivo);border-color:var(--vermelho-vivo);color:#fff}
+.carrinho-atalho{box-shadow:inset 0 0 0 1px rgba(229,72,77,.4)}
+.carrinho-numero{background:var(--vermelho-vivo);color:#fff}
+.whatsapp{box-shadow:0 6px 20px rgba(37,211,102,.4),0 0 0 2px rgba(255,255,255,.25)}
+
+/* Logo redonda sem quadradinho: a arte é um círculo com cantos
+   transparentes, mas box-shadow desenha a sombra do retângulo da
+   imagem (o quadrado fantasma). Correção: border-radius 50% +
+   drop-shadow, que segue o desenho redondo da arte. */
+.marca-logo,.hero-logo,.abertura-logo,.abertura img{
+  border-radius:50%;background:transparent;box-shadow:none;
+  filter:drop-shadow(0 8px 18px rgba(0,0,0,.45)) drop-shadow(0 0 10px rgba(229,72,77,.35))}
+/* .entrada-logo corrigida do mesmo jeito em entrada.css. */
+
+/* Legibilidade: textos pequenos maiores e mais nítidos */
+.card-obs{font-size:.92rem;line-height:1.45}
+.produto-obs{font-size:1rem;line-height:1.55}
+.ajuda,.montar-dica{font-size:.88rem}
+.campo::placeholder{color:#e3c9a3;opacity:1}
+.marca-assinatura{font-size:.8rem;opacity:1;color:var(--texto-suave)}
+.rodape-texto,.rodape-endereco{opacity:1}
+.rodape-nota{font-size:.82rem;opacity:.92}
+.estrela,.estrela-botao{color:#b98a52}
+.estado-texto{font-size:1rem;line-height:1.55}
+
+/* ===== Animações 21–23 (28/12/2026) — remover pelo número ===== */
+/* 21. Borda LED do hero respirando (vermelho↔dourado, bem devagar) */
+@keyframes led-hero{0%,100%{box-shadow:0 0 18px rgba(229,72,77,.35),inset 0 0 0 1px rgba(229,72,77,.4)}
+  50%{box-shadow:0 0 30px rgba(232,179,75,.4),inset 0 0 0 1px rgba(232,179,75,.45)}}
+.hero{animation:hero-gradiente 14s ease-in-out infinite alternate,led-hero 5s ease-in-out infinite}
+/* 22. Fio de luz da categoria correndo (gradiente vermelho→dourado) */
+.grupo>h2::after{background-size:200% 100%;animation:fio-led 4s linear infinite}
+@keyframes fio-led{from{background-position:0 0}to{background-position:200% 0}}
+/* 23. Brilho LED do botão principal respirando */
+@keyframes led-botao{0%,100%{box-shadow:0 6px 20px rgba(192,57,43,.45),0 0 0 1px rgba(229,72,77,.35)}
+  50%{box-shadow:0 6px 26px rgba(229,72,77,.65),0 0 0 1px rgba(232,179,75,.5)}}
+.botao-principal{animation:led-botao 3.2s ease-in-out infinite}
+.botao-principal:disabled{animation:none;box-shadow:none}
+@media(prefers-reduced-motion:reduce){
+  .hero,.grupo>h2::after,.botao-principal{animation:none}
+}

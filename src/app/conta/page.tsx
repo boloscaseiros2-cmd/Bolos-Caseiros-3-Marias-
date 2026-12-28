@@ -2,8 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import type { User } from "@supabase/supabase-js";
-import { criarClienteNavegador } from "@/lib/supabase/client";
+import { buscarConta, sairDaConta, type ContaCliente } from "@/lib/conta";
+import { formatarCelularBR } from "@/lib/telefone";
 import { formatarMoeda, BAIRROS, CIDADE_PADRAO } from "@/lib/entrega";
 import {
   listarEnderecosSalvos, adicionarEndereco, editarEndereco, removerEndereco,
@@ -15,10 +15,8 @@ import { repetirPedido, ultimoPedidoDoAparelho } from "@/lib/repetir";
 export default function Conta() {
   const router = useRouter();
   const [carregando, setCarregando] = useState(true);
-  const [email, setEmail] = useState<string | null>(null);
-  const [perfil, setPerfil] = useState<{ nome?: string; telefone?: string }>({});
+  const [conta, setConta] = useState<ContaCliente | null>(null);
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
-  const [usuarioId, setUsuarioId] = useState<string | null>(null);
   const [enderecos, setEnderecos] = useState<EnderecoSalvo[]>([]);
   const [novo, setNovo] = useState({ rua: "", numero: "", complemento: "", bairro: BAIRROS[0] ?? "", cidade: CIDADE_PADRAO, referencia: "" });
   const [enderecoErro, setEnderecoErro] = useState("");
@@ -33,46 +31,30 @@ export default function Conta() {
   const [statusAviso, setStatusAviso] = useState("");
 
   useEffect(() => {
-    const sb = criarClienteNavegador();
-    if (!sb) {
-      setCarregando(false);
-      return;
-    }
-    sb.auth
-      .getUser()
-      .then(({ data }: { data: { user: User | null } }) => {
-        setEmail(data.user?.email ?? null);
-        setPerfil(data.user?.user_metadata ?? {});
-        if (data.user) {
-          setUsuarioId(data.user.id);
-          listarEnderecosSalvos(sb, data.user.id)
-            .then(setEnderecos, () => setEnderecos([]));
-          sb.from("pedidos")
-            .select("id,codigo,nome,telefone,endereco,observacoes,modo_entrega,forma_pagamento,pagamento_detalhe,cupom_codigo,desconto,subtotal,taxa_entrega,total,status,itens,comprovante_path,criado_em")
-            .eq("usuario_id", data.user.id)
-            .order("criado_em", { ascending: false })
-            .limit(50)
-            .then(({ data: lista }) => setPedidos((lista as Pedido[]) ?? []),
-                  () => setPedidos([]));
-        }
-      })
-      .catch(() => setEmail(null))
-      .finally(() => setCarregando(false));
+    let vivo = true;
+    buscarConta().then(async (c) => {
+      if (!vivo) return;
+      setConta(c);
+      if (c) {
+        listarEnderecosSalvos().then((l) => { if (vivo) setEnderecos(l); }, () => {});
+        const r = await fetch("/api/conta/pedidos", { cache: "no-store" }).catch(() => null);
+        const d = r ? await r.json().catch(() => null) : null;
+        if (vivo) setPedidos((d?.pedidos as Pedido[]) ?? []);
+      }
+    }).catch(() => {}).finally(() => { if (vivo) setCarregando(false); });
+    return () => { vivo = false; };
   }, []);
 
   // Status em tempo real sem recarregar: consulta leve a cada 15s,
   // pausada com a aba oculta. Mudou o status, avisa na tela.
   useEffect(() => {
-    if (!usuarioId) return;
+    if (!conta) return;
     let ativo = true;
     const consultar = async () => {
       if (document.visibilityState !== "visible") return;
-      const sb = criarClienteNavegador();
-      if (!sb) return;
-      const { data: lista } = await sb.from("pedidos")
-        .select("id,codigo,nome,telefone,endereco,observacoes,modo_entrega,forma_pagamento,pagamento_detalhe,cupom_codigo,desconto,subtotal,taxa_entrega,total,status,itens,comprovante_path,criado_em")
-        .eq("usuario_id", usuarioId)
-        .order("criado_em", { ascending: false }).limit(50);
+      const r = await fetch("/api/conta/pedidos", { cache: "no-store" }).catch(() => null);
+      const d = r ? await r.json().catch(() => null) : null;
+      const lista = d?.pedidos;
       if (!ativo || !Array.isArray(lista)) return;
       for (const p of lista as Pedido[]) {
         const antes = statusRef.current.get(p.id);
@@ -86,7 +68,7 @@ export default function Conta() {
     const id = setInterval(consultar, 15000);
     document.addEventListener("visibilitychange", consultar);
     return () => { ativo = false; clearInterval(id); document.removeEventListener("visibilitychange", consultar); };
-  }, [usuarioId]);
+  }, [conta]);
 
   useEffect(() => { setUltimoAparelho(ultimoPedidoDoAparelho()); }, []);
   // Aviso de endereço (erro ou salvo) sempre à vista: rola até a mensagem
@@ -118,7 +100,7 @@ export default function Conta() {
 
   if (carregando) return <p className="carregando" role="status">Carregando…</p>;
 
-  if (!email) {
+  if (!conta) {
     return (
       <div className="estado" role="status">
         <h2 className="estado-titulo">Seus pedidos ficam aqui</h2>
@@ -149,15 +131,14 @@ export default function Conta() {
     <>
       <h1 className="titulo-pagina">Meus pedidos</h1>
       <div className="form">
-        {perfil.nome ? <strong>Olá, {perfil.nome}</strong> : null}
-        {perfil.telefone ? <span>📱 {perfil.telefone}</span> : null}
-        <span>✉️ {email}</span>
+        {conta.nome ? <strong>Olá, {conta.nome}</strong> : null}
+        {conta.telefone ? <span>Seu número: {formatarCelularBR(conta.telefone)}</span> : null}
         <button
           type="button"
           className="botao botao-secundario"
           onClick={async () => {
-            await criarClienteNavegador()?.auth.signOut();
-            setEmail(null);
+            await sairDaConta();
+            setConta(null);
           }}
         >
           Sair da conta
@@ -197,9 +178,7 @@ export default function Conta() {
                     </button>{" "}
                     <button type="button" className="botao botao-remover"
                       onClick={async () => {
-                        const sb = criarClienteNavegador();
-                        if (!sb || !usuarioId) return;
-                        if (await removerEndereco(sb, usuarioId, e.id)) {
+                        if (await removerEndereco(e.id)) {
                           setEnderecos((lista) => lista.filter((x) => x.id !== e.id));
                           if (editando?.id === e.id) setEditando(null);
                           setEnderecoOk("Endereço removido.");
@@ -269,15 +248,13 @@ export default function Conta() {
               setEnderecoErro(""); setEnderecoOk("");
               if (novo.rua.trim().length < 3) { setEnderecoErro("Informe a rua/logradouro para salvar o endereço."); return; }
               if (novo.numero.trim().length < 1) { setEnderecoErro("Informe o número da residência para salvar o endereço."); return; }
-              const sb = criarClienteNavegador();
-              if (!sb || !usuarioId) { setEnderecoErro("Entre na sua conta para salvar endereços."); return; }
               setSalvandoEndereco(true);
               try {
                 const r = editando
-                  ? await editarEndereco(sb, usuarioId, editando.id, { rotulo: editando.rotulo, ...novo })
-                  : await adicionarEndereco(sb, usuarioId, { rotulo: "", ...novo });
+                  ? await editarEndereco(editando.id, { rotulo: editando.rotulo, ...novo })
+                  : await adicionarEndereco({ rotulo: "", ...novo });
                 if (!r.ok) { setEnderecoErro(r.erro ?? "Não foi possível salvar agora. Tente de novo em instantes."); return; }
-                const lista = await listarEnderecosSalvos(sb, usuarioId).catch(() => null);
+                const lista = await listarEnderecosSalvos().catch(() => null);
                 if (lista) setEnderecos(lista);
                 setNovo({ rua: "", numero: "", complemento: "", bairro: BAIRROS[0] ?? "", cidade: CIDADE_PADRAO, referencia: "" });
                 setEnderecoOk(editando ? "Endereço atualizado." : "Endereço salvo na sua conta.");

@@ -338,3 +338,46 @@ export function buscar(termo: string): Produto[] {
     .sort((a, b) => b.pontos - a.pontos)
     .map((x) => x.p);
 }
+
+// Exemplo de observação personalizado por produto (placeholder do campo
+// "Alguma observação?"): sempre dentro do contexto do item — nada de
+// exemplo genérico de outro tipo de comida. Produto novo sem exemplo
+// cai no exemplo da categoria; categoria nova, no genérico da loja.
+const EXEMPLOS_OBSERVACAO: Record<string, string> = {
+  "bolos-de-pote-200g": "Ex.: menos doce, por favor",
+  "banoffee-em-pote": "Ex.: capricha no chantilly, por favor",
+  "caldas-artesanais-e-mousses": "Ex.: é para acompanhar um bolo de cenoura",
+  "pudim-leite-condensado": "Ex.: com bastante calda, por favor",
+  "torta-de-morango-com-chantilly-no-pote": "Ex.: bem gelada, por favor",
+  "brigadeiro-com-brigadeiro": "Ex.: capricha no brigadeiro da cobertura",
+  "prestigio-com-brigadeiro": "Ex.: capricha no coco do prestígio",
+  "bolo-de-cenoura-com-cobertura-e-recheio-de-brigadeiro": "Ex.: capricha na cobertura de chocolate",
+  "ninho-com-brigadeiro": "Ex.: capricha no recheio de ninho",
+  "kit-kat": "Ex.: é para aniversário, capricha na montagem",
+  "ninho-com-morango": "Ex.: capricha nos morangos, por favor",
+  "maracuja-brigadeiro": "Ex.: bem gelado, por favor",
+  "maracuja-com-prestigio": "Ex.: bem gelado, por favor",
+  "bolo-de-cenoura": "Ex.: fatia grossa, por favor",
+  "bolo-de-chocolate": "Ex.: bem fofinho, por favor",
+  "bolo-de-fuba-com-queijo": "Ex.: capricha no queijo, por favor",
+  "bolo-de-laranja": "Ex.: bem molhadinho, por favor",
+  "bolo-de-milho": "Ex.: bem cremoso, por favor",
+  "bolo-mesclado": "Ex.: capricha na parte de chocolate",
+  "refrigerante-2-litros": "Ex.: bem gelado, por favor",
+  "refrigerante-lata": "Ex.: bem gelado, por favor",
+};
+
+const EXEMPLOS_OBSERVACAO_CATEGORIA: Record<string, string> = {
+  "sobremesas-da-vovo": "Ex.: bem gelado, por favor",
+  "bolos-recheados": "Ex.: capricha no recheio, por favor",
+  "bolos-simples": "Ex.: bem fofinho, por favor",
+  "bebidas": "Ex.: bem gelado, por favor",
+};
+
+export function exemploObservacao(slug: string, categoria?: string): string {
+  return (
+    EXEMPLOS_OBSERVACAO[slug] ??
+    (categoria ? EXEMPLOS_OBSERVACAO_CATEGORIA[categoria] : undefined) ??
+    "Ex.: algum capricho especial? Conta aqui"
+  );
+}

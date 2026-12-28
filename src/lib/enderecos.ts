@@ -1,11 +1,9 @@
 "use client";
-import type { SupabaseClient } from "@supabase/supabase-js";
 
-// Endereços salvos do cliente logado (tabela enderecos_clientes, supabase/005_enderecos_salvos.sql).
-// RLS no banco garante que cada cliente só vê os próprios; aqui também
-// filtramos pelo usuario_id da sessão. Antes do supabase/005_enderecos_salvos.sql rodar, a tabela
-// não existe: a lista cai para os endereços usados nos pedidos anteriores
-// da própria conta e nada quebra no checkout (visitante nem chama isto).
+// Endereços salvos do cliente logado, pela rota do servidor
+// (/api/conta/enderecos): a sessão do cookie diz quem é o dono e
+// ninguém vê endereço de outro cliente. Sem conta ou sem o banco
+// configurado, a lista vem vazia e o checkout segue normal.
 
 export type CamposEndereco = {
   rotulo: string;
@@ -20,8 +18,8 @@ export type CamposEndereco = {
 export type EnderecoSalvo = CamposEndereco & {
   id: string;
   texto: string;
-  // "salvo" = linha da tabela (dá para remover); "pedido" = endereço de
-  // pedido anterior mostrado enquanto o supabase/005_enderecos_salvos.sql não rodou.
+  // "salvo" = endereço guardado na conta (dá para editar/remover);
+  // "pedido" = endereço de pedido anterior da própria conta.
   origem: "salvo" | "pedido";
 };
 
@@ -31,163 +29,69 @@ export function formatarEndereco(c: CamposEndereco): string {
   }`;
 }
 
-const CAMPOS_VAZIOS: CamposEndereco = {
-  rotulo: "", rua: "", numero: "", complemento: "", bairro: "", cidade: "", referencia: "",
-};
-
-export async function listarEnderecosSalvos(
-  sb: SupabaseClient,
-  usuarioId: string
-): Promise<EnderecoSalvo[]> {
-  const lista: EnderecoSalvo[] = [];
-  const vistos = new Set<string>();
-
+export async function listarEnderecosSalvos(): Promise<EnderecoSalvo[]> {
   try {
-    const { data, error } = await sb
-      .from("enderecos_clientes")
-      .select("id,rotulo,rua,numero,complemento,bairro,cidade,referencia,texto")
-      .eq("usuario_id", usuarioId)
-      .order("atualizado_em", { ascending: false })
-      .limit(20);
-    if (!error && Array.isArray(data)) {
-      for (const l of data as Record<string, unknown>[]) {
-        const texto = String(l.texto ?? "").trim();
-        if (!texto || vistos.has(texto.toLowerCase())) continue;
-        vistos.add(texto.toLowerCase());
-        lista.push({
-          id: String(l.id),
-          rotulo: String(l.rotulo ?? ""),
-          rua: String(l.rua ?? ""),
-          numero: String(l.numero ?? ""),
-          complemento: String(l.complemento ?? ""),
-          bairro: String(l.bairro ?? ""),
-          cidade: String(l.cidade ?? ""),
-          referencia: String(l.referencia ?? ""),
-          texto,
-          origem: "salvo",
-        });
-      }
-    }
+    const r = await fetch("/api/conta/enderecos", { cache: "no-store" });
+    if (!r.ok) return [];
+    const d = await r.json().catch(() => null);
+    const lista = Array.isArray(d?.enderecos) ? d.enderecos : [];
+    return lista.map((l: Record<string, unknown>) => ({
+      id: String(l.id ?? ""),
+      rotulo: String(l.rotulo ?? ""),
+      rua: String(l.rua ?? ""),
+      numero: String(l.numero ?? ""),
+      complemento: String(l.complemento ?? ""),
+      bairro: String(l.bairro ?? ""),
+      cidade: String(l.cidade ?? ""),
+      referencia: String(l.referencia ?? ""),
+      texto: String(l.texto ?? ""),
+      origem: l.origem === "pedido" ? "pedido" as const : "salvo" as const,
+    })).filter((e: EnderecoSalvo) => e.id && e.texto);
   } catch {
-    // Tabela ainda não criada (supabase/005_enderecos_salvos.sql pendente): segue para os pedidos.
+    return [];
   }
+}
 
-  // Endereços de pedidos anteriores da própria conta que ainda não estão
-  // salvos: aparecem para escolher mesmo antes do supabase/005_enderecos_salvos.sql.
+async function gravar(
+  metodo: "POST" | "PATCH", corpo: Record<string, unknown>
+): Promise<{ ok: boolean; erro?: string }> {
   try {
-    const { data, error } = await sb
-      .from("pedidos")
-      .select("endereco,modo_entrega")
-      .eq("usuario_id", usuarioId)
-      .eq("modo_entrega", "entrega")
-      .order("criado_em", { ascending: false })
-      .limit(50);
-    if (!error && Array.isArray(data)) {
-      for (const l of data as Record<string, unknown>[]) {
-        const texto = String(l.endereco ?? "").trim();
-        if (texto.length < 5 || vistos.has(texto.toLowerCase())) continue;
-        vistos.add(texto.toLowerCase());
-        lista.push({
-          ...CAMPOS_VAZIOS,
-          id: `pedido:${texto}`,
-          texto,
-          origem: "pedido",
-        });
-      }
+    const r = await fetch("/api/conta/enderecos", {
+      method: metodo,
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(corpo),
+    });
+    const d = await r.json().catch(() => null);
+    if (!r.ok || !d?.ok) {
+      return { ok: false, erro: d?.erro ?? "Não foi possível salvar o endereço agora. Tente de novo em instantes." };
     }
+    return { ok: true };
   } catch {
-    // Sem pedidos acessíveis: lista fica só com os salvos (ou vazia).
+    return { ok: false, erro: "Não foi possível salvar o endereço agora. Confira sua internet e tente de novo." };
   }
-
-  return lista.slice(0, 20);
 }
 
 export async function adicionarEndereco(
-  sb: SupabaseClient,
-  usuarioId: string,
   campos: CamposEndereco
 ): Promise<{ ok: boolean; erro?: string }> {
-  const texto = formatarEndereco(campos);
-  try {
-    const { data, error } = await sb.from("enderecos_clientes").insert({
-      usuario_id: usuarioId,
-      rotulo: campos.rotulo.trim().slice(0, 60),
-      rua: campos.rua.trim().slice(0, 500),
-      numero: campos.numero.trim().slice(0, 20),
-      complemento: campos.complemento.trim().slice(0, 200),
-      bairro: campos.bairro.trim().slice(0, 120),
-      cidade: campos.cidade.trim().slice(0, 120),
-      referencia: campos.referencia.trim().slice(0, 250),
-      texto: texto.slice(0, 600),
-    }).select("id");
-    if (error) {
-      if (String(error.code ?? "") === "23505") {
-        return { ok: false, erro: "Esse endereço já está salvo na sua conta." };
-      }
-      return { ok: false, erro: "Não foi possível salvar o endereço agora. Tente de novo em instantes." };
-    }
-    // Sem linha de volta, não salvou de verdade: avisa em vez de fingir.
-    if (!Array.isArray(data) || data.length === 0) {
-      return { ok: false, erro: "Não foi possível salvar o endereço agora. Tente de novo em instantes." };
-    }
-    return { ok: true };
-  } catch {
-    return { ok: false, erro: "Não foi possível salvar o endereço agora. Tente de novo em instantes." };
-  }
+  return gravar("POST", { ...campos });
 }
 
-// Edita um endereço já salvo na conta, sem duplicar: update na mesma
-// linha, só do próprio dono (RLS do supabase/005_enderecos_salvos.sql + filtro por usuario_id).
 export async function editarEndereco(
-  sb: SupabaseClient,
-  usuarioId: string,
-  id: string,
-  campos: CamposEndereco
+  id: string, campos: CamposEndereco
 ): Promise<{ ok: boolean; erro?: string }> {
-  const texto = formatarEndereco(campos);
-  try {
-    const { data, error } = await sb
-      .from("enderecos_clientes")
-      .update({
-        rotulo: campos.rotulo.trim().slice(0, 60),
-        rua: campos.rua.trim().slice(0, 500),
-        numero: campos.numero.trim().slice(0, 20),
-        complemento: campos.complemento.trim().slice(0, 200),
-        bairro: campos.bairro.trim().slice(0, 120),
-        cidade: campos.cidade.trim().slice(0, 120),
-        referencia: campos.referencia.trim().slice(0, 250),
-        texto: texto.slice(0, 600),
-      })
-      .eq("id", id)
-      .eq("usuario_id", usuarioId)
-      .select("id");
-    if (error) {
-      if (String(error.code ?? "") === "23505") {
-        return { ok: false, erro: "Você já tem outro endereço salvo igual a esse." };
-      }
-      return { ok: false, erro: "Não foi possível salvar a alteração agora. Tente de novo em instantes." };
-    }
-    if (!Array.isArray(data) || data.length === 0) {
-      return { ok: false, erro: "Não foi possível salvar a alteração agora. Tente de novo em instantes." };
-    }
-    return { ok: true };
-  } catch {
-    return { ok: false, erro: "Não foi possível salvar a alteração agora. Tente de novo em instantes." };
-  }
+  return gravar("PATCH", { id, ...campos });
 }
 
-export async function removerEndereco(
-  sb: SupabaseClient,
-  usuarioId: string,
-  id: string
-): Promise<boolean> {
+export async function removerEndereco(id: string): Promise<boolean> {
   try {
-    const { error } = await sb
-      .from("enderecos_clientes")
-      .delete()
-      .eq("id", id)
-      .eq("usuario_id", usuarioId);
-    return !error;
+    const r = await fetch("/api/conta/enderecos", {
+      method: "DELETE",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ id }),
+    });
+    const d = await r.json().catch(() => null);
+    return r.ok && d?.ok === true;
   } catch {
     return false;
   }

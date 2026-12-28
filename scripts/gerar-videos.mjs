@@ -3,8 +3,10 @@
 // Por quê: o conector do GitHub só sobe arquivos de texto; os binários
 // public/videos/*.mp4 não vão para o repositório e um deploy via Git
 // quebraria a animação de entrada. Com o base64 versionado, a rota
-// src/app/videos/[arquivo]/route.ts serve os mesmos caminhos públicos
-// (/videos/entrada-montagem.mp4 e /videos/entrada-tampa.mp4).
+// src/app/videos/[arquivo]/route.ts serve o mesmo caminho público
+// (/videos/animacao-entrada.mp4), cópia de reserva da animação 20: a
+// fonte principal é /fotos/animacao-entrada.mp4, que o dono sobe pelo
+// GitHub em public/fotos/; se ela faltar, a entrada usa esta cópia.
 //
 // Uso: node scripts/gerar-videos.mjs
 // Lê public/videos/*.mp4 como estão (já leves, sem áudio, faststart) e
@@ -33,7 +35,7 @@ const entradas = arquivos.map((nome) => {
 });
 
 const conteudo = `// GERADO por scripts/gerar-videos.mjs — não editar à mão.
-// Vídeos da animação de entrada (19) embutidos como base64 para
+// Vídeo da animação de entrada (20) embutido como base64 para
 // sobreviverem a deploy via Git (só texto). Servidos pela rota
 // src/app/videos/[arquivo]/route.ts em /videos/<arquivo>.mp4.
 // Para trocar um vídeo: substitua o arquivo em public/videos/ e rode

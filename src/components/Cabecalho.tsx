@@ -71,7 +71,7 @@ export function Cabecalho() {
         </div>
         {statusLoja && !statusLoja.aberta ? (
           <p className="aviso-fechado" role="status">
-            🔴 Estamos fechados no momento.{statusLoja.mensagem ? ` ${statusLoja.mensagem}` : ""} Você pode ver o cardápio e montar seu pedido para quando abrirmos.
+            🔴 Estamos fechados no momento.{statusLoja.proximaAberturaTexto ? ` Voltamos a funcionar ${statusLoja.proximaAberturaTexto}.` : ""}{statusLoja.mensagem ? ` ${statusLoja.mensagem}` : ""} Você pode ver o cardápio e adicionar ao carrinho normalmente; a finalização libera quando abrirmos.
           </p>
         ) : null}
 

@@ -4,8 +4,8 @@ import Link from "next/link";
 import { criarClienteNavegador } from "@/lib/supabase/client";
 import { loja } from "@/config/loja";
 
-// Leitura pública nunca traz usuario_id; a própria avaliação vem de uma
-// consulta separada, filtrada pela conta logada.
+// Leitura pública nunca traz usuario_id; a própria avaliação e a
+// liberação (pedido finalizado) vêm da rota do servidor /api/avaliacao.
 type Avaliacao = {
   id: string;
   nome: string;
@@ -38,27 +38,21 @@ export default function Avaliacoes() {
 
   const carregar = useCallback(async () => {
     const sb = criarClienteNavegador();
-    if (!sb) { setCarregando(false); return; }
-    const [{ data: avaliacoes }, { data: sessao }] = await Promise.all([
-      sb.from("avaliacoes")
+    // Leitura pública das avaliações (colunas públicas, sem usuario_id).
+    if (sb) {
+      const { data: avaliacoes } = await sb.from("avaliacoes")
         .select("id,nome,nota,comentario,created_at")
-        .order("created_at", { ascending: false }),
-      sb.auth.getUser(),
-    ]);
-    setLista((avaliacoes ?? []) as Avaliacao[]);
-    const u = sessao.user;
-    if (u) {
-      setUsuario({ id: u.id, nome: (u.user_metadata?.nome as string) || u.email?.split("@")[0] || "Cliente" });
-      const [{ data: finalizados }, { data: propria }] = await Promise.all([
-        sb.from("pedidos").select("id").eq("usuario_id", u.id).eq("status", "finalizado").limit(1),
-        sb.from("avaliacoes")
-          .select("id,nome,nota,comentario,created_at")
-          .eq("usuario_id", u.id)
-          .maybeSingle(),
-      ]);
-      setPodeAvaliar(Boolean(finalizados?.length));
-      setMinha((propria as Avaliacao | null) ?? null);
-      if (propria) { setNota(propria.nota); setComentario(propria.comentario); }
+        .order("created_at", { ascending: false });
+      setLista((avaliacoes ?? []) as Avaliacao[]);
+    }
+    // Conta, própria avaliação e liberação vêm do servidor (sessão).
+    const r = await fetch("/api/avaliacao", { cache: "no-store" }).catch(() => null);
+    const d = r ? await r.json().catch(() => null) : null;
+    if (d?.cliente) {
+      setUsuario({ id: d.cliente.id, nome: d.cliente.nome || "Cliente" });
+      setPodeAvaliar(Boolean(d.podeAvaliar));
+      setMinha((d.minha as Avaliacao | null) ?? null);
+      if (d.minha) { setNota(d.minha.nota); setComentario(d.minha.comentario); }
     }
     setCarregando(false);
   }, []);
@@ -75,25 +69,27 @@ export default function Avaliacoes() {
     setErro(""); setAviso("");
     if (!usuario) return;
     if (nota < 1) { setErro("Escolha de 1 a 5 estrelas."); return; }
-    const sb = criarClienteNavegador();
-    if (!sb) return;
     setEnviando(true);
-    const { error } = await sb.from("avaliacoes").upsert(
-      { usuario_id: usuario.id, nome: usuario.nome, nota, comentario: comentario.trim().slice(0, 500) },
-      { onConflict: "usuario_id" },
-    );
+    const r = await fetch("/api/avaliacao", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ nota, comentario: comentario.trim().slice(0, 500) }),
+    }).catch(() => null);
+    const d = r ? await r.json().catch(() => null) : null;
     setEnviando(false);
-    if (error) { setErro("Não foi possível salvar sua avaliação agora. Tente novamente."); return; }
+    if (!r || !r.ok || !d?.ok) {
+      setErro(d?.erro ?? "Não foi possível salvar sua avaliação agora. Tente novamente.");
+      return;
+    }
     setAviso(minha ? "Avaliação atualizada. Obrigado!" : "Avaliação publicada. Obrigado!");
     carregar();
   }
 
   async function excluir() {
     if (!usuario || !minha) return;
-    const sb = criarClienteNavegador();
-    if (!sb) return;
-    const { error } = await sb.from("avaliacoes").delete().eq("usuario_id", usuario.id);
-    if (error) { setErro("Não foi possível excluir agora. Tente novamente."); return; }
+    const r = await fetch("/api/avaliacao", { method: "DELETE" }).catch(() => null);
+    const d = r ? await r.json().catch(() => null) : null;
+    if (!r || !r.ok || !d?.ok) { setErro("Não foi possível excluir agora. Tente novamente."); return; }
     setMinha(null); setNota(0); setComentario("");
     setAviso("Avaliação excluída.");
     carregar();

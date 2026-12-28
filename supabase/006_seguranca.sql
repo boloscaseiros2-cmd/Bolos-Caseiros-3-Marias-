@@ -111,8 +111,8 @@ declare
   t text;
 begin
   foreach t in array array[
-    'perfis', 'avaliacoes', 'pedidos', 'cupons', 'enderecos_clientes',
-    'avisar_quando_abrir', 'rate_limits'
+    'clientes', 'avaliacoes', 'pedidos', 'cupons', 'enderecos_clientes',
+    'rate_limits'
   ] loop
     if to_regclass('public.' || t) is not null then
       execute format('revoke all on table public.%I from public', t);
@@ -132,13 +132,10 @@ begin
   if to_regprocedure('public.marcar_atualizacao()') is not null then
     execute 'revoke execute on function public.marcar_atualizacao() from public, anon, authenticated';
   end if;
-  if to_regprocedure('public.criar_perfil()') is not null then
-    execute 'revoke execute on function public.criar_perfil() from public, anon, authenticated';
-  end if;
 end $$;
 
 -- Avaliações: visitante (anon) lê só as colunas públicas, sem usuario_id.
--- Quem está logado mantém a leitura para achar a própria avaliação.
+-- A própria avaliação vem do servidor (/api/avaliacao).
 do $$
 begin
   if to_regclass('public.avaliacoes') is not null then

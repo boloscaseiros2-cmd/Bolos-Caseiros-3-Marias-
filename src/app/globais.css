@@ -190,14 +190,6 @@ textarea { resize:none !important; overflow-y:hidden; max-height:180px; }
 .estado-titulo { font-size:1.1rem; margin:0; color:var(--tema-900); }
 .estado-texto { color:var(--texto-suave); margin:0; max-width:32rem; }
 .estado-erro { border-color:var(--erro); background:var(--erro-fundo); }
-/* "Avisar quando abrir": bloco embaixo da mensagem de loja fechada. */
-.aviso-abertura {
-  width:100%; max-width:24rem; text-align:left; display:flex; flex-direction:column;
-  gap:var(--esp-3); background:var(--tema-100); border:1px solid var(--tema-300);
-  border-radius:var(--raio); padding:var(--esp-4);
-}
-.aviso-abertura .estado-texto { color:var(--tema-900); }
-.aviso-abertura .botao { min-height:52px; width:100%; }
 .carregando { color:var(--texto-suave); padding:var(--esp-5) 0; }
 .alerta { background:var(--aviso-fundo); border-left:4px solid var(--aviso); padding:var(--esp-3) var(--esp-4); border-radius:var(--raio-sm); font-size:.9rem; }
 .alerta-info { background:var(--tema-100); border-left-color:var(--tema-500); }

@@ -1,6 +1,6 @@
 import { VIDEOS_MP4_BASE64 } from "@/data/videos";
 
-// Vídeo da entrada (animação 19) servido do base64 versionado em
+// Vídeo da entrada (animação 20, cópia de reserva) servido do base64 versionado em
 // src/data/videos.ts (os binários de public/videos não vão ao GitHub).
 // Mesmo caminho público: /videos/<arquivo>.mp4. Nome desconhecido = 404.
 // Suporta Range (bytes=...) para o <video> tocar/buscar no Chrome/Android.

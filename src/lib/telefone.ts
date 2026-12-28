@@ -2,8 +2,8 @@
 // Aceita só: DDD válido + 9 dígitos começando com 9 (com ou sem +55).
 // Recusa na tela, antes de qualquer envio: número incompleto, fixo,
 // DDD inexistente e número de outro país.
-// Isto confere o FORMATO. Se o número existe/está ativo na operadora,
-// só o código de verificação (SMS) confirma — não prometemos isso aqui.
+// Isto confere o FORMATO (pedido do Gustavo: sem SMS, sem código de
+// verificação — cadastro é só nome, telefone e senha).
 
 const DDDS_VALIDOS = new Set([
   11, 12, 13, 14, 15, 16, 17, 18, 19,
@@ -73,4 +73,20 @@ export function validarCelularBR(entrada: string): ResultadoCelular {
     };
   }
   return { ok: true, nacional: digitos, e164: `+55${digitos}` };
+}
+
+// Máscara automática ao digitar: (11) 98765-4321. Aceita colar com
+// +55 na frente (o 55 sai da máscara) e nunca passa de 11 dígitos.
+export function mascaraCelularBR(valor: string): string {
+  let d = valor.replace(/\D/g, "");
+  if (d.length > 11 && d.startsWith("55")) d = d.slice(2);
+  d = d.slice(0, 11);
+  if (d.length <= 2) return d.length ? `(${d}` : "";
+  if (d.length <= 7) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+}
+
+// Telefone nacional (11 dígitos) já formatado para exibição.
+export function formatarCelularBR(nacional: string): string {
+  return mascaraCelularBR(nacional);
 }

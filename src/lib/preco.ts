@@ -131,7 +131,7 @@ export function normalizarItem(bruto: unknown): ItemCarrinho[] {
 
 // Recalcula tudo a partir do catálogo. Usado ao finalizar o pedido: se
 // algum item sumiu ou o preço mudou, o cliente confere antes de enviar.
-// No servidor (/api/pedido, /api/cupom, /api/aviso-abertura) é a
+// No servidor (/api/pedido, /api/cupom) é a
 // conferência que vale: mínimos obrigatórios dos grupos são impostos.
 // No navegador segue a mesma conta (a recusa final é sempre do servidor).
 export async function revalidarItens(

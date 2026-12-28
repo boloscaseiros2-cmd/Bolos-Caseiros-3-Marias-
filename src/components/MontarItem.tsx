@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { gruposDe, precoComExtras, type Escolhas, type Grupo } from "@/data/adicionais";
+import { exemploObservacao } from "@/data/catalogo";
 import { LIMITE_OBSERVACAO, formatarMoeda } from "@/lib/entrega";
 
 // Montagem do item: opções/complementos,
@@ -107,7 +108,7 @@ export function MontarItem({ produto, grupos: gruposProp }: {
       <div className="obs-item">
         <label className="rotulo" htmlFor="obs-montar">Alguma observação?</label>
         <textarea id="obs-montar" className="campo" rows={2} value={obs} maxLength={LIMITE_OBSERVACAO}
-          placeholder="Ex.: sem cebola" onChange={(e) => setObs(e.target.value)} />
+          placeholder={exemploObservacao(produto.slug, produto.categoria)} onChange={(e) => setObs(e.target.value)} />
         <p className="ajuda contador-obs" aria-live="polite">{obs.length} / {LIMITE_OBSERVACAO}</p>
       </div>
 

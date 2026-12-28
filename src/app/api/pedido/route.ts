@@ -4,6 +4,9 @@ import { descontoDoCupom } from "@/lib/cupons";
 import { MINIMO_PEDIDO, formatarMoeda } from "@/lib/entrega";
 import { loja } from "@/config/loja";
 import { lerStatusLojaServidor } from "@/lib/loja-servidor";
+import { mensagemLojaFechada } from "@/lib/loja-horario";
+import { clienteDaRequisicao } from "@/lib/conta-servidor";
+import { validarCelularBR } from "@/lib/telefone";
 import {
   jsonApi, origemPermitida, escaparIlike, limitarTaxa, detectarArquivo, sha256Hex,
 } from "@/lib/servidor-seguranca";
@@ -60,6 +63,16 @@ export async function POST(req: Request) {
     return jsonApi(
       { ok: false, erro: "Muitas tentativas. Aguarde alguns minutos." },
       { status: 429, headers: { "Retry-After": "600" } }
+    );
+  }
+
+  // Loja fechada primeiro: a mensagem completa (fechada + quando
+  // volta) sai mesmo sem o banco configurado, e nada é registrado.
+  const leituraLoja = await lerStatusLojaServidor();
+  if (leituraLoja.ok && !leituraLoja.status.aberta) {
+    return jsonApi(
+      { ok: false, lojaFechada: true, erro: mensagemLojaFechada(leituraLoja.status) },
+      { status: 403 }
     );
   }
 
@@ -134,8 +147,9 @@ export async function POST(req: Request) {
     ? dados.modo : "";
   const forma = dados.forma_pagamento === "pix" ? "pix" : "";
   const detalhe = "";
-  if (nome.length < 2 || telefone.replace(/\D/g, "").length < 10 || !forma || !modo) {
-    return jsonApi({ ok: false, erro: "Confira nome, celular, forma de recebimento e pagamento no Pix." }, { status: 400 });
+  const celularValido = validarCelularBR(telefone);
+  if (nome.length < 2 || !celularValido.ok || !forma || !modo) {
+    return jsonApi({ ok: false, erro: "Confira nome, celular com DDD, forma de recebimento e pagamento no Pix." }, { status: 400 });
   }
   if (modo === "entrega" && endereco.length < 5) {
     return jsonApi({ ok: false, erro: "Informe o endereço de entrega para o Uber." }, { status: 400 });
@@ -143,22 +157,6 @@ export async function POST(req: Request) {
   const validados = validarItensServidor(dados.itens ?? []);
   if ("erro" in validados) {
     return jsonApi({ ok: false, erro: validados.erro }, { status: 400 });
-  }
-
-  // Loja fechada no servidor: horário/força da config, mesma regra do
-  // navegador (lib/loja-servidor.ts).
-  const leituraLoja = await lerStatusLojaServidor();
-  if (!leituraLoja.ok) {
-    return jsonApi(
-      { ok: false, erro: "Não foi possível registrar o pedido agora. Tente novamente em instantes." },
-      { status: 503 }
-    );
-  }
-  if (!leituraLoja.status.aberta) {
-    return jsonApi(
-      { ok: false, lojaFechada: true, erro: "A loja está fechada no momento." },
-      { status: 403 }
-    );
   }
 
   // Itens recalculados da fonte (catálogo do código). Item fora do
@@ -258,19 +256,10 @@ export async function POST(req: Request) {
     );
   }
 
-  // Cliente logado: o token da sessão é conferido no servidor; visitante
-  // registra sem conta (usuario_id nulo).
-  let usuarioId: string | null = null;
-  const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
-  if (token) {
-    try {
-      const r = await fetchComTimeout(`${url}/auth/v1/user`, {
-        headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? chave, Authorization: `Bearer ${token}` },
-        cache: "no-store",
-      }, TIMEOUT_LEITURA_MS);
-      if (r.ok) usuarioId = ((await r.json().catch(() => null)) as { id?: string } | null)?.id ?? null;
-    } catch { /* segue como visitante */ }
-  }
+  // Cliente logado: sessão do cookie conferida no servidor; visitante
+  // registra sem conta (usuario_id nulo). Comprar não exige conta.
+  const clienteLogado = await clienteDaRequisicao(req).catch(() => null);
+  const usuarioId: string | null = clienteLogado?.id ?? null;
 
   // Comprovante do Pix: bucket privado, caminho aleatório. O tipo real
   // vem dos magic bytes; divergência com o tipo declarado é recusada e

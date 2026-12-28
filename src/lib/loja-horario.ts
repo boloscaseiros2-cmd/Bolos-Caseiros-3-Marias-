@@ -155,7 +155,64 @@ export type StatusLojaEfetivo = {
   viraMadrugada: boolean;
   /** Dias em que abre (0=domingo); null = todos os dias. */
   diasSemana: number[] | null;
+  /**
+   * Quando a loja volta a funcionar, em texto pronto para o cliente
+   * (ex.: "amanhã, terça-feira, 30/12, às 09:00"). null quando está
+   * aberta ou quando o fechamento é forçado na config (sem previsão).
+   */
+  proximaAberturaTexto: string | null;
 };
+
+const NOMES_DIA = [
+  "domingo", "segunda-feira", "terça-feira", "quarta-feira",
+  "quinta-feira", "sexta-feira", "sábado",
+];
+
+// Próxima abertura calculada de verdade da config (dias + horário, no
+// fuso da loja). Devolve o texto para a mensagem de loja fechada.
+export function proximaAberturaTexto(agora = new Date()): string | null {
+  if (loja.horarios.forcarAberta !== null) return null;
+  const h = normalizarHorariosLoja();
+  const abre = minutosDoHorario(h.abertura) ?? 8 * 60;
+  const dias = diasSemanaLoja();
+  const diaHoje = diaSemanaAgoraNaLoja(agora);
+  const minAgora = minutosAgoraNaLoja(agora);
+  // Data de hoje no fuso da loja, para montar dd/mm dos próximos dias.
+  const partes = new Intl.DateTimeFormat("en-CA", {
+    timeZone: loja.horarios.fusoHorario,
+    year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(agora);
+  const parte = (t: string) => Number(partes.find((x) => x.type === t)?.value ?? 0);
+  const base = Date.UTC(parte("year"), parte("month") - 1, parte("day"));
+  for (let desloc = 0; desloc <= 7; desloc++) {
+    const dia = (diaHoje + desloc) % 7;
+    if (dias && !dias.includes(dia)) continue;
+    // Hoje só vale se ainda não passou da abertura (e a loja está
+    // fechada agora, senão nem estaríamos calculando isto).
+    if (desloc === 0 && minAgora >= abre) continue;
+    const data = new Date(base + desloc * 86_400_000);
+    const dd = String(data.getUTCDate()).padStart(2, "0");
+    const mm = String(data.getUTCMonth() + 1).padStart(2, "0");
+    const quando = desloc === 0
+      ? `hoje, ${NOMES_DIA[dia]}, ${dd}/${mm}`
+      : desloc === 1
+        ? `amanhã, ${NOMES_DIA[dia]}, ${dd}/${mm}`
+        : `${NOMES_DIA[dia]}, ${dd}/${mm}`;
+    return `${quando}, às ${h.abertura}`;
+  }
+  return null;
+}
+
+// Mensagem única de loja fechada para tela e servidor: diz que está
+// fechada, quando volta a funcionar e o horário de funcionamento.
+// O recado extra da config (mensagemFechada) entra no meio, se houver.
+export function mensagemLojaFechada(status: StatusLojaEfetivo): string {
+  const volta = status.proximaAberturaTexto
+    ? ` Voltamos a funcionar ${status.proximaAberturaTexto}.`
+    : "";
+  const recado = status.mensagem?.trim() ? ` ${status.mensagem.trim()}` : "";
+  return `Nossa loja está fechada no momento.${volta}${recado} Nosso horário de funcionamento é ${status.horarioTexto}. Seu pedido fica guardado no carrinho para finalizar quando abrirmos.`;
+}
 
 // Status agora, direto da config: forcarAberta true/false manda;
 // null segue o horário de abertura/fechamento no fuso da loja.
@@ -171,5 +228,9 @@ export function statusLojaAgora(agora = new Date()): StatusLojaEfetivo {
     horarioTexto: formatarHorariosLoja(horarios),
     viraMadrugada: viraMadrugada(horarios),
     diasSemana: diasSemanaLoja(),
+    proximaAberturaTexto:
+      forcar === null && !abertaPorHorario(agora, horarios)
+        ? proximaAberturaTexto(agora)
+        : null,
   };
 }

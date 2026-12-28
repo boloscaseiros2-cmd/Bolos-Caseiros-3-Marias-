@@ -1,4 +1,4 @@
-# Animações — lista numerada (1 a 19)
+# Animações — lista numerada (1 a 20)
 
 Todas pensadas primeiro para celular: resposta rápida ao toque, sem
 atrasar a navegação, sem emojis caindo e desligadas quando o aparelho
@@ -122,21 +122,50 @@ Remover: bloco `/* 18. Ícone do carrinho ... */` em
 `src/app/redesign.css` e a variável `--nivel-carrinho` em
 `src/components/Cabecalho.tsx`.
 
-## 19. Vídeo do bolo na entrada (montagem + tampa + voo)
-Ao carregar (uma vez por sessão): logo real e o bolo de brigadeiro
-montando em vídeo (`/videos/entrada-montagem.mp4`, automático, sem som),
-botão "Ver cardápio" visível desde o início e cardápio já carregado por
-baixo, sem delay. Ao tocar no botão ou em qualquer lugar: a tampa de
-vidro fecha e o bolo minimiza (`/videos/entrada-tampa.mp4`, ~2,5 s a
-1,25x); depois a logo diminui e voa até a logo do cabeçalho/hero e o
-bolo diminui e voa até o atalho do carrinho. Tocar de novo pula o vídeo
-da tampa. Sem vídeo com `prefers-reduced-motion` ou se o vídeo falhar
-(fica logo + foto de reserva + botão, entrada direta).
-Os vídeos vão embutidos como texto em `src/data/videos.ts` (gerado por
-`scripts/gerar-videos.mjs` a partir de `public/videos/`) e são servidos
-pela rota `src/app/videos/[arquivo]/route.ts`, para sobreviverem a
-deploy via Git.
+## 19. Vídeo do bolo na entrada (montagem + tampa) — APOSENTADA
+Substituída pela 20 em 28/12/2026. Os vídeos `entrada-montagem.mp4` e
+`entrada-tampa.mp4` saíram do código e do mapa embutido; não reativar
+sem pedir.
+
+## 20. Vídeo só do bolo na entrada + voo + cadastro uma vez
+Ao carregar (uma vez por sessão, só na página inicial): só o bolo
+no vídeo (sem logo nem texto na cena; câmera se aproximando com
+giro leve, automático, sem som),
+botão "Ver cardápio" visível desde o início e cardápio já carregado
+por baixo, sem delay.
+Fonte do vídeo: primeiro `/fotos/animacao-entrada.mp4` (arquivo que o
+dono sobe pelo GitHub em `public/fotos/` com esse nome exato); se der
+erro/404, cai automaticamente para a cópia embutida
+`/videos/animacao-entrada.mp4` (base64 em `src/data/videos.ts`,
+gerado por `scripts/gerar-videos.mjs` a partir de `public/videos/`,
+servido pela rota `src/app/videos/[arquivo]/route.ts`). Se as duas
+falharem, fica foto de reserva + botão, sem tela travada.
+Fim da animação (vídeo termina, clique em "Ver cardápio" ou toque na
+tela): o bolo minimiza devagar e voa para o atalho do carrinho (~1,4 s, FLIP com posições
+reais). Destino: clique vai para o cardápio; se o vídeo terminar
+sozinho sem clique, na primeira visita (sem conta/logado e sem já ter
+passado por isso, `localStorage`) vai automaticamente para
+`/cadastro` — uma única vez; depois disso, sempre cardápio.
+Sem vídeo com `prefers-reduced-motion` (entrada direta pelo botão).
 Remover: voltar `src/components/Entrada.tsx` para a versão só com foto
-(remover os `<video>` e as fases), apagar o bloco
-`/* 19. Vídeo do bolo ... */` em `src/app/entrada.css` e, se quiser,
-`src/data/videos.ts`, `src/app/videos/` e `scripts/gerar-videos.mjs`.
+(remover o `<video>` e o voo), simplificar `src/components/Abertura.tsx`
+(sem destino cadastro), apagar o bloco `/* 20. Vídeo do bolo ... */` em
+`src/app/entrada.css` e, se quiser, `src/data/videos.ts`,
+`src/app/videos/`, `public/videos/` e `scripts/gerar-videos.mjs`.
+
+## 21. Borda LED do hero respirando
+O brilho da borda do hero alterna devagar entre vermelho e dourado.
+Remover: bloco `/* 21. Borda LED ... */` em `src/app/redesign.css`
+(keyframes `led-hero` e a animação no `.hero`).
+
+## 22. Fio de luz da categoria correndo
+O fio embaixo do título de cada categoria corre em gradiente
+vermelho→dourado.
+Remover: bloco `/* 22. Fio de luz ... */` em `src/app/redesign.css`
+(keyframes `fio-led`).
+
+## 23. Brilho LED do botão principal respirando
+O brilho vermelho/dourado do botão principal pulsa devagar (para
+quando o botão está desabilitado).
+Remover: bloco `/* 23. Brilho LED ... */` em `src/app/redesign.css`
+(keyframes `led-botao`).

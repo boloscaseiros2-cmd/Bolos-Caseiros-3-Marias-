@@ -2,12 +2,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { criarClienteNavegador } from "@/lib/supabase/client";
-import { validarCelularBR } from "@/lib/telefone";
+import { validarCelularBR, mascaraCelularBR } from "@/lib/telefone";
 
+// Entrar: só telefone + senha (sem e-mail, sem SMS, sem código).
 export default function Login() {
   const router = useRouter();
-  const [identificador, setIdentificador] = useState("");
+  const [fone, setFone] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -15,35 +15,27 @@ export default function Login() {
   async function enviar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErro("");
-    const sb = criarClienteNavegador();
-    if (!sb) {
-      setErro("Não foi possível entrar agora. Tente novamente em instantes.");
-      return;
-    }
-    const ehEmail = identificador.includes("@");
-    if (ehEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identificador.trim())) {
-      setErro("Informe um e-mail válido.");
-      return;
-    }
-    const celular = ehEmail ? null : validarCelularBR(identificador);
-    if (celular && !celular.ok) {
-      setErro(celular.erro);
-      return;
-    }
-    if (senha.length < 6) {
-      setErro("A senha deve ter ao menos 6 caracteres.");
-      return;
-    }
+    const celular = validarCelularBR(fone);
+    if (!celular.ok) return setErro(celular.erro);
+    if (!senha) return setErro("Informe sua senha.");
     setEnviando(true);
-    const { error } = ehEmail
-      ? await sb.auth.signInWithPassword({ email: identificador.trim(), password: senha })
-      : await sb.auth.signInWithPassword({ phone: celular && celular.ok ? celular.e164 : "", password: senha });
-    setEnviando(false);
-    if (error) {
-      setErro("Não foi possível entrar: verifique e-mail/telefone e senha.");
-      return;
+    try {
+      const r = await fetch("/api/conta/login", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ telefone: fone, senha }),
+      });
+      const d = await r.json().catch(() => null);
+      if (!r.ok || !d?.ok) {
+        setErro(d?.erro ?? "Não foi possível entrar agora. Tente novamente em instantes.");
+        return;
+      }
+      router.push("/conta");
+    } catch {
+      setErro("Sem conexão. Confira sua internet e tente novamente.");
+    } finally {
+      setEnviando(false);
     }
-    router.push("/conta");
   }
 
   return (
@@ -51,9 +43,11 @@ export default function Login() {
       <h1 className="titulo-pagina">Entrar</h1>
       <form className="form" onSubmit={enviar} noValidate>
         <div className="campo-grupo">
-          <label className="rotulo" htmlFor="email">E-mail ou telefone</label>
-          <input id="email" className="campo" type="text" value={identificador}
-            onChange={(e) => setIdentificador(e.target.value)} autoComplete="username" placeholder="seu@email.com ou (00) 99999-9999" required />
+          <label className="rotulo" htmlFor="fone">Seu celular com DDD</label>
+          <input id="fone" className="campo" type="tel" inputMode="tel"
+            autoComplete="tel-national" value={fone}
+            onChange={(e) => setFone(mascaraCelularBR(e.target.value))}
+            placeholder="(11) 98765-4321" required />
         </div>
         <div className="campo-grupo">
           <label className="rotulo" htmlFor="senha">Senha</label>

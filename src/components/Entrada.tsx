@@ -2,30 +2,36 @@
 import { useEffect, useRef, useState } from "react";
 import { loja } from "@/config/loja";
 
-// Animação 19 — entrada com vídeo do bolo (removível, ver docs/ANIMACOES.md).
-// Ao carregar: logo real + vídeo do bolo de brigadeiro montando
-// (/videos/entrada-montagem.mp4) e botão "Ver cardápio" visível desde o
-// início — o cardápio já está carregado por baixo, nada espera o vídeo.
-// Ao tocar (botão ou qualquer lugar): toca o vídeo da tampa fechando
-// (/videos/entrada-tampa.mp4, ~2,5 s a 1,25x) e depois a logo diminui e
-// voa até a logo do cabeçalho/hero e o bolo diminui e voa até o atalho
-// do carrinho (FLIP com as posições reais). Tocar de novo pula direto
-// para o voo. prefers-reduced-motion ou vídeo que falhou: sem vídeo,
-// logo + foto de reserva + botão, entrada direta, sem mensagem técnica.
-const VIDEO_MONTAGEM = "/videos/entrada-montagem.mp4";
-const VIDEO_TAMPA = "/videos/entrada-tampa.mp4";
+// Animação 20 — entrada só com o bolo (removível, ver
+// docs/ANIMACOES.md; substitui a 19, montagem→tampa, aposentada).
+// Ao carregar: só o bolo (vídeo, câmera chegando com zoom e giro
+// leve, sem logo nem texto na cena) e botão
+// "Ver cardápio" visível desde o início — o cardápio já está carregado
+// por baixo, nada espera o vídeo.
+// Fonte do vídeo: primeiro /fotos/animacao-entrada.mp4 (arquivo que o
+// dono sobe pelo GitHub em public/fotos/); se der erro/404, cai
+// automaticamente para a cópia embutida /videos/animacao-entrada.mp4;
+// se as duas falharem, fica foto de reserva + botão, sem tela
+// travada nem mensagem técnica.
+// Fim da animação (vídeo termina, clique no botão ou toque na tela):
+// o bolo minimiza devagar e voa para o atalho do carrinho
+// (FLIP com posição real).
+// O motivo ("fim" natural ou "clique") vai para quem chamou decidir o
+// destino (cardápio ou cadastro uma única vez — ver Abertura.tsx).
+// prefers-reduced-motion: sem vídeo, entrada direta pelo botão.
+const FONTES_VIDEO = ["/fotos/animacao-entrada.mp4", "/videos/animacao-entrada.mp4"];
 
-type Fase = "montagem" | "tampa" | "saindo";
+export type MotivoEntrada = "fim" | "clique";
 
-export function Entrada({ aoEntrar }: { aoEntrar: () => void }) {
-  const [fase, setFase] = useState<Fase>("montagem");
+export function Entrada({ aoEntrar }: { aoEntrar: (motivo: MotivoEntrada) => void }) {
+  const [saindo, setSaindo] = useState(false);
+  const [fonte, setFonte] = useState(0);
   const [videoOk, setVideoOk] = useState(true);
   const [semVideo, setSemVideo] = useState(false);
   const raiz = useRef<HTMLDivElement>(null);
-  const logoWrap = useRef<HTMLDivElement>(null);
   const produto = useRef<HTMLDivElement>(null);
-  const video = useRef<HTMLVideoElement>(null);
   const timers = useRef<number[]>([]);
+  const saiu = useRef(false);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -54,67 +60,44 @@ export function Entrada({ aoEntrar }: { aoEntrar: () => void }) {
     raiz.current.style.setProperty(`--${prefixo}-escala`, escala.toFixed(3));
   }
 
-  // Voo final (~1 s): logo para o cabeçalho, bolo para o carrinho,
-  // fundo recua e o cardápio já pronto aparece por baixo.
-  function voar() {
-    if (fase === "saindo") return;
-    timers.current.forEach((t) => window.clearTimeout(t));
-    mirar(logoWrap.current, ".hero-logo", "logo");
-    mirar(produto.current, ".carrinho-atalho", "produto");
-    setFase("saindo");
-    timers.current.push(window.setTimeout(aoEntrar, 1000));
-  }
-
-  function entrar() {
-    if (fase === "saindo") return;
-    // Toque durante a tampa (ou sem vídeo/reduzir movimento): pula.
-    if (fase === "tampa" || semVideo || !videoOk) {
-      if (semVideo) {
-        setFase("saindo");
-        timers.current.push(window.setTimeout(aoEntrar, 0));
-        return;
-      }
-      voar();
+  // Voo final (~1,4 s, devagar e fluido): bolo minimizando para o
+  // carrinho, fundo recua e o
+  // cardápio já pronto aparece por baixo.
+  function voar(motivo: MotivoEntrada) {
+    if (saiu.current) return;
+    saiu.current = true;
+    if (semVideo) {
+      aoEntrar(motivo);
       return;
     }
-    // Tampa fecha o bolo e minimiza; ~2,5 s a 1,25x, fluido sem
-    // parecer acelerado, e então o voo para cabeçalho/carrinho.
-    setFase("tampa");
-    const v = video.current;
-    if (v) {
-      v.src = VIDEO_TAMPA;
-      v.playbackRate = 1.25;
-      v.play().catch(() => voar());
-    }
-    timers.current.push(window.setTimeout(voar, 2500));
+    mirar(produto.current, ".carrinho-atalho", "produto");
+    setSaindo(true);
+    timers.current.push(window.setTimeout(() => aoEntrar(motivo), 1400));
   }
 
-  const saindo = fase === "saindo";
+  function aoFalharVideo() {
+    // /fotos/animacao-entrada.mp4 ainda não subiu (404): usa a cópia
+    // embutida. Se ela também falhar, fica a foto de reserva.
+    if (fonte < FONTES_VIDEO.length - 1) {
+      setFonte(fonte + 1);
+    } else {
+      setVideoOk(false);
+    }
+  }
+
   return (
     <div
       ref={raiz}
       className={`entrada entrada-v1${saindo ? " entrada-saindo" : ""}`}
       role="dialog"
       aria-label={`${loja.nome} — entrada`}
-      onClick={entrar}
+      onClick={() => voar("clique")}
     >
       <div className="entrada-luz" aria-hidden="true" />
       <span className="entrada-orbe entrada-orbe-a" aria-hidden="true" />
       <span className="entrada-orbe entrada-orbe-b" aria-hidden="true" />
       <div className="entrada-fundo" aria-hidden="true" />
       <div className="entrada-conteudo">
-        <div ref={logoWrap} className="entrada-logo-wrap">
-          <svg className="entrada-anel-svg" viewBox="0 0 100 100" aria-hidden="true">
-            <circle className="entrada-anel-trilha" cx="50" cy="50" r="47" />
-            <circle className="entrada-anel-linha" cx="50" cy="50" r="47" />
-          </svg>
-          <img className="entrada-logo" src={loja.logo} alt={`Logo ${loja.nome}`} width={150} height={150} />
-          <span className="entrada-brilho" aria-hidden="true" />
-        </div>
-        <div className="entrada-textos">
-          <p className="entrada-nome">{loja.nome}</p>
-          <p className="entrada-slogan">{loja.slogan}</p>
-        </div>
         <div ref={produto} className="entrada-produto">
           {/* Reserva atrás do vídeo: se o vídeo falhar, fica a foto. */}
           {loja.fotoEntrada ? (
@@ -123,15 +106,15 @@ export function Entrada({ aoEntrar }: { aoEntrar: () => void }) {
               src={loja.fotoEntrada}
               alt=""
               width={420}
-              height={420}
+              height={560}
               decoding="async"
             />
           ) : null}
           {!semVideo && videoOk ? (
             <video
-              ref={video}
+              key={FONTES_VIDEO[fonte]}
               className="entrada-video"
-              src={VIDEO_MONTAGEM}
+              src={FONTES_VIDEO[fonte]}
               poster={loja.fotoEntrada || undefined}
               autoPlay
               muted
@@ -139,27 +122,20 @@ export function Entrada({ aoEntrar }: { aoEntrar: () => void }) {
               preload="auto"
               aria-hidden="true"
               tabIndex={-1}
-              onError={() => {
-                setVideoOk(false);
-                if (fase === "tampa") voar();
-              }}
-            />
-          ) : null}
-          {/* Pré-carrega a tampa enquanto a montagem toca, para o
-              toque responder sem espera. */}
-          {!semVideo && fase === "montagem" ? (
-            <video
-              className="entrada-video-preload"
-              src={VIDEO_TAMPA}
-              muted
-              playsInline
-              preload="auto"
-              aria-hidden="true"
-              tabIndex={-1}
+              onEnded={() => voar("fim")}
+              onError={aoFalharVideo}
             />
           ) : null}
         </div>
-        <button type="button" className="entrada-botao" onClick={entrar} autoFocus>
+        <button
+          type="button"
+          className="entrada-botao"
+          onClick={(e) => {
+            e.stopPropagation();
+            voar("clique");
+          }}
+          autoFocus
+        >
           Ver cardápio
         </button>
       </div>

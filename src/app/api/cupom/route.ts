@@ -3,7 +3,6 @@ import { descontoDoCupom } from "@/lib/cupons";
 import {
   jsonApi, origemPermitida, lerCorpoJson, escaparIlike, limitarTaxa,
 } from "@/lib/servidor-seguranca";
-import { lerStatusLojaServidor } from "@/lib/loja-servidor";
 import { fetchComTimeout, TIMEOUT_LEITURA_MS } from "@/lib/fetch-timeout";
 
 // Conferência de cupom no servidor. O cliente manda só o código e os itens
@@ -46,21 +45,6 @@ export async function POST(req: Request) {
   const chave = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !chave) {
     return jsonApi({ valido: false, erro: "Não foi possível conferir o cupom agora. Tente novamente em instantes." });
-  }
-
-  // Loja fechada no servidor: nem confere cupom.
-  const leituraLoja = await lerStatusLojaServidor();
-  if (!leituraLoja.ok) {
-    return jsonApi(
-      { valido: false, erro: "Não foi possível conferir o cupom agora. Tente novamente em instantes." },
-      { status: 503 }
-    );
-  }
-  if (!leituraLoja.status.aberta) {
-    return jsonApi(
-      { valido: false, lojaFechada: true, erro: "A loja está fechada no momento." },
-      { status: 403 }
-    );
   }
 
   // Subtotal recalculado no servidor a partir dos itens enviados.

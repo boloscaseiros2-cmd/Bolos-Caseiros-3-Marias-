@@ -11,7 +11,7 @@
 create table if not exists public.pedidos (
   id uuid primary key default gen_random_uuid(),
   -- Pedido de visitante não tem conta: usuario_id pode ser nulo.
-  usuario_id uuid references auth.users(id) on delete set null,
+  usuario_id uuid references public.clientes(id) on delete set null,
   codigo text,
   nome text,
   telefone text,
@@ -19,7 +19,7 @@ create table if not exists public.pedidos (
   observacoes text,
   modo_entrega text,
   forma_pagamento text
-    check (forma_pagamento is null or forma_pagamento in ('pix','cartao','dinheiro')),
+    check (forma_pagamento is null or forma_pagamento in ('pix')),
   pagamento_detalhe text,
   cupom_codigo text,
   desconto numeric(10,2) not null default 0,
@@ -59,43 +59,22 @@ alter table public.pedidos alter column status set default 'em_analise';
 create unique index if not exists pedidos_codigo_idx
   on public.pedidos (codigo) where codigo is not null;
 
--- RLS: cliente logado só lê os próprios pedidos. Inserção e mudança de
--- status: só a service_role (rota /api/pedido) ou a loja no Supabase.
--- Ninguém insere direto pelo navegador.
+-- RLS: ninguém acessa direto pelo navegador. Inserção, leitura dos
+-- próprios pedidos (Meus pedidos) e mudança de status: só a
+-- service_role (rotas /api/pedido e /api/conta/pedidos) ou a loja
+-- direto no Supabase.
 alter table public.pedidos enable row level security;
 revoke all on public.pedidos from anon, authenticated;
-grant select on public.pedidos to authenticated;
 drop policy if exists pedidos_criar on public.pedidos;
 drop policy if exists pedidos_ler on public.pedidos;
-create policy pedidos_ler on public.pedidos for select to authenticated
-  using ((select auth.uid()) = usuario_id);
 grant all on public.pedidos to service_role;
 
 drop trigger if exists pedidos_atualizado on public.pedidos;
 create trigger pedidos_atualizado before update on public.pedidos
   for each row execute function public.marcar_atualizacao();
 
--- Avaliação: criar/editar só com pelo menos um pedido finalizado na conta.
-drop policy if exists avaliacoes_criar on public.avaliacoes;
-create policy avaliacoes_criar on public.avaliacoes for insert to authenticated
-  with check (
-    (select auth.uid()) = usuario_id
-    and exists (
-      select 1 from public.pedidos p
-      where p.usuario_id = (select auth.uid()) and p.status = 'finalizado'
-    )
-  );
-
-drop policy if exists avaliacoes_editar on public.avaliacoes;
-create policy avaliacoes_editar on public.avaliacoes for update to authenticated
-  using ((select auth.uid()) = usuario_id)
-  with check (
-    (select auth.uid()) = usuario_id
-    and exists (
-      select 1 from public.pedidos p
-      where p.usuario_id = (select auth.uid()) and p.status = 'finalizado'
-    )
-  );
+-- Avaliação só após pedido finalizado: quem confere é o servidor
+-- (/api/avaliacao), antes de gravar. Nenhuma policy de escrita aqui.
 
 -- Comprovantes do Pix: bucket PRIVADO, sem leitura pública e sem policy
 -- para anon/authenticated. Upload só pelo servidor; a loja abre o

@@ -152,8 +152,10 @@ export const loja: ConfigLoja = {
   prefixoCodigoPedido: "BM",
   cores: {
     // Paleta da logo real: marrom escuro do texto, creme/amarelo
-    // claro, dourado do bolo e terracota. Tema escuro legível; os
-    // tons derivados nos CSS seguem esta mesma família.
+    // claro, dourado do bolo, terracota e a família vermelha do pano
+    // xadrez/blusas (vinho, vermelho terracota e vermelho vivo,
+    // definidos como variáveis em redesign.css). Tema escuro legível;
+    // os tons derivados nos CSS seguem esta mesma família.
     principal: "#dd8446",
     principalEscura: "#2a1608",
     destaque: "#e8b34b",

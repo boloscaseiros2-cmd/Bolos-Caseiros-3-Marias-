@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { formatarPreco } from "@/data/catalogo";
-import { horarioTextoLoja } from "@/config/loja";
 import { linkPedido } from "@/lib/site";
 import { useCarrinho, substituirItens } from "@/components/Carrinho";
 import { guardarUltimoPedido } from "@/lib/repetir";
@@ -13,9 +12,10 @@ import {
   BAIRROS, CIDADE_PADRAO, taxaDoModo, formatarMoeda, MINIMO_PEDIDO,
 } from "@/lib/entrega";
 import { Comprovante } from "@/components/Comprovante";
-import { AvisoAbertura } from "@/components/AvisoAbertura";
-import { criarClienteNavegador } from "@/lib/supabase/client";
-import { useLoja, buscarStatusLoja } from "@/lib/loja";
+import { buscarConta } from "@/lib/conta";
+import { validarCelularBR, mascaraCelularBR, formatarCelularBR } from "@/lib/telefone";
+import { buscarStatusLoja } from "@/lib/loja";
+import { mensagemLojaFechada } from "@/lib/loja-horario";
 import type { CupomAplicado } from "@/lib/cupons";
 import {
   listarEnderecosSalvos, adicionarEndereco, editarEndereco, formatarEndereco,
@@ -110,19 +110,15 @@ function comoSalvoLocal(e: CamposEndereco, i: number): EnderecoSalvo {
 
 export function PaginaCheckout() {
   const { itens, carregado, total, temPendente } = useCarrinho();
-  const loja = useLoja();
-  const [fechadaAgora, setFechadaAgora] = useState<{ mensagem: string } | null>(null);
-  const fechada = (loja !== null && !loja.aberta) || fechadaAgora !== null;
-  const mensagemFechada = fechadaAgora?.mensagem || loja?.mensagem || "";
-  // Horário da config (src/config/loja.ts).
-  const horarioTexto = loja?.horarioTexto ?? horarioTextoLoja;
+  // Loja fechada NÃO bloqueia navegar, montar o carrinho nem abrir o
+  // checkout (pedido do Gustavo): a mensagem de fechada, com o horário
+  // em que volta a funcionar, aparece só ao apertar finalizar.
 
   const [nome, setNome] = useState("");
   const [celular, setCelular] = useState("");
   // "balcao" | "novo-endereco" | "salvo:<id>" (endereço guardado na conta)
   const [modo, setModo] = useState<string>("balcao");
   const [logado, setLogado] = useState(false);
-  const [usuarioId, setUsuarioId] = useState<string | null>(null);
   // Endereço salvo em edição (conta ou aparelho); null = adicionando.
   const [editando, setEditando] = useState<
     { tipo: "conta" | "aparelho"; id: string; rotulo: string; texto: string } | null
@@ -181,22 +177,17 @@ export function PaginaCheckout() {
   // Cliente logado: preenche nome/celular da conta e busca os endereços
   // salvos (só os dele). Visitante não busca nada e o checkout é o mesmo.
   useEffect(() => {
-    const sb = criarClienteNavegador();
-    if (!sb) return;
     let vivo = true;
     setCarregandoEnderecos(true);
-    sb.auth.getUser().then(async ({ data }) => {
+    buscarConta().then(async (conta) => {
       if (!vivo) return;
-      const usuario = data.user;
-      if (!usuario) { setCarregandoEnderecos(false); return; }
+      if (!conta) { setCarregandoEnderecos(false); return; }
       setLogado(true);
-      setUsuarioId(usuario.id);
-      const meta = usuario.user_metadata ?? {};
-      if (typeof meta.nome === "string" && meta.nome) setNome((n) => n || meta.nome);
-      if (typeof meta.telefone === "string" && meta.telefone) {
-        setCelular((c) => c || meta.telefone);
+      if (conta.nome) setNome((n) => n || conta.nome);
+      if (conta.telefone) {
+        setCelular((c) => c || formatarCelularBR(conta.telefone));
       }
-      const lista = await listarEnderecosSalvos(sb, usuario.id);
+      const lista = await listarEnderecosSalvos();
       if (!vivo) return;
       setEnderecosSalvos(lista);
       setCarregandoEnderecos(false);
@@ -209,31 +200,6 @@ export function PaginaCheckout() {
   }, []);
 
   if (!carregado) return <p className="carregando" role="status">Carregando…</p>;
-
-  if (fechada) {
-    return (
-      <>
-        <h1 className="titulo-pagina">Finalizar pedido</h1>
-        <div className="estado" role="status">
-          <h2 className="estado-titulo">🔴 A loja está fechada no momento</h2>
-          <p className="estado-texto">
-            Não é possível concluir novos pedidos agora.
-            {mensagemFechada ? ` ${mensagemFechada}` : ""} Nosso horário de
-            funcionamento é <strong>{horarioTexto}</strong> — reabrimos nesse
-            horário. Você pode continuar olhando o cardápio e seu pedido fica
-            guardado no carrinho para finalizar quando abrirmos.
-          </p>
-          {itens.length > 0 ? (
-            <AvisoAbertura itens={itens} nomeInicial={nome} celularInicial={celular} />
-          ) : null}
-          <div className="acoes-carrinho">
-            <Link href="/" className="botao botao-principal">Ver o cardápio</Link>
-            <Link href="/carrinho" className="botao botao-secundario">Voltar ao carrinho</Link>
-          </div>
-        </div>
-      </>
-    );
-  }
 
   if (itens.length === 0) {
     return (
@@ -359,15 +325,13 @@ export function PaginaCheckout() {
     setSalvandoEndereco(true);
     try {
       // Editando endereço da conta, ou logado salvando um novo: grava na
-      // conta de verdade (só os próprios endereços, RLS do banco).
-      if (editando?.tipo === "conta" || (!editando && logado && usuarioId)) {
-        const sb = criarClienteNavegador();
-        if (!sb || !usuarioId) { avisar("Entre na sua conta para salvar o endereço."); return; }
+      // conta de verdade (só os próprios endereços, pelo servidor).
+      if (editando?.tipo === "conta" || (!editando && logado)) {
         const r = editando?.tipo === "conta"
-          ? await editarEndereco(sb, usuarioId, editando.id, { ...camposNovoEndereco, rotulo: editando.rotulo })
-          : await adicionarEndereco(sb, usuarioId, { ...camposNovoEndereco, rotulo: "" });
+          ? await editarEndereco(editando.id, { ...camposNovoEndereco, rotulo: editando.rotulo })
+          : await adicionarEndereco({ ...camposNovoEndereco, rotulo: "" });
         if (!r.ok) { avisar(r.erro ?? "Não foi possível salvar o endereço agora. Tente de novo em instantes."); return; }
-        const lista = await listarEnderecosSalvos(sb, usuarioId).catch(() => [] as EnderecoSalvo[]);
+        const lista = await listarEnderecosSalvos().catch(() => [] as EnderecoSalvo[]);
         setEnderecosSalvos(lista);
         const salvo = editando?.tipo === "conta"
           ? lista.find((e) => e.id === editando.id)
@@ -405,7 +369,8 @@ export function PaginaCheckout() {
 
   function validar(): string[] {
     const e: string[] = [];
-    if (celular.replace(/\D/g, "").length < 10) e.push("Informe um celular/WhatsApp válido com DDD.");
+    const celularValido = validarCelularBR(celular);
+    if (!celularValido.ok) e.push(celularValido.erro);
     if (nome.trim().length < 2) e.push("Informe o nome do cliente.");
     if (modoEfetivo === "novo-endereco") {
       if (rua.trim().length < 3) e.push("Informe a rua/logradouro.");
@@ -460,9 +425,9 @@ export function PaginaCheckout() {
         <div className="campo-grupo">
           <label className="rotulo" htmlFor="celular">Celular / WhatsApp do Cliente *</label>
           <input id="celular" className="campo" type="tel" value={celular}
-            onChange={(e) => setCelular(e.target.value)} autoComplete="tel" inputMode="tel"
+            onChange={(e) => setCelular(mascaraCelularBR(e.target.value))} autoComplete="tel-national" inputMode="tel"
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); carregarDoAparelho(); } }}
-            placeholder="(00) 9 9999-9999" />
+            placeholder="(11) 98765-4321" />
           <p className="ajuda">Já pediu neste aparelho? Digite seu número e aperte Enter para carregar seu endereço salvo.</p>
           {avisoEndereco ? <p className="ajuda" role="status">{avisoEndereco}</p> : null}
         </div>
@@ -736,35 +701,21 @@ export function PaginaCheckout() {
         </ul>
       ) : null}
 
-      {fechada ? (
-        <>
-          <p className="alerta" role="status">
-            🔴 <strong>A loja está fechada no momento</strong> e não é possível concluir novos pedidos
-            agora.{mensagemFechada ? ` ${mensagemFechada}` : ""} Nosso horário de funcionamento é{" "}
-            <strong>{horarioTexto}</strong> — reabrimos nesse horário. Você pode continuar olhando o
-            cardápio e seu pedido fica guardado no carrinho para finalizar quando abrirmos.
-          </p>
-          {itens.length > 0 ? (
-            <AvisoAbertura itens={itens} nomeInicial={nome} celularInicial={celular} />
-          ) : null}
-        </>
-      ) : null}
-
       <div className="acoes-carrinho">
         <Link href="/carrinho" className="botao botao-secundario">Voltar para loja</Link>
         <button
           type="button"
           className="botao botao-principal botao-finalizar-brilho"
-          disabled={fechada}
           onClick={async () => {
-            if (fechada || enviandoRef.current) return;
+            if (enviandoRef.current) return;
             enviandoRef.current = true;
             try {
-            // Confere o status na hora: fechou com o cliente no checkout, bloqueia.
+            // Loja fechada: só agora, ao finalizar, aparece a mensagem
+            // com o horário em que volta a funcionar. Nada é enviado e
+            // o carrinho fica guardado como está.
             const status = await buscarStatusLoja();
             if (status && !status.aberta) {
-              setFechadaAgora({ mensagem: status.mensagem });
-              setErros([`A loja está fechada no momento. Horário de funcionamento: ${status.horarioTexto}.`]);
+              setErros([mensagemLojaFechada(status)]);
               return;
             }
             // Recalcula nome/preço/opções do catálogo antes de enviar.
@@ -800,8 +751,6 @@ export function PaginaCheckout() {
             // com comprovante do Pix: nasce em análise na tabela pedidos.
             // Se o registro falhar, avisa sem travar: o WhatsApp abre igual.
             try {
-              const sb = criarClienteNavegador();
-              const sessao = sb ? (await sb.auth.getSession()).data.session : null;
               const form = new FormData();
               form.set("dados", JSON.stringify({
                 nome, telefone: celular, endereco: enderecoFinal,
@@ -827,12 +776,7 @@ export function PaginaCheckout() {
                 })),
               }));
               if (PIX_CONFIGURADO && comprovante) form.set("comprovante", comprovante);
-              const r = await fetch("/api/pedido", {
-                method: "POST",
-                headers: sessao?.access_token
-                  ? { Authorization: `Bearer ${sessao.access_token}` } : undefined,
-                body: form,
-              });
+              const r = await fetch("/api/pedido", { method: "POST", body: form });
               const d = await r.json().catch(() => null) as
                 { ok?: boolean; codigo?: string | null; cupomInvalido?: boolean; minimoBloqueado?: boolean; entregaBloqueada?: boolean; lojaFechada?: boolean; erro?: string } | null;
               if (d?.ok) {
@@ -844,8 +788,9 @@ export function PaginaCheckout() {
                 idempotenciaRef.current = null; // próximo pedido, chave nova
               }
               if (!d?.ok && d?.lojaFechada) {
-                setFechadaAgora({ mensagem: "" });
-                setErros([d.erro ?? `A loja está fechada no momento. Horário de funcionamento: ${horarioTexto}.`]);
+                // Fechou entre a conferência e o envio: mesma mensagem
+                // completa do servidor, carrinho intacto.
+                setErros([d.erro ?? "Nossa loja está fechada no momento. Seu pedido fica guardado no carrinho para finalizar quando abrirmos."]);
                 return;
               }
               if (!d?.ok && r.status === 429) {

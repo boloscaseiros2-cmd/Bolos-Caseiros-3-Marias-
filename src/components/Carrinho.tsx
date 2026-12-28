@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, useCallback } from "react";
 import Link from "next/link";
-import { formatarPreco } from "@/data/catalogo";
+import { exemploObservacao, formatarPreco } from "@/data/catalogo";
 import { normalizarItem } from "@/lib/preco";
 import { fotoDe } from "@/lib/fotos";
 import { FotoProduto } from "@/components/FotoProduto";
@@ -314,7 +314,7 @@ export function PaginaCarrinho() {
             <div className="item-obs">
               <label className="rotulo" htmlFor={`obs-${i.id}`}>Observação deste item (opcional)</label>
               <textarea id={`obs-${i.id}`} className="campo" rows={2} maxLength={LIMITE_OBS_ITEM}
-                value={i.obs} placeholder="Ex.: sem cebola, molho à parte"
+                value={i.obs} placeholder={exemploObservacao(i.slug)}
                 onChange={(e) => anotar(i.id, e.target.value)} />
               <p className="ajuda contador-obs">{i.obs.length} / {LIMITE_OBS_ITEM}</p>
             </div>
