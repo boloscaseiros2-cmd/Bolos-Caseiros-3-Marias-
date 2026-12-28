@@ -63,10 +63,30 @@ export function tocarSom(som: Som) {
       nota(ac, 880, t, 0.16, 0.12);
       nota(ac, 1318, t + 0.07, 0.22, 0.1);
       break;
-    case "remover":
-      nota(ac, 660, t, 0.16, 0.09);
-      nota(ac, 440, t + 0.08, 0.2, 0.08);
+    case "remover": {
+      // Papel rasgando: ruído filtrado descendo, com estalinhos.
+      const dur = 0.38;
+      const buffer = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate);
+      const dados = buffer.getChannelData(0);
+      for (let i = 0; i < dados.length; i++) {
+        const k = i / dados.length;
+        dados[i] = (Math.random() * 2 - 1) * (1 - k) * (0.55 + Math.random() * 0.45);
+      }
+      const fonte = ac.createBufferSource();
+      fonte.buffer = buffer;
+      const filtro = ac.createBiquadFilter();
+      filtro.type = "bandpass";
+      filtro.Q.value = 0.9;
+      filtro.frequency.setValueAtTime(2400, t);
+      filtro.frequency.exponentialRampToValueAtTime(650, t + dur);
+      const ganho = ac.createGain();
+      ganho.gain.setValueAtTime(0.0001, t);
+      ganho.gain.exponentialRampToValueAtTime(0.22, t + 0.03);
+      ganho.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      fonte.connect(filtro).connect(ganho).connect(ac.destination);
+      fonte.start(t);
       break;
+    }
     case "categoria":
       nota(ac, 1046, t, 0.07, 0.05, "triangle");
       break;

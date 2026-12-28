@@ -880,3 +880,7 @@ html,body{overscroll-behavior-y:auto}
 .cabecalho-so-acoes{padding:8px 16px 4px}
 main.conteudo{padding-top:10px}
 .hero-status{position:absolute;top:16px;right:16px;z-index:2}
+/* Página sem seleção de texto para copiar (28/12/2026); campos de
+   digitar continuam selecionáveis/editáveis normalmente. */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text}

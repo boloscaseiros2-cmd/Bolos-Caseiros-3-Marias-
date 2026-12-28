@@ -178,24 +178,24 @@ export function Entrada({ aoTerminar }: { aoTerminar: () => void }) {
 
         <div className="entrada-pote-cena" aria-hidden="true">
           <span className="entrada-led" />
-          {/* Pote de verdade enchendo: o pote transparente fica
-              visível desde o começo e o nível do bolo (foto real do
-              bolo de pote da loja) sobe contínuo de baixo para cima,
-              parando em cada camada — não é imagem aparecendo em
-              faixas. */}
-          <div className="entrada-pote entrada-pote-foto">
-            <span className="entrada-nivel">
-              <span className="entrada-nivel-foto" />
-            </span>
-            {/* Grãos caindo de cima depois que o pote completa. */}
+          {/* Volta à intro animada original (camadas subindo uma a
+              uma, tampa e granulado), mas com textura de verdade:
+              cada camada usa recorte da foto real do bolo de pote
+              da loja, em vez de cor chapada de desenho. */}
+          <div className="entrada-tampa" />
+          <div className="entrada-pote">
+            <div className="entrada-camada entrada-camada-massa entrada-camada-1" />
+            <div className="entrada-camada entrada-camada-creme entrada-camada-2" />
+            <div className="entrada-camada entrada-camada-massa entrada-camada-3" />
+            <div className="entrada-camada entrada-camada-cobertura entrada-camada-4" />
             {GRAOS.map((g, i) => (
               <span
                 key={i}
-                className="entrada-grao"
+                className="entrada-granulado"
                 style={{
                   left: `${g.x}%`,
                   background: g.cor,
-                  animationDelay: `${g.atraso}s`,
+                  animationDelay: `${g.atraso - 1.1}s`,
                   ["--giro" as string]: `${g.giro}deg`,
                 }}
               />
