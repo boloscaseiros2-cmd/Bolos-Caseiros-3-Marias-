@@ -17,7 +17,7 @@ create index if not exists pedidos_telefone_idx
 create index if not exists cupons_codigo_idx
   on public.cupons (codigo);
 create index if not exists avaliacoes_criado_em_idx
-  on public.avaliacoes (criado_em desc);
+  on public.avaliacoes (created_at desc);
 
 -- Verificação
 select indexname from pg_indexes
