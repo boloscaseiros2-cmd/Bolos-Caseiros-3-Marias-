@@ -221,9 +221,9 @@ Onde: botão flutuante do WhatsApp. Remover: bloco
 `/* 34. Botão venom */` em `src/app/redesign.css`.
 
 ## 35. Intro de carregamento — bolo de pote em camadas
-Ao abrir a página inicial (uma vez por sessão): foto real do bolo
-de pote da loja sendo revelada em faixas de baixo para cima, como
-enchendo em camadas (massa, creme, massa, cobertura com coco) —
+Ao abrir a página inicial (uma vez por sessão): pote transparente visível desde o início com o nível do bolo
+(foto real do bolo de pote da loja) subindo contínuo e parando em
+cada camada (massa, creme, massa, cobertura com coco) —
 o pote desenhado em CSS saiu em 28/12/2026 porque tinha cara de
 desenho/IA. Logo real da loja surgindo acima, nome da loja,
 texto "Montando as camadas do seu bolo de pote…" e barrinha de

@@ -210,3 +210,23 @@ body.intro-abrindo main.conteudo{animation:intro-cardapio-abre 1.5s cubic-bezier
 @keyframes entrada-faixa-4{from{clip-path:inset(26% 0 74% 0)}to{clip-path:inset(0 0 74% 0)}}
 .entrada-pote-foto .entrada-vidro-brilho{opacity:.35}
 @media(max-height:640px){.entrada-pote-cena{width:min(240px,68vw)}}
+
+/* 35 (correção 28/12/2026): nada de imagem aparecendo em faixas.
+   O pote transparente aparece inteiro desde o início e o nível do
+   bolo sobe contínuo, com pausa em cada camada, como enchendo. */
+.entrada-faixa{display:none}
+.entrada-pote-foto{background:linear-gradient(105deg,rgba(253,243,227,.16),rgba(253,243,227,.04) 45%,rgba(253,243,227,.12) 80%,rgba(253,243,227,.03))}
+.entrada-nivel{position:absolute;left:0;right:0;bottom:0;height:0;overflow:hidden;
+  animation:entrada-nivel-sobe 3.55s cubic-bezier(.45,.05,.35,1) .45s both}
+.entrada-nivel-foto{position:absolute;left:0;right:0;bottom:0;aspect-ratio:640/355;
+  background-image:url("/fotos/22-entrada-pote-real.jpg");
+  background-size:cover;background-position:center bottom}
+@keyframes entrada-nivel-sobe{
+  0%{height:0}
+  26%{height:28%}
+  36%{height:28%}
+  56%{height:51%}
+  66%{height:51%}
+  84%{height:74%}
+  91%{height:74%}
+  100%{height:100%}}

@@ -165,15 +165,15 @@ export function Entrada({ aoTerminar }: { aoTerminar: () => void }) {
 
         <div className="entrada-pote-cena" aria-hidden="true">
           <span className="entrada-led" />
-          {/* Pote de verdade: foto real do bolo de pote da loja,
-              revelada em faixas de baixo para cima, no mesmo ritmo
-              de enchimento de antes (massa, creme, massa, cobertura
-              com coco). Nada desenhado em CSS. */}
+          {/* Pote de verdade enchendo: o pote transparente fica
+              visível desde o começo e o nível do bolo (foto real do
+              bolo de pote da loja) sobe contínuo de baixo para cima,
+              parando em cada camada — não é imagem aparecendo em
+              faixas. */}
           <div className="entrada-pote entrada-pote-foto">
-            <span className="entrada-faixa entrada-faixa-1" />
-            <span className="entrada-faixa entrada-faixa-2" />
-            <span className="entrada-faixa entrada-faixa-3" />
-            <span className="entrada-faixa entrada-faixa-4" />
+            <span className="entrada-nivel">
+              <span className="entrada-nivel-foto" />
+            </span>
             <span className="entrada-vidro-brilho" />
           </div>
           <span className="entrada-pote-sombra" />
