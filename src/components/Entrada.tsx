@@ -1,18 +1,39 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { loja } from "@/config/loja";
 
-// Tela de entrada genérica: logo, nome, slogan, imagem da config
-// (loja.fotoEntrada; vazia = sem imagem) e botão "Ver cardápio".
-// Sem emojis/frutas caindo e sem vídeo: leve, o cardápio já está
-// pronto por baixo e o botão nunca espera imagem nenhuma.
-// Coreografia só com transform/opacity; com prefers-reduced-motion,
-// tudo fica estático (entrada.css) e entra direto ao tocar.
+// Animação 19 — entrada com vídeo do bolo (removível, ver docs/ANIMACOES.md).
+// Ao carregar: logo real + vídeo do bolo de brigadeiro montando
+// (/videos/entrada-montagem.mp4) e botão "Ver cardápio" visível desde o
+// início — o cardápio já está carregado por baixo, nada espera o vídeo.
+// Ao tocar (botão ou qualquer lugar): toca o vídeo da tampa fechando
+// (/videos/entrada-tampa.mp4, ~2,5 s a 1,25x) e depois a logo diminui e
+// voa até a logo do cabeçalho/hero e o bolo diminui e voa até o atalho
+// do carrinho (FLIP com as posições reais). Tocar de novo pula direto
+// para o voo. prefers-reduced-motion ou vídeo que falhou: sem vídeo,
+// logo + foto de reserva + botão, entrada direta, sem mensagem técnica.
+const VIDEO_MONTAGEM = "/videos/entrada-montagem.mp4";
+const VIDEO_TAMPA = "/videos/entrada-tampa.mp4";
+
+type Fase = "montagem" | "tampa" | "saindo";
+
 export function Entrada({ aoEntrar }: { aoEntrar: () => void }) {
-  const [saindo, setSaindo] = useState(false);
+  const [fase, setFase] = useState<Fase>("montagem");
+  const [videoOk, setVideoOk] = useState(true);
+  const [semVideo, setSemVideo] = useState(false);
   const raiz = useRef<HTMLDivElement>(null);
   const logoWrap = useRef<HTMLDivElement>(null);
   const produto = useRef<HTMLDivElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const timers = useRef<number[]>([]);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setSemVideo(true);
+    }
+    const pendentes = timers.current;
+    return () => pendentes.forEach((t) => window.clearTimeout(t));
+  }, []);
 
   // FLIP leve: mede uma vez (antes de animar) onde o elemento está e
   // onde deve pousar no site (logo do hero / atalho do carrinho) e
@@ -33,24 +54,50 @@ export function Entrada({ aoEntrar }: { aoEntrar: () => void }) {
     raiz.current.style.setProperty(`--${prefixo}-escala`, escala.toFixed(3));
   }
 
-  function entrar() {
-    if (saindo) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setSaindo(true);
-      window.setTimeout(aoEntrar, 0);
-      return;
-    }
-    // Logo voa para o hero e a imagem voa encolhendo para o carrinho.
+  // Voo final (~1 s): logo para o cabeçalho, bolo para o carrinho,
+  // fundo recua e o cardápio já pronto aparece por baixo.
+  function voar() {
+    if (fase === "saindo") return;
+    timers.current.forEach((t) => window.clearTimeout(t));
     mirar(logoWrap.current, ".hero-logo", "logo");
     mirar(produto.current, ".carrinho-atalho", "produto");
-    // Abertura (~1s): tudo minimiza aos poucos, suave e gradual,
-    // o cardápio já está pronto por baixo, sem revelação ao rolar.
-    setSaindo(true);
-    window.setTimeout(aoEntrar, 1000);
+    setFase("saindo");
+    timers.current.push(window.setTimeout(aoEntrar, 1000));
   }
 
+  function entrar() {
+    if (fase === "saindo") return;
+    // Toque durante a tampa (ou sem vídeo/reduzir movimento): pula.
+    if (fase === "tampa" || semVideo || !videoOk) {
+      if (semVideo) {
+        setFase("saindo");
+        timers.current.push(window.setTimeout(aoEntrar, 0));
+        return;
+      }
+      voar();
+      return;
+    }
+    // Tampa fecha o bolo e minimiza; ~2,5 s a 1,25x, fluido sem
+    // parecer acelerado, e então o voo para cabeçalho/carrinho.
+    setFase("tampa");
+    const v = video.current;
+    if (v) {
+      v.src = VIDEO_TAMPA;
+      v.playbackRate = 1.25;
+      v.play().catch(() => voar());
+    }
+    timers.current.push(window.setTimeout(voar, 2500));
+  }
+
+  const saindo = fase === "saindo";
   return (
-    <div ref={raiz} className={`entrada entrada-v1${saindo ? " entrada-saindo" : ""}`} role="dialog" aria-label={`${loja.nome} — entrada`}>
+    <div
+      ref={raiz}
+      className={`entrada entrada-v1${saindo ? " entrada-saindo" : ""}`}
+      role="dialog"
+      aria-label={`${loja.nome} — entrada`}
+      onClick={entrar}
+    >
       <div className="entrada-luz" aria-hidden="true" />
       <span className="entrada-orbe entrada-orbe-a" aria-hidden="true" />
       <span className="entrada-orbe entrada-orbe-b" aria-hidden="true" />
@@ -68,8 +115,9 @@ export function Entrada({ aoEntrar }: { aoEntrar: () => void }) {
           <p className="entrada-nome">{loja.nome}</p>
           <p className="entrada-slogan">{loja.slogan}</p>
         </div>
-        {loja.fotoEntrada ? (
-          <div ref={produto} className="entrada-produto">
+        <div ref={produto} className="entrada-produto">
+          {/* Reserva atrás do vídeo: se o vídeo falhar, fica a foto. */}
+          {loja.fotoEntrada ? (
             <img
               className="entrada-foto entrada-foto-reserva"
               src={loja.fotoEntrada}
@@ -78,8 +126,39 @@ export function Entrada({ aoEntrar }: { aoEntrar: () => void }) {
               height={420}
               decoding="async"
             />
-          </div>
-        ) : null}
+          ) : null}
+          {!semVideo && videoOk ? (
+            <video
+              ref={video}
+              className="entrada-video"
+              src={VIDEO_MONTAGEM}
+              poster={loja.fotoEntrada || undefined}
+              autoPlay
+              muted
+              playsInline
+              preload="auto"
+              aria-hidden="true"
+              tabIndex={-1}
+              onError={() => {
+                setVideoOk(false);
+                if (fase === "tampa") voar();
+              }}
+            />
+          ) : null}
+          {/* Pré-carrega a tampa enquanto a montagem toca, para o
+              toque responder sem espera. */}
+          {!semVideo && fase === "montagem" ? (
+            <video
+              className="entrada-video-preload"
+              src={VIDEO_TAMPA}
+              muted
+              playsInline
+              preload="auto"
+              aria-hidden="true"
+              tabIndex={-1}
+            />
+          ) : null}
+        </div>
         <button type="button" className="entrada-botao" onClick={entrar} autoFocus>
           Ver cardápio
         </button>

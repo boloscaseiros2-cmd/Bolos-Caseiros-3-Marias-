@@ -144,24 +144,31 @@ export const loja: ConfigLoja = {
     abertura: "09:00",
     fechamento: "19:00",
     fusoHorario: "America/Sao_Paulo",
-    diasTexto: "Segunda a quarta, das 09:00 às 19:00",
+    diasTexto: "segunda a quarta",
     mensagemFechada: "No período de fim de ano, quinta a domingo estamos fechados.",
     forcarAberta: null,
     diasSemana: [1, 2, 3],
   },
   prefixoCodigoPedido: "BM",
   cores: {
-    // Tema bolo caseiro quente sobre base escura: terracota, marrom
-    // escuro, dourado e creme (texto claro, contraste alto).
-    principal: "#a84a2b",
-    principalEscura: "#241209",
-    destaque: "#e0a83c",
-    fundo: "#2a1a12",
-    superficie: "#3b2418",
+    // Paleta da logo real: marrom escuro do texto, creme/amarelo
+    // claro, dourado do bolo e terracota. Tema escuro legível; os
+    // tons derivados nos CSS seguem esta mesma família.
+    principal: "#dd8446",
+    principalEscura: "#2a1608",
+    destaque: "#e8b34b",
+    fundo: "#211207",
+    superficie: "#37200f",
     texto: "#fdf3e3",
-    textoSuave: "#e8d5b8",
+    textoSuave: "#ecd9ba",
   },
 };
 
-/** Horário em texto curto, ex.: "08:00 às 22:00". */
-export const horarioTextoLoja = `${loja.horarios.abertura} às ${loja.horarios.fechamento}`;
+/**
+ * Horário completo em texto único, ex.: "segunda a quarta, 09:00–19:00".
+ * Fonte única para cabeçalho, home, rodapé e checkout: diasTexto traz
+ * só os dias; abertura/fechamento entram aqui, uma vez só.
+ */
+export const horarioTextoLoja = loja.horarios.diasTexto
+  ? `${loja.horarios.diasTexto}, ${loja.horarios.abertura}–${loja.horarios.fechamento}`
+  : `${loja.horarios.abertura}–${loja.horarios.fechamento}`;

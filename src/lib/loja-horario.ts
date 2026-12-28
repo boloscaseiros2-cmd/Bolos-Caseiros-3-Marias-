@@ -77,7 +77,11 @@ export function viraMadrugada(h: HorariosLoja): boolean {
 }
 
 export function formatarHorariosLoja(h: HorariosLoja): string {
-  return `${h.abertura} às ${h.fechamento}`;
+  // Texto único com os dias da config, ex.: "segunda a quarta,
+  // 09:00–19:00" — quem exibe não concatena dias/horas de novo.
+  const dias = loja.horarios.diasTexto?.trim();
+  const horas = `${h.abertura}–${h.fechamento}`;
+  return dias ? `${dias}, ${horas}` : horas;
 }
 
 // Dias da semana em que a loja abre, da config. Lido de forma segura:

@@ -1,11 +1,11 @@
 "use client";
-import { horarioTextoLoja, loja } from "@/config/loja";
+import { horarioTextoLoja } from "@/config/loja";
 import { useLoja } from "@/lib/loja";
 
-// Horário exibido para o cliente: vem da config (src/config/loja.ts).
-// Enquanto o status não monta no navegador, mostra o texto da config.
+// Horário exibido para o cliente, texto único com dias e horas
+// (ex.: "segunda a quarta, 09:00–19:00"), vindo da config/status.
+// Não concatenar dias aqui: já vêm dentro do texto.
 export function HorarioLoja() {
   const status = useLoja();
-  const texto = status ? status.horarioTexto : horarioTextoLoja;
-  return <>{loja.horarios.diasTexto ? `${loja.horarios.diasTexto}, ${texto}` : texto}</>;
+  return <>{status ? status.horarioTexto : horarioTextoLoja}</>;
 }

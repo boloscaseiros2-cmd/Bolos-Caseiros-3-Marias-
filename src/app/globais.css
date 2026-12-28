@@ -5,16 +5,16 @@
    Aqui ficam só os tons derivados: para outro tema, ajuste a config
    e estes tons. Sem gradientes exagerados nem decorativo sem função. */
 :root {
-  --tema-claro:#5eead4; --tema-100:#ccfbf1;
-  --tema-900:var(--tema-escuro); --tema-700:#0f766e; --tema-500:#0d9488; --tema-300:#99f6e4;
-  --apoio-700:#115e59; --apoio-500:#148f7a;
-  --fundo-50:#f8fafc; --fundo-100:#e2e8f0; --fundo-200:#cbd5e1;
+  --tema-claro:#f2c66d; --tema-100:#fbeecd;
+  --tema-900:var(--tema-escuro); --tema-700:#a84a2b; --tema-500:#c05f33; --tema-300:#f7dc9f;
+  --apoio-700:#8c3d22; --apoio-500:#b3542e;
+  --fundo-50:#fdf6e9; --fundo-100:#f3e3c8; --fundo-200:#e0c9a3;
   --branco:#fff;
   --erro:#a3231d; --erro-fundo:#fdecea; --aviso:#8a5a00; --aviso-fundo:#fff6e0;
   --raio-sm:6px; --raio:10px; --raio-lg:16px; --raio-pill:999px;
   --esp-1:4px; --esp-2:8px; --esp-3:12px; --esp-4:16px; --esp-5:24px; --esp-6:32px; --esp-7:48px;
-  --sombra-1:0 1px 2px rgba(11,46,53,.06);
-  --sombra-2:0 4px 14px rgba(11,46,53,.08);
+  --sombra-1:0 1px 2px rgba(29,15,6,.06);
+  --sombra-2:0 4px 14px rgba(29,15,6,.08);
   --fonte:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
   --toque:44px;
   --t-toque:120ms; --t-hover:160ms; --t-entrada:220ms; --t-modal:280ms;
@@ -211,20 +211,20 @@ textarea { resize:none !important; overflow-y:hidden; max-height:180px; }
   display:flex; align-items:center; justify-content:center; box-shadow:var(--sombra-2);
   z-index:60; text-decoration:none; transition:transform var(--t-entrada) ease, box-shadow var(--t-hover) ease;
 }
-.whatsapp:hover { transform:scale(1.06); box-shadow:0 6px 20px rgba(11,46,53,.18); }
+.whatsapp:hover { transform:scale(1.06); box-shadow:0 6px 20px rgba(29,15,6,.18); }
 .whatsapp:active { transform:scale(.96); }
 @media (min-width:768px) { .whatsapp { width:60px; height:60px; right:var(--esp-5); bottom:var(--esp-5); } }
 
 /* Rodapé */
 .rodape {
-  background:var(--tema-900); color:#e6f2f3; padding:var(--esp-6) var(--esp-4);
+  background:var(--tema-900); color:#f3e7d3; padding:var(--esp-6) var(--esp-4);
   display:flex; flex-direction:column; gap:var(--esp-4); max-width:1120px; margin:0 auto;
 }
 .rodape-titulo { font-size:1rem; margin:0 0 var(--esp-2); color:#fff; }
 .rodape-texto { margin:0; font-size:.9rem; opacity:.9; }
 .rodape-endereco { font-style:normal; font-size:.9rem; opacity:.9; }
 .rodape-endereco p { margin:0 0 var(--esp-1); }
-.rodape a { color:#99f6e4; text-decoration:none; display:inline-block; padding:var(--esp-2) 0; }
+.rodape a { color:#f7dc9f; text-decoration:none; display:inline-block; padding:var(--esp-2) 0; }
 .rodape a:hover { text-decoration:underline; }
 .rodape nav { display:flex; gap:var(--esp-5); flex-wrap:wrap; }
 .rodape-nota { font-size:.78rem; opacity:.75; margin:0; border-top:1px solid rgba(255,255,255,.15); padding-top:var(--esp-4); }

@@ -1,4 +1,4 @@
-# Animações — lista numerada (1 a 18)
+# Animações — lista numerada (1 a 19)
 
 Todas pensadas primeiro para celular: resposta rápida ao toque, sem
 atrasar a navegação, sem emojis caindo e desligadas quando o aparelho
@@ -121,3 +121,22 @@ quantidade de itens.
 Remover: bloco `/* 18. Ícone do carrinho ... */` em
 `src/app/redesign.css` e a variável `--nivel-carrinho` em
 `src/components/Cabecalho.tsx`.
+
+## 19. Vídeo do bolo na entrada (montagem + tampa + voo)
+Ao carregar (uma vez por sessão): logo real e o bolo de brigadeiro
+montando em vídeo (`/videos/entrada-montagem.mp4`, automático, sem som),
+botão "Ver cardápio" visível desde o início e cardápio já carregado por
+baixo, sem delay. Ao tocar no botão ou em qualquer lugar: a tampa de
+vidro fecha e o bolo minimiza (`/videos/entrada-tampa.mp4`, ~2,5 s a
+1,25x); depois a logo diminui e voa até a logo do cabeçalho/hero e o
+bolo diminui e voa até o atalho do carrinho. Tocar de novo pula o vídeo
+da tampa. Sem vídeo com `prefers-reduced-motion` ou se o vídeo falhar
+(fica logo + foto de reserva + botão, entrada direta).
+Os vídeos vão embutidos como texto em `src/data/videos.ts` (gerado por
+`scripts/gerar-videos.mjs` a partir de `public/videos/`) e são servidos
+pela rota `src/app/videos/[arquivo]/route.ts`, para sobreviverem a
+deploy via Git.
+Remover: voltar `src/components/Entrada.tsx` para a versão só com foto
+(remover os `<video>` e as fases), apagar o bloco
+`/* 19. Vídeo do bolo ... */` em `src/app/entrada.css` e, se quiser,
+`src/data/videos.ts`, `src/app/videos/` e `scripts/gerar-videos.mjs`.
