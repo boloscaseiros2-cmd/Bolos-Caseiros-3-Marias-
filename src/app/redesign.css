@@ -859,3 +859,10 @@ html,body{overscroll-behavior-y:auto}
 .rodape-coluna{display:flex;flex-direction:column;min-width:0}
 .rodape-coluna a{min-height:40px;display:inline-flex;align-items:center}
 @media(max-width:380px){.rodape-links{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 8px}.rodape-coluna a{font-size:.82rem}}
+
+/* Categoria ativa preenchida por inteiro (28/12/2026): o vermelho
+   cobre todo o espaço da pílula, inclusive onde ficava a borda —
+   sem contorno sobrando por fora nem faltando pedaço. */
+.trilho-pilula{box-shadow:0 4px 18px var(--led-vermelho)}
+.trilho.com-pilula a.ativo{border-color:transparent;
+  background:linear-gradient(120deg,var(--vermelho-terracota),#a84a2b)}

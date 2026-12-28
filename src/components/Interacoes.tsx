@@ -107,8 +107,10 @@ export function Interacoes() {
     }
     const moverPilula = (a: HTMLAnchorElement) => {
       if (!pilula) return;
-      pilula.style.height = `${a.offsetHeight}px`;
-      pilula.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px) scaleX(${a.offsetWidth / 100})`;
+      // Preenche 100% da categoria, incluindo a borda: 1px a mais
+      // para cada lado, para não sobrar contorno por fora do vermelho.
+      pilula.style.height = `${a.offsetHeight + 2}px`;
+      pilula.style.transform = `translate(${a.offsetLeft - 1}px, ${a.offsetTop - 1}px) scaleX(${(a.offsetWidth + 2) / 100})`;
       pilula.style.opacity = "1";
     };
     moverPilulaRef.current = moverPilula;
