@@ -866,3 +866,7 @@ html,body{overscroll-behavior-y:auto}
 .trilho-pilula{box-shadow:0 4px 18px var(--led-vermelho)}
 .trilho.com-pilula a.ativo{border-color:transparent;
   background:linear-gradient(120deg,var(--vermelho-terracota),#a84a2b)}
+
+/* Topo sem marca duplicada (28/12/2026): só carrinho + menu no
+   canto superior direito; logo/nome ficam só no hero. */
+.cabecalho-so-acoes{justify-content:flex-end;padding-top:10px;padding-bottom:2px}

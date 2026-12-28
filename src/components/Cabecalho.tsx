@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useCarrinho } from "@/components/Carrinho";
-import { horarioTextoLoja, loja } from "@/config/loja";
+import { horarioTextoLoja } from "@/config/loja";
 import { linkWhatsApp } from "@/lib/site";
 import { useLoja } from "@/lib/loja";
 import { EditarHorarioLoja } from "@/components/EditarHorarioLoja";
@@ -39,12 +39,10 @@ export function Cabecalho() {
   return (
     <>
       <header className="cabecalho">
-        <div className="cabecalho-topo">
-          <Link href="/" className="marca" aria-label={`${loja.nome} — página inicial`}>
-            <img className="marca-logo" src={loja.logo} alt="" />
-            <span className="marca-nome">{loja.nome}</span>
-            {loja.assinatura ? <span className="marca-assinatura">{loja.assinatura}</span> : null}
-          </Link>
+        {/* Sem logo/nome aqui em cima (pedido do Gustavo): a marca
+            fica só no hero, com a logo animada. No canto superior
+            ficam só o carrinho e os três tracinhos do menu. */}
+        <div className="cabecalho-topo cabecalho-so-acoes">
           <div className="topo-acoes">
             <Link
               href="/carrinho"

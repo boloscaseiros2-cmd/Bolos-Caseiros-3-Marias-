@@ -41,7 +41,6 @@ export default async function Inicio() {
           <h1 id="titulo-loja" className="hero-titulo">{loja.nome}</h1>
         </div>
         <p>{loja.slogan}</p>
-        <p>{loja.endereco}</p>
         <p>Horário: <strong><HorarioLoja /></strong></p>
         <BuscaInline />
       </section>

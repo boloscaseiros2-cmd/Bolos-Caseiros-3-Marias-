@@ -15,7 +15,6 @@ export function Rodape() {
         <p className="rodape-texto">{loja.slogan}</p>
       </div>
       <address className="rodape-bloco rodape-endereco">
-        <p>{loja.endereco}</p>
         <p>Funcionamento: <HorarioLoja /></p>
         <p>WhatsApp: {loja.whatsappExibicao}</p>
       </address>

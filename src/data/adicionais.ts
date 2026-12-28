@@ -95,10 +95,9 @@ const POR_PRODUTO: Record<string, Grupo[]> = {
 
   // Bebidas
   "refrigerante-2-litros": [
-    grupo("sabor", "Escolha o sabor (conforme disponibilidade)", 0, 1, [
+    grupo("sabor", "Escolha o sabor", 0, 1, [
       { nome: "Coca-Cola" },
       { nome: "Guaraná" },
-      { nome: "Outro sabor (conforme disponibilidade)" },
     ]),
   ],
 };

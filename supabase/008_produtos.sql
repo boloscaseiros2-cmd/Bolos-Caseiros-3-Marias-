@@ -87,7 +87,7 @@ values
   ('bolo-de-laranja', 'Bolo de laranja', 'bolos-simples', 22.9, 'Bolo caseiro de laranja.', false, '/fotos/17-bolo-de-laranja.jpg', false, 16, '[]'::jsonb),
   ('bolo-de-milho', 'Bolo de milho', 'bolos-simples', 24.9, 'Bolo de milho verde caseiro.', false, '/fotos/18-bolo-de-milho.jpg', false, 17, '[]'::jsonb),
   ('bolo-mesclado', 'Bolo mesclado', 'bolos-simples', 22.9, 'Bolo mesclado (baunilha e chocolate).', false, '/fotos/19-bolo-mesclado.jpg', false, 18, '[]'::jsonb),
-  ('refrigerante-2-litros', 'Refrigerante 2 litros', 'bebidas', 14.9, 'Opções de sabor conforme disponibilidade (ex.: Coca-Cola, Guaraná e outros).', false, '/fotos/20-refrigerante-2-litros.jpg', false, 19, '[{"id":"sabor","titulo":"Escolha o sabor (conforme disponibilidade)","min":0,"max":1,"tipo":"unica","opcoes":[{"nome":"Coca-Cola"},{"nome":"Guaraná"},{"nome":"Outro sabor (conforme disponibilidade)"}]}]'::jsonb),
+  ('refrigerante-2-litros', 'Refrigerante 2 litros', 'bebidas', 14.9, 'Opções de sabor conforme disponibilidade (ex.: Coca-Cola, Guaraná e outros).', false, '/fotos/20-refrigerante-2-litros.jpg', false, 19, '[{"id":"sabor","titulo":"Escolha o sabor","min":0,"max":1,"tipo":"unica","opcoes":[{"nome":"Coca-Cola"},{"nome":"Guaraná"}]}]'::jsonb),
   ('refrigerante-lata', 'Refrigerante lata', 'bebidas', 6.9, 'Opções de sabor conforme disponibilidade.', false, '/fotos/21-refrigerante-lata.jpg', false, 20, '[]'::jsonb)
 on conflict (slug) do nothing;
 
