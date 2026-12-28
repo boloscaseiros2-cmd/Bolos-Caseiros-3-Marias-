@@ -198,7 +198,8 @@ export function Interacoes() {
       aviso.textContent = `${nome} no carrinho — ver`;
       pilha.appendChild(aviso);
       while (pilha.children.length > 3) pilha.firstElementChild?.remove();
-      window.setTimeout(() => { aviso.classList.add("saindo"); window.setTimeout(() => aviso.remove(), 300); }, 2600);
+      // Dura ~1,5s no total (1,2s visível + 0,3s saindo), pedido do Gustavo.
+      window.setTimeout(() => { aviso.classList.add("saindo"); window.setTimeout(() => aviso.remove(), 300); }, 1200);
     };
     window.addEventListener("cardapio:adicionar", aoAdicionar);
     limpezas.push(() => { window.removeEventListener("cardapio:adicionar", aoAdicionar); pilha.remove(); });
