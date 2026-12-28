@@ -13,26 +13,26 @@ import { loja } from "@/config/loja";
 // tudo na paleta da loja e sobre fundo marrom com textura xadrez
 // sutil e brilho quente (nunca cor sólida chapada, nada genérico).
 // O cardápio inteiro já está carregado por baixo, sem delay de
-// produtos; ao fim (~2,4 s) ou ao toque, a tampa sobe, o overlay sai
+// produtos; ao fim (~4,4 s, com calma) ou ao toque, a tampa sobe, o overlay sai
 // com fluidez e o cardápio entra devagar (fade + subida leve, classe
 // intro-abrindo no body). prefers-reduced-motion: a intro nem aparece
 // (ver Abertura.tsx). Só transform/opacity; leve no celular.
 
-const DURACAO_MS = 2400;
-const SAIDA_MS = 750;
+const DURACAO_MS = 4400;
+const SAIDA_MS = 1000;
 
 // Granulado dentro do pote: poucos, determinísticos, cores da paleta.
 const GRANULADO = [
-  { x: 18, atraso: 1.55, cor: "#e5484d", giro: 24 },
-  { x: 30, atraso: 1.7, cor: "#e8b34b", giro: -32 },
-  { x: 42, atraso: 1.62, cor: "#fdf3e3", giro: 58 },
-  { x: 54, atraso: 1.8, cor: "#dd8446", giro: -18 },
-  { x: 66, atraso: 1.58, cor: "#e5484d", giro: 41 },
-  { x: 76, atraso: 1.86, cor: "#e8b34b", giro: -55 },
-  { x: 24, atraso: 1.95, cor: "#fdf3e3", giro: -24 },
-  { x: 48, atraso: 2.0, cor: "#e5484d", giro: 33 },
-  { x: 60, atraso: 1.92, cor: "#fdf3e3", giro: -44 },
-  { x: 84, atraso: 1.75, cor: "#dd8446", giro: 19 },
+  { x: 18, atraso: 2.7, cor: "#e5484d", giro: 24 },
+  { x: 30, atraso: 2.95, cor: "#e8b34b", giro: -32 },
+  { x: 42, atraso: 2.85, cor: "#fdf3e3", giro: 58 },
+  { x: 54, atraso: 3.15, cor: "#dd8446", giro: -18 },
+  { x: 66, atraso: 2.75, cor: "#e5484d", giro: 41 },
+  { x: 76, atraso: 3.25, cor: "#e8b34b", giro: -55 },
+  { x: 24, atraso: 3.4, cor: "#fdf3e3", giro: -24 },
+  { x: 48, atraso: 3.5, cor: "#e5484d", giro: 33 },
+  { x: 60, atraso: 3.35, cor: "#fdf3e3", giro: -44 },
+  { x: 84, atraso: 3.05, cor: "#dd8446", giro: 19 },
 ];
 
 export function Entrada({ aoTerminar }: { aoTerminar: () => void }) {
@@ -53,9 +53,10 @@ export function Entrada({ aoTerminar }: { aoTerminar: () => void }) {
     setSaindo(true);
     // 35. Cardápio entra devagar e fluido enquanto o overlay sai.
     document.body.classList.add("intro-abrindo");
+    document.documentElement.classList.remove("com-intro");
     window.setTimeout(() => {
       aoTerminar();
-      window.setTimeout(() => document.body.classList.remove("intro-abrindo"), 400);
+      window.setTimeout(() => document.body.classList.remove("intro-abrindo"), 500);
     }, SAIDA_MS);
   }
 

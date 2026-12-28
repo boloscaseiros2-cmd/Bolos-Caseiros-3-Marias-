@@ -543,16 +543,9 @@ body::before{content:"";position:fixed;inset:-40%;z-index:-1;pointer-events:none
 /* 26. Modo lanterna no hero (luz segue o dedo/mouse) */
 .hero-lanterna{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;
   background:radial-gradient(220px circle at var(--lx,50%) var(--ly,40%),rgba(255,214,150,.34),transparent 70%)}
-/* 27. Tema que escorre: calda de chocolate escorrendo na base do hero */
-.hero-calda{position:absolute;left:0;right:0;bottom:-1px;height:26px;pointer-events:none;
-  background:
-    radial-gradient(circle at 12% 0,#3a1c0d 13px,transparent 14px),
-    radial-gradient(circle at 34% 0,#3a1c0d 18px,transparent 19px),
-    radial-gradient(circle at 57% 0,#3a1c0d 11px,transparent 12px),
-    radial-gradient(circle at 78% 0,#3a1c0d 16px,transparent 17px),
-    radial-gradient(circle at 94% 0,#3a1c0d 10px,transparent 11px);
-  animation:calda-escorre 4.5s ease-in-out infinite alternate}
-@keyframes calda-escorre{from{transform:translateY(-5px)}to{transform:translateY(3px)}}
+/* 27. Tema que escorre — REMOVIDO a pedido do Gustavo (28/12/2026):
+   os cinco círculos marrons na base do hero pareciam coco/chocolate
+   flutuando perto da busca. Não reativar. */
 /* 28. Carrossel com profundidade (destaques) */
 .destaques{margin:18px 0 4px}
 .destaques-titulo{margin:0 0 10px;font-size:1.15rem}
@@ -591,7 +584,7 @@ body::before{content:"";position:fixed;inset:-40%;z-index:-1;pointer-events:none
 .whatsapp{transition:border-radius .45s cubic-bezier(.34,1.56,.64,1),transform .25s}
 .whatsapp:active{border-radius:58% 42% 55% 45%/48% 60% 40% 52%;transform:scale(1.12) rotate(-4deg)}
 @media(prefers-reduced-motion:reduce){
-  .hero-calda,.aviso-pilha,.check-desenha path,.item-arrasto.dobrando{animation:none}
+  .aviso-pilha,.check-desenha path,.item-arrasto.dobrando{animation:none}
   .check-desenha path{stroke-dashoffset:0}
   .card,.whatsapp,.item-arrastavel{transition:none}
   .hero-lanterna{display:none}

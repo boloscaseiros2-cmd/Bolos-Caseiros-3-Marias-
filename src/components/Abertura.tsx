@@ -1,34 +1,34 @@
 "use client";
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
 import { Entrada } from "@/components/Entrada";
 
 // Animação 35 — intro de carregamento (ver docs/ANIMACOES.md).
-// Aparece uma vez por sessão, só na página inicial; o cardápio
-// inteiro carrega por baixo, sem esperar a intro. Ao fim do
-// carregamento (ou ao toque) abre direto no cardápio — sem vídeo e
-// sem desvio para cadastro. prefers-reduced-motion: não aparece.
+// O overlay já vem visível no HTML do servidor, desde o primeiro
+// paint: nada de cardápio aparecendo antes da animação. Quem decide
+// se ela aparece é o script inline do layout, que marca `sem-intro`
+// no <html> antes de pintar quando já foi vista na sessão, quando o
+// aparelho pede reduced-motion ou fora da página inicial — nesses
+// casos o CSS crítico esconde o overlay sem piscar. Aqui o estado
+// inicial é o mesmo do HTML servido (visível) e o efeito só desmonta
+// quando a marca `sem-intro` está presente. Uma vez por sessão, só
+// na inicial; o cardápio inteiro carrega por baixo, sem esperar.
 
 const CHAVE_SESSAO = "intro-carregamento-vista";
 
 export function Abertura() {
-  const [mostrar, setMostrar] = useState(false);
-  const caminho = usePathname();
+  const [mostrar, setMostrar] = useState(true);
 
   useEffect(() => {
-    if (caminho !== "/") { setMostrar(false); return; }
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    try {
-      if (!sessionStorage.getItem(CHAVE_SESSAO)) setMostrar(true);
-    } catch {
-      setMostrar(true);
+    if (document.documentElement.classList.contains("sem-intro")) {
+      setMostrar(false);
     }
-  }, [caminho]);
+  }, []);
 
   // Enquanto a intro cobre a tela, a página de baixo não rola;
   // assim que ela sai, a rolagem volta ao normal.
   useEffect(() => {
     if (!mostrar) return;
+    if (document.documentElement.classList.contains("sem-intro")) return;
     const anterior = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = anterior; };
@@ -36,6 +36,8 @@ export function Abertura() {
 
   function aoTerminar() {
     try { sessionStorage.setItem(CHAVE_SESSAO, "1"); } catch { /* segue sem gravar */ }
+    document.documentElement.classList.remove("com-intro");
+    document.documentElement.classList.add("sem-intro");
     setMostrar(false);
   }
 

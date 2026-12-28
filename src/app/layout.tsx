@@ -40,7 +40,26 @@ const variaveisTema = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" style={variaveisTema}>
+    <html lang="pt-BR" style={variaveisTema} suppressHydrationWarning>
+      <head>
+        {/* 35. Intro desde o primeiro paint: este script roda antes de
+            pintar o corpo e marca no <html> quando a intro NÃO deve
+            aparecer (já vista na sessão, reduced-motion ou rota fora
+            da inicial). Sem a marca, o overlay já nasce visível no
+            HTML do servidor — nada de cardápio piscando antes. */}
+        <style dangerouslySetInnerHTML={{ __html:
+          ".entrada{position:fixed;inset:0;z-index:120;background:#211207}" +
+          "html.sem-intro .entrada{display:none}" +
+          "html.com-intro{overflow:hidden}"
+        }} />
+        <script dangerouslySetInnerHTML={{ __html:
+          "(function(){try{var h=document.documentElement;" +
+          "if(location.pathname!=='/'||matchMedia('(prefers-reduced-motion: reduce)').matches" +
+          "||sessionStorage.getItem('intro-carregamento-vista')){h.classList.add('sem-intro')}" +
+          "else{h.classList.add('com-intro')}}catch(e){}})();"
+        }} />
+        <noscript><style>{".entrada{display:none}"}</style></noscript>
+      </head>
       <body>
         <a className="pular" href="#conteudo">Pular para o conteúdo</a>
         <Abertura />

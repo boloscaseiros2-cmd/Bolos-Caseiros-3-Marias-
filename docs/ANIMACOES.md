@@ -166,11 +166,11 @@ Luz quente segue o dedo/mouse dentro do hero.
 Onde: hero da página inicial. Remover: bloco `/* 26. Modo lanterna */`
 em `src/app/redesign.css` e o trecho 26 em `src/components/Interacoes.tsx`.
 
-## 27. Tema que escorre
-Calda de chocolate escorrendo devagar na base do hero.
-Onde: hero da página inicial. Remover: bloco `/* 27. Tema que escorre */`
-em `src/app/redesign.css` e a criação de `.hero-calda` em
-`src/components/Interacoes.tsx`.
+## 27. Tema que escorre — REMOVIDA (não reativar)
+Era a calda de chocolate na base do hero: cinco círculos marrons de
+tamanhos diferentes que, no celular, pareciam coco/chocolate
+flutuando perto da barra de pesquisa. Gustavo mandou remover em
+28/12/2026; CSS, keyframes e a criação do elemento foram apagados.
 
 ## 28. Carrossel com profundidade
 Vitrine "Destaques" (produtos reais do catálogo) entre o hero e as
@@ -223,8 +223,13 @@ dentro do pote, logo real da loja surgindo acima, nome da loja,
 texto "Montando as camadas do seu bolo de pote…" e barrinha de
 progresso em calda (vermelho→terracota→dourado), sobre fundo marrom
 com textura xadrez sutil, vinheta quente e brilho LED — paleta da
-loja, nada genérico nem cor sólida. Dura ~2,4 s; toque pula direto.
-Ao fim, a tampa sobe, o overlay sai com fluidez e o cardápio (já
+loja, nada genérico nem cor sólida. Já nasce visível no HTML do
+servidor, desde o primeiro paint — o cardápio nunca aparece antes
+dela (script inline no layout marca `sem-intro` no <html> antes de
+pintar quando já foi vista na sessão, em reduced-motion ou fora da
+inicial, e o CSS crítico esconde o overlay nesses casos, sem piscar
+nem um nem outro). Dura ~4,4 s, com calma; toque pula direto.
+Ao fim, a tampa sobe, o overlay sai em ~1 s com fluidez e o cardápio (já
 carregado inteiro por baixo, sem delay) entra devagar: cabeçalho
 assentando e conteúdo com fade + subida leve (classe
 `intro-abrindo` no body). `prefers-reduced-motion`: não aparece.

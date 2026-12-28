@@ -218,17 +218,13 @@ export function Interacoes() {
         limpezas.push(() => { window.clearInterval(timer); titulo.textContent = final; });
       }
 
-      // 26. Modo lanterna + 27. tema que escorre (calda) no hero.
+      // 26. Modo lanterna no hero. (27, tema que escorre: removido.)
       const hero = document.querySelector<HTMLElement>(".hero");
       if (hero) {
         const luz = document.createElement("span");
         luz.className = "hero-lanterna";
         luz.setAttribute("aria-hidden", "true");
         hero.appendChild(luz);
-        const calda = document.createElement("span");
-        calda.className = "hero-calda";
-        calda.setAttribute("aria-hidden", "true");
-        hero.appendChild(calda);
         const moverLuz = (e: PointerEvent) => {
           const r = hero.getBoundingClientRect();
           luz.style.setProperty("--lx", `${e.clientX - r.left}px`);
@@ -243,7 +239,7 @@ export function Interacoes() {
           hero.removeEventListener("pointermove", moverLuz);
           hero.removeEventListener("pointerdown", moverLuz);
           hero.removeEventListener("pointerleave", apagarLuz);
-          luz.remove(); calda.remove();
+          luz.remove();
         });
       }
 
