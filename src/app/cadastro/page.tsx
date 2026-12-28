@@ -78,8 +78,8 @@ export default function Cadastro() {
           <input type="checkbox" checked={aceite}
             onChange={(e) => setAceite(e.target.checked)} required />
           <span>
-            Li e aceito os <Link href="/termos">Termos de uso</Link> e a{" "}
-            <Link href="/privacidade">Política de privacidade</Link>.
+            Li e aceito os <Link href="/termos">Termos</Link> e a{" "}
+            <Link href="/privacidade">Privacidade</Link>.
           </span>
         </label>
         {erro ? <p className="erro" role="alert">{erro}</p> : null}

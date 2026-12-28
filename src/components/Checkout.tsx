@@ -397,22 +397,6 @@ export function PaginaCheckout() {
     <>
       <h1 className="titulo-pagina">Finalizar pedido</h1>
 
-      <section className="bloco" aria-labelledby="resumo-itens">
-        <h2 id="resumo-itens" className="bloco-titulo">Itens do pedido</h2>
-        <ol className="resumo">
-          {itens.map((i) => (
-            <li key={i.id}>
-              {i.quantidade}× {i.nome} —{" "}
-              {i.preco !== null ? formatarPreco(i.preco * i.quantidade) : "preço a confirmar"}
-              {i.montagem && i.montagem.length > 0 ? (
-                <span className="resumo-obs">{i.montagem.join(" · ")}</span>
-              ) : null}
-              {i.obs ? <span className="resumo-obs">Obs.: {i.obs}</span> : null}
-            </li>
-          ))}
-        </ol>
-      </section>
-
       <section className="bloco" aria-labelledby="dados-cliente">
         <h2 id="dados-cliente" className="bloco-titulo">Dados do cliente</h2>
         <div className="campo-grupo">
@@ -606,8 +590,8 @@ export function PaginaCheckout() {
         <input type="checkbox" checked={aceite}
           onChange={(e) => setAceite(e.target.checked)} />
         <span>
-          Li e aceito os <Link href="/termos">Termos de uso</Link> e a{" "}
-          <Link href="/privacidade">Política de privacidade</Link>.
+          Li e aceito os <Link href="/termos">Termos</Link> e a{" "}
+          <Link href="/privacidade">Privacidade</Link>.
         </span>
       </label>
 
