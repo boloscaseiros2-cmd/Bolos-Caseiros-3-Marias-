@@ -33,7 +33,7 @@ export const MODOS_ENTREGA: { valor: ModoEntrega; rotulo: string; detalhe: strin
   {
     valor: "novo-endereco",
     rotulo: "Entrega por Uber",
-    detalhe: "Você chama o Uber para retirar na loja. Informe o endereço de entrega.",
+    detalhe: "Você chama o Uber para retirar na loja e levar até você.",
   },
 ];
 

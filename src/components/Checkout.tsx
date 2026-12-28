@@ -195,10 +195,6 @@ export function PaginaCheckout() {
       if (!vivo) return;
       setEnderecosSalvos(lista);
       setCarregandoEnderecos(false);
-      // Já tem endereço guardado: o mais recente já vem escolhido.
-      if (lista.length > 0 && !modoTocadoRef.current) {
-        setModo(`salvo:${lista[0].id}`);
-      }
     }).catch(() => { if (vivo) setCarregandoEnderecos(false); });
     return () => { vivo = false; };
   }, []);
@@ -230,11 +226,9 @@ export function PaginaCheckout() {
     rotulo: "", rua, numero, complemento, bairro, cidade, referencia,
   };
   const enderecoFinal =
-    modoEfetivo === "novo-endereco"
-      ? formatarEndereco(camposNovoEndereco)
-      : enderecoSelecionado
-        ? enderecoSelecionado.texto
-        : detalhe.detalhe;
+    modoEfetivo === "balcao"
+      ? detalhe.detalhe
+      : `Retirada por Uber na loja: ${loja.endereco} (o cliente chama o Uber)`;
 
   // Só confere o cupom (não conta uso): quem consome um uso, de forma
   // atômica, é o servidor ao registrar o pedido em /api/pedido.
@@ -377,13 +371,6 @@ export function PaginaCheckout() {
     const celularValido = validarCelularBR(celular);
     if (!celularValido.ok) e.push(celularValido.erro);
     if (nome.trim().length < 2) e.push("Informe o nome do cliente.");
-    if (modoEfetivo === "novo-endereco") {
-      if (rua.trim().length < 3) e.push("Informe a rua/logradouro.");
-      if (numero.trim().length < 1) e.push("Informe o número da residência.");
-    }
-    if (modoEfetivo.startsWith("salvo:") && !enderecoSelecionado) {
-      e.push("Escolha um endereço salvo ou preencha o endereço abaixo.");
-    }
     if (!aceite) e.push("Para finalizar, confirme que leu os Termos de uso e a Política de privacidade.");
     if (minimoBloqueado) {
       e.push(`O pedido mínimo da loja é ${formatarMoeda(MINIMO_PEDIDO)} em produtos. Faltam ${formatarMoeda(faltaParaMinimo)} para finalizar.`);
@@ -461,50 +448,19 @@ export function PaginaCheckout() {
           </label>
           <label className="opcao">
             <input type="radio" name="modo" value="novo-endereco"
-              checked={modoEfetivo === "novo-endereco" || modoEfetivo.startsWith("salvo:")}
-              onChange={() => {
-                modoTocadoRef.current = true; setEditando(null);
-                if (todosSalvos.length > 0) { setModo(`salvo:${todosSalvos[0].id}`); setMostrarCampos(false); }
-                else { setModo("novo-endereco"); setMostrarCampos(true); }
-              }} />
+              checked={modoEfetivo === "novo-endereco"}
+              onChange={() => { modoTocadoRef.current = true; setModo("novo-endereco"); }} />
             <span>
               <strong>Entrega por Uber</strong>
               <span className="opcao-detalhe">{MODOS_ENTREGA[1].detalhe}</span>
             </span>
           </label>
-          {todosSalvos.map((e) => (
-            <label key={e.id} className="opcao">
-              <input type="radio" name="modo" value={`salvo:${e.id}`}
-                checked={modoEfetivo === `salvo:${e.id}`}
-                onChange={() => { modoTocadoRef.current = true; setModo(`salvo:${e.id}`); setMostrarCampos(false); }} />
-              <span>
-                <strong>{e.rotulo ? `Entrega por Uber — ${e.rotulo}` : "Entrega por Uber neste endereço salvo"}</strong>
-                <span className="opcao-detalhe">{e.id.startsWith("aparelho-") ? mascararEndereco(e) : e.texto}</span>
-                {e.origem === "salvo" || e.id.startsWith("aparelho-") ? (
-                  <button type="button" className="botao botao-secundario"
-                    onClick={(ev) => { ev.preventDefault(); ev.stopPropagation(); comecarEdicao(e); }}>
-                    Editar
-                  </button>
-                ) : null}
-              </span>
-            </label>
-          ))}
-        </fieldset>
-        <div className="acoes-carrinho">
-          <button type="button" className="botao botao-secundario"
-            onClick={() => { modoTocadoRef.current = true; setEditando(null); setModo("novo-endereco"); setMostrarCampos(true); setAvisoSalvarEndereco(""); }}>
-            Adicionar endereço
-          </button>
-        </div>
         {modoEfetivo !== "balcao" ? (
           <p className="alerta" role="status">
             Na Entrega por Uber, é você quem chama o Uber para fazer a
             retirada na loja e levar até você. Endereço da loja para
             colocar no aplicativo: <strong>{loja.endereco}</strong>
           </p>
-        ) : null}
-        {logado && carregandoEnderecos ? (
-          <p className="ajuda" role="status">Buscando seus endereços salvos…</p>
         ) : null}
         {minimoBloqueado ? (
           <p className="alerta" role="status">
@@ -514,75 +470,6 @@ export function PaginaCheckout() {
           </p>
         ) : null}
 
-        {mostrarCampos && modoEfetivo === "novo-endereco" ? (
-          <div className="endereco-campos">
-            {editando ? (
-              <p className="ajuda" role="status">
-                Editando o endereço salvo{editando.tipo === "conta" ? `: ${editando.texto}` : " neste aparelho"}.
-                Altere os campos e toque em Salvar alterações.
-              </p>
-            ) : null}
-            <div className="campo-grupo">
-              <label className="rotulo" htmlFor="cidade">Cidade</label>
-              <input id="cidade" className="campo" value={cidade} autoComplete="address-level2" maxLength={120}
-                onChange={(e) => setCidade(e.target.value)} />
-            </div>
-            <div className="campo-grupo">
-              <label className="rotulo" htmlFor="rua">Rua / Logradouro / Avenida *</label>
-              <input id="rua" className="campo" value={rua} maxLength={LIMITE_RUA} autoComplete="street-address"
-                onChange={(e) => setRua(e.target.value)} />
-              <p className="ajuda contador-obs" aria-live="polite">{rua.length} / {LIMITE_RUA}</p>
-            </div>
-            <div className="campo-grupo">
-              <label className="rotulo" htmlFor="numero">Número da Residência *</label>
-              <input id="numero" className="campo" value={numero} maxLength={LIMITE_NUMERO} autoComplete="off" inputMode="numeric"
-                onChange={(e) => setNumero(e.target.value)} />
-              <p className="ajuda contador-obs" aria-live="polite">{numero.length} / {LIMITE_NUMERO}</p>
-            </div>
-            <div className="campo-grupo">
-              <label className="rotulo" htmlFor="complemento">Complemento</label>
-              <input id="complemento" className="campo" value={complemento} autoComplete="address-line2" maxLength={200}
-                onChange={(e) => setComplemento(e.target.value)} />
-            </div>
-            <div className="campo-grupo">
-              <label className="rotulo" htmlFor="bairro">Bairro</label>
-              {BAIRROS.length > 0 ? (
-                <select id="bairro" className="campo" value={bairro}
-                  onChange={(e) => setBairro(e.target.value)}>
-                  {bairro && !BAIRROS.includes(bairro) ? (
-                    <option value={bairro}>{bairro}</option>
-                  ) : null}
-                  {BAIRROS.map((b) => <option key={b} value={b}>{b}</option>)}
-                </select>
-              ) : (
-                <input id="bairro" className="campo" value={bairro} maxLength={120} autoComplete="address-level3"
-                  onChange={(e) => setBairro(e.target.value)} placeholder="Seu bairro" />
-              )}
-            </div>
-            <div className="campo-grupo">
-              <label className="rotulo" htmlFor="referencia">Ponto de Referência</label>
-              <input id="referencia" className="campo" value={referencia} maxLength={LIMITE_REFERENCIA} autoComplete="off"
-                onChange={(e) => setReferencia(e.target.value)} />
-              <p className="ajuda contador-obs" aria-live="polite">{referencia.length} / {LIMITE_REFERENCIA}</p>
-            </div>
-            {avisoSalvarEndereco ? (
-              <p className="alerta" role="alert">{avisoSalvarEndereco}</p>
-            ) : null}
-            <div className="acoes-carrinho">
-              <button type="button" className="botao botao-secundario" disabled={salvandoEndereco}
-                onClick={salvarEnderecoDigitado}>
-                {salvandoEndereco ? "Salvando…" : editando ? "Salvar alterações" : "Salvar endereço"}
-              </button>
-              {editando ? (
-                <button type="button" className="botao botao-remover" onClick={cancelarEdicao}>
-                  Cancelar edição
-                </button>
-              ) : null}
-            </div>
-          </div>
-        ) : avisoSalvarEndereco ? (
-          <p className="alerta alerta-info" role="status">{avisoSalvarEndereco}</p>
-        ) : null}
       </section>
 
       <section className="bloco" aria-labelledby="descontos">
@@ -779,15 +666,7 @@ export function PaginaCheckout() {
               const form = new FormData();
               form.set("dados", JSON.stringify({
                 nome, telefone: celular, endereco: enderecoFinal,
-                endereco_estruturado: modoEfetivo === "balcao" ? null
-                  : enderecoSelecionado
-                    ? {
-                        rotulo: enderecoSelecionado.rotulo, rua: enderecoSelecionado.rua,
-                        numero: enderecoSelecionado.numero, complemento: enderecoSelecionado.complemento,
-                        bairro: enderecoSelecionado.bairro, cidade: enderecoSelecionado.cidade,
-                        referencia: enderecoSelecionado.referencia,
-                      }
-                    : camposNovoEndereco,
+                endereco_estruturado: null,
                 observacoes: observacao,
                 modo: modoEfetivo === "balcao" ? "balcao" : "entrega",
                 forma_pagamento: "pix",
@@ -844,7 +723,6 @@ export function PaginaCheckout() {
                 "envie a mensagem do WhatsApp que a loja confirma por lá."
               );
             }
-            if (modoEfetivo === "novo-endereco") salvarNoAparelho(celular, nome, camposNovoEndereco);
             setEnviado(true);
             tocarSom("pedido");
             // Mensagem do pedido no modelo da loja (o código do
