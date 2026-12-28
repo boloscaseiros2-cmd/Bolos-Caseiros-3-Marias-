@@ -953,3 +953,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-sel
 
 .editar-loja-emoji-auto{display:flex;align-items:center;gap:10px;margin:4px 0 12px;color:var(--texto-suave,#6b5546);font-size:.95rem}
 .editar-loja-emoji-auto span{font-size:1.7rem;line-height:1}
+
+/* Performance (28/12/2026): seção fora da tela não custa pintura até
+   rolar perto dela; o catálogo continua inteiro no HTML ao abrir. */
+.grupo{content-visibility:auto;contain-intrinsic-size:auto 720px}
