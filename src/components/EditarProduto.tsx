@@ -60,6 +60,7 @@ function FolhaProduto({
   const [aConfirmar, setAConfirmar] = useState(produto ? produto.preco === null : false);
   const [descricao, setDescricao] = useState(produto?.observacao ?? "");
   const [pausado, setPausado] = useState(produto?.pausado === true);
+  const [destaque, setDestaque] = useState(produto?.destaque === true);
   const [grupos, setGrupos] = useState<Grupo[]>(() =>
     (produto?.grupos ?? []).map((g) => ({ ...g, opcoes: g.opcoes.map((o) => ({ ...o })) }))
   );
@@ -138,6 +139,7 @@ function FolhaProduto({
           preco,
           observacao: descricao.trim(),
           pausado,
+          destaque,
           grupos: grupos
             .map((g) => ({
               ...g,
@@ -357,6 +359,20 @@ function FolhaProduto({
           </div>
           <small>Preço vazio na opção = sem custo extra. Em tamanho, preencha o preço de cada um.</small>
         </div>
+
+        <label className={`editar-loja-modo${destaque ? " marcado" : ""}`}>
+          <input
+            type="checkbox"
+            checked={destaque}
+            onChange={(e) => setDestaque(e.target.checked)}
+          />
+          <span>
+            <strong>Produto em destaque</strong>
+            <small>
+              Entra no carrossel de destaques do começo da tela inicial.
+            </small>
+          </span>
+        </label>
 
         <label className={`editar-loja-modo${pausado ? " marcado" : ""}`}>
           <input

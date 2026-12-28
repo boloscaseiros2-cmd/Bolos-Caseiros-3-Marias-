@@ -38,7 +38,9 @@ export type CatalogoServidor = {
 const CACHE_MS = 15_000;
 let cache: { valor: CatalogoServidor; expira: number } | null = null;
 
-const COLUNAS = "slug,nome,categoria,preco,observacao,pendente,foto,pausado,ordem,grupos";
+const COLUNAS = "slug,nome,categoria,preco,observacao,pendente,foto,pausado,destaque,ordem,grupos";
+// Antes do SQL 011 a coluna destaque não existe: lê sem ela.
+const COLUNAS_SEM_DESTAQUE = "slug,nome,categoria,preco,observacao,pendente,foto,pausado,ordem,grupos";
 
 function doCodigo(liberado: boolean): CatalogoServidor {
   return {
@@ -67,11 +69,18 @@ export async function lerCatalogoServidor(
     valor = doCodigo(false);
   } else {
     try {
-      const r = await fetchComTimeout(
+      let r = await fetchComTimeout(
         `${sb.url}/rest/v1/produtos?select=${COLUNAS}&order=ordem.asc,slug.asc&limit=500`,
         { headers: cabecalhosServidor(sb.chave), cache: "no-store" },
         TIMEOUT_LEITURA_MS
       );
+      if (!r.ok) {
+        r = await fetchComTimeout(
+          `${sb.url}/rest/v1/produtos?select=${COLUNAS_SEM_DESTAQUE}&order=ordem.asc,slug.asc&limit=500`,
+          { headers: cabecalhosServidor(sb.chave), cache: "no-store" },
+          TIMEOUT_LEITURA_MS
+        );
+      }
       if (!r.ok) {
         // Tabela ainda não criada (404) ou outra falha: código manda.
         valor = doCodigo(false);
@@ -205,11 +214,18 @@ export async function salvarProdutoServidor(
   try {
     // Estado real do banco (sem cache e sem fallback do código): é ele
     // que diz se a edição está liberada e quais slugs já existem.
-    const leitura = await fetchComTimeout(
+    let leitura = await fetchComTimeout(
       `${sb.url}/rest/v1/produtos?select=${COLUNAS}&order=ordem.asc,slug.asc&limit=500`,
       { headers: cabecalhosServidor(sb.chave), cache: "no-store" },
       TIMEOUT_LEITURA_MS
     );
+    if (!leitura.ok) {
+      leitura = await fetchComTimeout(
+        `${sb.url}/rest/v1/produtos?select=${COLUNAS_SEM_DESTAQUE}&order=ordem.asc,slug.asc&limit=500`,
+        { headers: cabecalhosServidor(sb.chave), cache: "no-store" },
+        TIMEOUT_LEITURA_MS
+      );
+    }
     if (!leitura.ok) return { ok: false, motivo: "nao-liberado" };
     const linhas = await leitura.json().catch(() => null);
     if (!Array.isArray(linhas)) return { ok: false, motivo: "nao-liberado" };
@@ -243,33 +259,40 @@ export async function salvarProdutoServidor(
       pendente: editado.preco === null,
       foto: atual?.foto ?? null,
       pausado: editado.pausado,
+      destaque: editado.destaque,
       ordem,
       // Grupos editados na folha valem; sem edição, preserva os atuais.
       grupos: editado.grupos ?? atual?.grupos ?? [],
       atualizado_em: new Date().toISOString(),
     };
 
-    const r = atual
-      ? await fetchComTimeout(
+    const enviar = (corpo: Record<string, unknown>) => atual
+      ? fetchComTimeout(
           `${sb.url}/rest/v1/produtos?slug=eq.${encodeURIComponent(slug)}`,
           {
             method: "PATCH",
             headers: { ...cab, Prefer: "return=representation" },
-            body: JSON.stringify(linha),
+            body: JSON.stringify(corpo),
             cache: "no-store",
           },
           TIMEOUT_ESCRITA_MS
         )
-      : await fetchComTimeout(
+      : fetchComTimeout(
           `${sb.url}/rest/v1/produtos`,
           {
             method: "POST",
             headers: { ...cab, Prefer: "return=representation" },
-            body: JSON.stringify(linha),
+            body: JSON.stringify(corpo),
             cache: "no-store",
           },
           TIMEOUT_ESCRITA_MS
         );
+    let r = await enviar(linha);
+    if (!r.ok) {
+      // SQL 011 ainda não rodado: salva sem a coluna destaque.
+      const { destaque: _destaque, ...semDestaque } = linha;
+      r = await enviar(semDestaque);
+    }
     if (!r.ok) return { ok: false, motivo: "nao-liberado" };
     const gravadas = await r.json().catch(() => null);
     const produto = Array.isArray(gravadas) ? produtoDaLinha(gravadas[0]) : null;

@@ -51,7 +51,10 @@ export default async function Inicio() {
       {/* 36. Leque de fotos: destaques reais do catálogo em leque
           (DestaquesLeque.tsx), substituindo o carrossel 28. */}
       <DestaquesLeque
-        itens={produtosPublicos(produtos).filter((p) => p.foto).slice(0, 6).map((p) => ({
+        itens={(produtosPublicos(produtos).some((p) => p.destaque && p.foto)
+          ? produtosPublicos(produtos).filter((p) => p.destaque && p.foto)
+          : produtosPublicos(produtos).filter((p) => p.foto)
+        ).slice(0, 6).map((p) => ({
           slug: p.slug,
           nome: p.nome,
           preco: formatarPreco(p.preco),

@@ -55,6 +55,7 @@ export type ProdutoEditado = {
   preco: number | null;
   observacao: string;
   pausado: boolean;
+  destaque: boolean;
   /** Grupos editados pela dona; null = preservar os do banco. */
   grupos: Grupo[] | null;
 };
@@ -104,6 +105,9 @@ export function validarProdutoAdmin(corpo: Record<string, unknown>): ValidacaoPr
     return { ok: false, erro: `A descrição pode ter no máximo ${DESCRICAO_MAX} letras.` };
   }
 
+  if (corpo.destaque !== undefined && typeof corpo.destaque !== "boolean") {
+    return { ok: false, erro: "Produto inválido." };
+  }
   if (corpo.pausado !== undefined && typeof corpo.pausado !== "boolean") {
     return { ok: false, erro: "Produto inválido." };
   }
@@ -114,7 +118,7 @@ export function validarProdutoAdmin(corpo: Record<string, unknown>): ValidacaoPr
 
   return {
     ok: true,
-    produto: { slug, nome, categoria, preco, observacao, pausado: corpo.pausado === true, grupos },
+    produto: { slug, nome, categoria, preco, observacao, pausado: corpo.pausado === true, destaque: corpo.destaque === true, grupos },
   };
 }
 
@@ -215,6 +219,7 @@ export function produtoDaLinha(linha: unknown): Produto | null {
     pendente: preco === null ? true : l.pendente === true,
     foto: fotoValida(l.foto),
     pausado: l.pausado === true,
+    destaque: l.destaque === true,
     grupos: sanitizarGrupos(l.grupos),
   };
 }

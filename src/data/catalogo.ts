@@ -53,6 +53,8 @@ export type Produto = {
   foto?: string | null;
   /** true = pausado/esgotado: some para o cliente, admin vê com selo. */
   pausado?: boolean;
+  /** true = destaque: entra no leque/carrossel do começo da home. */
+  destaque?: boolean;
   /** Grupos vindos do banco (fase B); ausente = gruposDe do código. */
   grupos?: Grupo[];
 };
