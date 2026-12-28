@@ -195,7 +195,7 @@ export function Entrada({ aoTerminar }: { aoTerminar: () => void }) {
                 style={{
                   left: `${g.x}%`,
                   background: g.cor,
-                  animationDelay: `${g.atraso - 1.1}s`,
+                  animationDelay: `${g.atraso - 0.55}s`,
                   ["--giro" as string]: `${g.giro}deg`,
                 }}
               />
