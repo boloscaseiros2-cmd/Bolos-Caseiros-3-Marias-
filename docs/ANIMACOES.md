@@ -1,4 +1,4 @@
-# Animações — lista numerada (1 a 42)
+# Animações — lista numerada (1 a 43)
 
 Todas pensadas primeiro para celular: resposta rápida ao toque, sem
 atrasar a navegação, sem emojis caindo e desligadas quando o aparelho
@@ -65,8 +65,8 @@ Remover: bloco `/* 9. Cupom aplicado ... */` em `src/app/redesign.css`
 e o elemento `.cupom-confete` em `src/components/Checkout.tsx`.
 
 ## 10. Luz da loja aberta/fechada
-Pontinho pulsa devagar quando a loja está aberta; cinza e parado
-quando fechada.
+Loja aberta: selo "Aberto" verde, com o pontinho verde piscando.
+Loja fechada: pontinho cinza e parado.
 Remover: bloco `/* 10. Loja aberta ... */` em `src/app/redesign.css`.
 
 ## 11. Arrastar para remover item do carrinho
@@ -284,7 +284,7 @@ e os usos dele em `CardProduto.tsx`, `src/app/page.tsx`,
 `src/app/categoria/[slug]/page.tsx` e `src/app/produto/[slug]/page.tsx`
 (a edição some; o cardápio segue lendo o banco/código como estiver).
 
-## 39. Cartões de pedido/cupom sobem ao abrir a lista
+## 43. Cartões de pedido/cupom sobem ao abrir a lista
 Nas páginas da dona dentro da loja (Pedidos da loja e Cupons, só
 para a admin logada), cada cartão de pedido/cupom entra subindo
 com fade (~380 ms), os primeiros com um pequeno atraso em cascata
