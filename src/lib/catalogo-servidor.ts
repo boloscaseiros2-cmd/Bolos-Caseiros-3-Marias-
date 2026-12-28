@@ -280,6 +280,42 @@ export async function salvarProdutoServidor(
   }
 }
 
+// Pausar/despausar direto no card (sem abrir a folha de edição):
+// só mexe na coluna pausado do produto.
+export async function pausarProdutoServidor(
+  slug: string,
+  pausado: boolean
+): Promise<boolean> {
+  const sb = supabaseServidor();
+  if (!sb) return false;
+  try {
+    const r = await fetchComTimeout(
+      `${sb.url}/rest/v1/produtos?slug=eq.${encodeURIComponent(slug)}`,
+      {
+        method: "PATCH",
+        headers: {
+          ...cabecalhosServidor(sb.chave),
+          "content-type": "application/json",
+          Prefer: "return=representation",
+        },
+        body: JSON.stringify({
+          pausado,
+          atualizado_em: new Date().toISOString(),
+        }),
+        cache: "no-store",
+      },
+      TIMEOUT_ESCRITA_MS
+    );
+    if (!r.ok) return false;
+    const linhas = await r.json().catch(() => null);
+    if (!Array.isArray(linhas) || !linhas.length) return false;
+    cache = null;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export type ResultadoFotoProduto =
   | { ok: true; foto: string }
   | { ok: false; motivo: "nao-liberado" | "nao-encontrado" };

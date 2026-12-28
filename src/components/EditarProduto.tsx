@@ -529,3 +529,49 @@ export function BotaoAdicionarCategoria() {
     </>
   );
 }
+
+// Pausar/despausar direto abaixo do preço, sem abrir o Editar:
+// um toque e o produto some/volta para o cliente na hora.
+export function BotaoPausarProduto({ produto }: { produto: Produto }) {
+  const admin = useAdmin();
+  const router = useRouter();
+  const [ocupado, setOcupado] = useState(false);
+  const [erro, setErro] = useState(false);
+  if (!admin) return null;
+  const pausado = produto.pausado === true;
+
+  async function alternar() {
+    setOcupado(true);
+    setErro(false);
+    try {
+      const r = await fetch("/api/admin/produto/pausar", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ slug: produto.slug, pausado: !pausado }),
+      });
+      const d = await r.json().catch(() => null);
+      if (!r.ok || !d?.ok) {
+        setErro(true);
+        return;
+      }
+      limparCacheCatalogo();
+      router.refresh();
+    } catch {
+      setErro(true);
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      className={`editar-produto-botao editar-produto-pausar${pausado ? " despausar" : ""}`}
+      onClick={alternar}
+      disabled={ocupado}
+      aria-label={`${pausado ? "Despausar" : "Pausar"} ${produto.nome}`}
+    >
+      {ocupado ? "Aguarde…" : erro ? "Tentar de novo" : pausado ? "Despausar" : "Pausar"}
+    </button>
+  );
+}

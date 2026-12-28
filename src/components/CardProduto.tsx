@@ -3,7 +3,7 @@ import { Produto, formatarPreco, emojiDaCategoria } from "@/data/catalogo";
 import { fotoDe } from "@/lib/fotos";
 import { temTamanho } from "@/data/adicionais";
 import { FotoProduto } from "@/components/FotoProduto";
-import { BotaoEditarProduto } from "@/components/EditarProduto";
+import { BotaoEditarProduto, BotaoPausarProduto } from "@/components/EditarProduto";
 
 export function CardProduto({ produto }: { produto: Produto }) {
   const foto = produto.foto === undefined ? fotoDe(produto.slug) : produto.foto;
@@ -31,8 +31,12 @@ export function CardProduto({ produto }: { produto: Produto }) {
           ) : null}
         </div>
       </Link>
-      {/* Só a admin logada vê (EditarProduto confere a conta). */}
-      <BotaoEditarProduto produto={produto} />
+      {/* Só a admin logada vê: pausar/despausar direto abaixo do
+          preço, sem abrir o Editar (EditarProduto confere a conta). */}
+      <div className="card-acoes-admin">
+        <BotaoPausarProduto produto={produto} />
+        <BotaoEditarProduto produto={produto} />
+      </div>
     </li>
   );
 }
