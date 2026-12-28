@@ -232,12 +232,11 @@ html{scroll-behavior:smooth}
   display:grid;place-items:center;background:var(--tema-principal);color:#1d0f06;font-weight:800;
   box-shadow:0 10px 24px rgba(0,0,0,.45);pointer-events:none}
 
-/* Status da loja + aviso de fechado */
+/* Status da loja (ponto Aberto/Fechado + horário; sem banner de fechado) */
 .status-loja{display:inline-flex;align-items:center;gap:6px;font-weight:800;padding:2px 10px;border-radius:999px}
 .status-loja.aberto{background:#2a1608;color:#e8b34b}
 .status-loja.fechado{background:#3d0a0a;color:#ff9d94}
 .ponto-status{width:9px;height:9px;border-radius:50%;background:currentColor}
-.aviso-fechado{margin:0;padding:10px 16px;background:#3d0a0a;color:#ffe1de;font-weight:600;text-align:center}
 
 /* Barra inferior: 5 atalhos com destaque, WhatsApp acima dela */
 @media(max-width:767px){

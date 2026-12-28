@@ -69,12 +69,6 @@ export function Cabecalho() {
             Horário de funcionamento: <strong>{statusLoja ? statusLoja.horarioTexto : horarioTextoLoja}</strong>
           </span>
         </div>
-        {statusLoja && !statusLoja.aberta ? (
-          <p className="aviso-fechado" role="status">
-            🔴 Estamos fechados no momento.{statusLoja.proximaAberturaTexto ? ` Voltamos a funcionar ${statusLoja.proximaAberturaTexto}.` : ""}{statusLoja.mensagem ? ` ${statusLoja.mensagem}` : ""} Você pode ver o cardápio e adicionar ao carrinho normalmente; a finalização libera quando abrirmos.
-          </p>
-        ) : null}
-
         <nav id="menu-principal" className={`menu${menu ? " menu-aberto" : ""}`} aria-label="Navegação principal">
           <Link href="/" aria-current={atual("/")} onClick={() => setMenu(false)}>Início</Link>
           <Link href="/#busca" onClick={() => setMenu(false)}>Pesquisar</Link>

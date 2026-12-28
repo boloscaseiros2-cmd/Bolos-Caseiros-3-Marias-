@@ -146,7 +146,10 @@ export const loja: ConfigLoja = {
     fusoHorario: "America/Sao_Paulo",
     diasTexto: "segunda a quarta",
     mensagemFechada: "No período de fim de ano, quinta a domingo estamos fechados.",
-    forcarAberta: null,
+    // TEMPORÁRIO PARA TESTES (28/12/2026, pedido do Gustavo): loja
+    // forçada aberta para testar o site completo. Voltar para null
+    // para a loja seguir o horário seg–qua 09:00–19:00.
+    forcarAberta: true,
     diasSemana: [1, 2, 3],
   },
   prefixoCodigoPedido: "BM",
