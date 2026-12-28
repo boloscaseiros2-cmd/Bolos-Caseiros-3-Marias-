@@ -283,3 +283,16 @@ bloco `/* Edição inline de produto (fase B) ... 38. ... */` no fim de
 e os usos dele em `CardProduto.tsx`, `src/app/page.tsx`,
 `src/app/categoria/[slug]/page.tsx` e `src/app/produto/[slug]/page.tsx`
 (a edição some; o cardápio segue lendo o banco/código como estiver).
+
+## 43. Cartões de pedido/cupom sobem ao abrir a lista
+Nas páginas da dona dentro da loja (Pedidos da loja e Cupons, só
+para a admin logada), cada cartão de pedido/cupom entra subindo
+com fade (~380 ms), os primeiros com um pequeno atraso em cascata
+(0–200 ms). Sem JS de animação e com `prefers-reduced-motion`:
+cartões parados, lista igual. Onde: bloco
+`/* Pedidos e cupons da loja (fase C) ... 39. ... */` no fim de
+`src/app/redesign.css`. Remover: apagar esse bloco, os componentes
+`PedidosLoja.tsx`/`CuponsLoja.tsx`/`AcessoLoja.tsx`, as páginas
+`/pedidos-da-loja` e `/cupons-da-loja` e os links da admin no menu
+de `src/components/Cabecalho.tsx` (pedidos e cupons voltam a ser
+só pelo Supabase).

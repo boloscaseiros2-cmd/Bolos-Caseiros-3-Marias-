@@ -1,6 +1,7 @@
 // Pedidos registrados pelo site (tabela pedidos, supabase/003_pedidos.sql).
-// O pedido nasce 'em_analise'; a loja muda o status direto no Supabase
-// (Table Editor > pedidos) — nesta base não há painel:
+// O pedido nasce 'em_analise'; a dona muda o status dentro da
+// própria loja, em /pedidos-da-loja (fase C, só admin logada, sem
+// painel — /admin continua não existindo):
 // em_analise -> aprovado/negado -> preparando -> entregue -> finalizado
 // (avaliação do cliente só libera em 'finalizado'), ou cancelado/reembolsado.
 

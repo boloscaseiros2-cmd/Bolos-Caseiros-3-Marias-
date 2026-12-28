@@ -699,3 +699,70 @@ body::before{content:"";position:fixed;inset:-40%;z-index:-1;pointer-events:none
   border:1px dashed #5a3a1c;background:#211207;color:#ecd9ba;font-weight:700;font-size:.85rem}
 .editar-produto-trocar-foto{display:inline-flex;align-items:center;min-height:48px;cursor:pointer}
 .editar-loja-campo input:disabled{opacity:.45}
+
+/* Pedidos e cupons da loja (fase C): páginas da dona dentro da
+   própria loja, no design dela, mobile primeiro — só a admin vê
+   (menu, lista e APIs conferidos no servidor).
+   43. Cartões de pedido/cupom sobem ao abrir a lista (remover:
+   apagar este bloco, src/components/PedidosLoja.tsx,
+   src/components/CuponsLoja.tsx, src/components/AcessoLoja.tsx,
+   as páginas /pedidos-da-loja e /cupons-da-loja e os links da
+   admin no menu de src/components/Cabecalho.tsx). */
+.loja-admin-ajuda{color:#ecd9ba;margin:0 0 14px;max-width:640px}
+.loja-admin-convite{background:#2e1a0b;color:#fdf3e3;border:1px solid rgba(232,179,75,.35);
+  border-radius:24px;padding:20px;max-width:520px;box-shadow:0 18px 44px rgba(0,0,0,.4)}
+.loja-admin-convite p{margin:0 0 16px;line-height:1.55}
+.loja-admin-convite-botoes{display:grid;gap:12px}
+.loja-admin-convite-botoes .botao{text-align:center;text-decoration:none}
+.loja-admin-barra{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}
+.loja-admin-filtro{display:grid;gap:6px;font-weight:700;flex:1 1 200px;max-width:320px}
+.loja-admin-lista{display:grid;gap:14px}
+.loja-admin-cartao{background:#2e1a0b;color:#fdf3e3;border:1px solid rgba(232,179,75,.3);
+  border-radius:22px;padding:18px;box-shadow:0 14px 34px rgba(0,0,0,.35);
+  animation:loja-admin-entra .38s cubic-bezier(.22,1,.36,1) both}
+.loja-admin-lista .loja-admin-cartao:nth-child(2){animation-delay:.05s}
+.loja-admin-lista .loja-admin-cartao:nth-child(3){animation-delay:.1s}
+.loja-admin-lista .loja-admin-cartao:nth-child(4){animation-delay:.15s}
+.loja-admin-lista .loja-admin-cartao:nth-child(n+5){animation-delay:.2s}
+@keyframes loja-admin-entra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.loja-admin-cartao-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.loja-admin-cartao-topo strong{font-size:1.12rem;color:#e8b34b;overflow-wrap:anywhere}
+.loja-admin-selo{flex:none;padding:3px 12px;border-radius:999px;font-size:.8rem;font-weight:800;
+  background:#3b2a10;border:1px solid rgba(232,179,75,.55);color:#ffd27a}
+.loja-admin-selo.selo-aprovado,.loja-admin-selo.selo-finalizado,.loja-admin-selo.selo-entregue{
+  background:#1e2e12;border-color:#7ba23f;color:#cde6a5}
+.loja-admin-selo.selo-negado,.loja-admin-selo.selo-cancelado,.loja-admin-selo.selo-reembolsado{
+  background:#3d0a0a;border-color:rgba(229,72,77,.6);color:#ff9d94}
+.loja-admin-selo.selo-preparando{background:#3a1c08;border-color:#dd8446;color:#ffc79a}
+.loja-admin-meta{margin:0 0 6px;color:#ecd9ba;line-height:1.5;overflow-wrap:anywhere}
+.loja-admin-meta a{color:#e8b34b;font-weight:700}
+.loja-admin-itens{list-style:none;margin:10px 0;padding:10px 0;border-top:1px solid rgba(232,179,75,.22);
+  border-bottom:1px solid rgba(232,179,75,.22);display:grid;gap:8px}
+.loja-admin-itens li{display:flex;justify-content:space-between;gap:14px}
+.loja-admin-itens small{display:block;color:#ecd9ba;margin-top:2px}
+.loja-admin-valores{margin:0 0 8px;display:grid;gap:4px}
+.loja-admin-valores div{display:flex;justify-content:space-between;gap:14px}
+.loja-admin-valores dt{color:#ecd9ba}
+.loja-admin-valores dd{margin:0;font-weight:700}
+.loja-admin-valores .loja-admin-total{border-top:1px solid rgba(232,179,75,.22);padding-top:6px;font-size:1.08rem}
+.loja-admin-valores .loja-admin-total dt{color:#fdf3e3;font-weight:800}
+.loja-admin-valores .loja-admin-total dd{color:#e8b34b}
+.loja-admin-status{display:grid;gap:10px;margin-top:12px}
+.loja-admin-status label{display:grid;gap:6px;font-weight:700}
+.loja-admin-status .botao{width:100%}
+.loja-admin-form{margin-bottom:22px;animation:none}
+.loja-admin-form-titulo{margin:0 0 14px;font-size:1.18rem;color:#e8b34b}
+.loja-admin-lista-titulo{margin-top:4px}
+.loja-admin-form-grade{display:grid;gap:0 12px}
+.loja-admin-ajuda-campo{color:#ecd9ba;font-weight:400}
+.loja-admin-form .botao{width:100%}
+.loja-admin-acoes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.loja-admin-acoes .botao{width:100%}
+@media(min-width:640px){
+  .loja-admin-convite-botoes{grid-template-columns:1fr 1fr}
+  .loja-admin-form-grade{grid-template-columns:1fr 1fr}
+  .loja-admin-status{grid-template-columns:1fr auto;align-items:end}
+  .loja-admin-status .botao{width:auto}
+  .loja-admin-form .botao{width:auto;min-width:220px}
+}
+@media(prefers-reduced-motion:reduce){.loja-admin-cartao{animation:none}}

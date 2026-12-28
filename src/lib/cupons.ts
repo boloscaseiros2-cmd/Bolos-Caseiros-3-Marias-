@@ -1,6 +1,6 @@
-// Cupons de desconto cadastrados pelo dono direto no Supabase
-// (Table Editor > cupons; ver supabase/004_cupons.sql). Nesta base
-// não há painel: criar/editar cupom é inserir/editar a linha lá.
+// Cupons de desconto da loja (tabela cupons, supabase/004_cupons.sql).
+// A dona cria/edita/pausa dentro da própria loja, em
+// /cupons-da-loja (fase C, só admin logada, sem painel).
 // A conferência do código é sempre no servidor (/api/cupom): o navegador
 // nunca decide o desconto, só mostra o valor que o servidor calculou.
 

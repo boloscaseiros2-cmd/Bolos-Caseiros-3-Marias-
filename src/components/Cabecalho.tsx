@@ -7,6 +7,7 @@ import { horarioTextoLoja, loja } from "@/config/loja";
 import { linkWhatsApp } from "@/lib/site";
 import { useLoja } from "@/lib/loja";
 import { EditarHorarioLoja } from "@/components/EditarHorarioLoja";
+import { buscarConta } from "@/lib/conta";
 
 
 export function Cabecalho() {
@@ -22,6 +23,18 @@ export function Cabecalho() {
     if (quantidade > qtdAnterior.current) setBalancou((n) => n + 1);
     qtdAnterior.current = quantidade;
   }, [quantidade]);
+  // Fase C: só a dona logada como admin vê "Pedidos da loja" e
+  // "Cupons" no menu. Cliente comum e visitante nem ficam sabendo
+  // que essas páginas existem; a proteção de verdade é do servidor.
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => {
+    const conferir = () => {
+      void buscarConta().then((c) => setAdmin(c?.admin === true));
+    };
+    conferir();
+    window.addEventListener("conta-mudou", conferir);
+    return () => window.removeEventListener("conta-mudou", conferir);
+  }, []);
 
   return (
     <>
@@ -76,6 +89,12 @@ export function Cabecalho() {
           <Link href="/#busca" onClick={() => setMenu(false)}>Pesquisar</Link>
           <Link href="/carrinho" aria-current={atual("/carrinho")} onClick={() => setMenu(false)}>Carrinho</Link>
           <Link href="/conta" aria-current={atual("/conta")} onClick={() => setMenu(false)}>Meus pedidos</Link>
+          {admin && (
+            <>
+              <Link href="/pedidos-da-loja" aria-current={atual("/pedidos-da-loja")} onClick={() => setMenu(false)}>Pedidos da loja</Link>
+              <Link href="/cupons-da-loja" aria-current={atual("/cupons-da-loja")} onClick={() => setMenu(false)}>Cupons</Link>
+            </>
+          )}
           <Link href="/#avaliacoes" onClick={() => setMenu(false)}>Avaliações</Link>
           <a href={linkWhatsApp()} target="_blank" rel="noopener noreferrer" onClick={() => setMenu(false)}>
             Chamar no WhatsApp
