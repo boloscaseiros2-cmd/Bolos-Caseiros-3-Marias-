@@ -851,3 +851,11 @@ html,body{overscroll-behavior-y:auto}
 .rodape a{padding:2px 0}
 .rodape-nota{padding-top:8px}
 @media(min-width:768px){.rodape{padding:22px 20px;gap:12px 24px}}
+
+/* Rodapé em três colunas de links (28/12/2026): Meus pedidos/Termos,
+   Avaliações/Cookies, Privacidade/Troca e reembolso. Sem WhatsApp
+   (já tem o botão flutuante) e sem a nota final. */
+.rodape-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 14px}
+.rodape-coluna{display:flex;flex-direction:column;min-width:0}
+.rodape-coluna a{min-height:40px;display:inline-flex;align-items:center}
+@media(max-width:380px){.rodape-links{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 8px}.rodape-coluna a{font-size:.82rem}}
