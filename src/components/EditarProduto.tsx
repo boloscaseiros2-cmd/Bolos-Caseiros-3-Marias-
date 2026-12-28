@@ -1,4 +1,5 @@
 "use client";
+import { emojiDaCategoria } from "@/lib/emoji-categoria";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CATEGORIAS, type Categoria, type Produto } from "@/data/catalogo";
@@ -501,7 +502,6 @@ export function BotaoAdicionarCategoria() {
   const router = useRouter();
   const [aberta, setAberta] = useState(false);
   const [nome, setNome] = useState("");
-  const [emoji, setEmoji] = useState("");
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
   if (!admin) return null;
@@ -518,7 +518,7 @@ export function BotaoAdicionarCategoria() {
       const r = await fetch("/api/admin/categorias", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ nome: nome.trim(), emoji: emoji.trim() }),
+        body: JSON.stringify({ nome: nome.trim() }),
       });
       const d = await r.json().catch(() => null);
       if (!r.ok || !d?.ok) {
@@ -526,7 +526,6 @@ export function BotaoAdicionarCategoria() {
         return;
       }
       setNome("");
-      setEmoji("");
       setAberta(false);
       limparCacheCatalogo();
       router.refresh();
@@ -562,15 +561,10 @@ export function BotaoAdicionarCategoria() {
                 required
               />
             </label>
-            <label className="editar-loja-campo">
-              <span>Emoji (opcional)</span>
-              <input
-                value={emoji}
-                maxLength={8}
-                onChange={(e) => setEmoji(e.target.value)}
-                placeholder="Ex.: 🧀"
-              />
-            </label>
+            <p className="editar-loja-emoji-auto" aria-live="polite">
+              <span aria-hidden="true">{emojiDaCategoria(nome)}</span>
+              Emoji escolhido pelo nome da categoria
+            </p>
             {erro ? <p className="editar-loja-erro" role="alert">{erro}</p> : null}
             <div className="editar-loja-botoes">
               <button type="button" className="botao botao-secundario" onClick={() => setAberta(false)}>
@@ -685,7 +679,6 @@ export function ControlesCategoria({ categoria }: { categoria: Categoria }) {
   const { mover, ocupado } = useMover("categoria", categoria.slug);
   const [renomeando, setRenomeando] = useState(false);
   const [nome, setNome] = useState(categoria.nome);
-  const [emoji, setEmoji] = useState(categoria.emoji ?? "");
   const [erro, setErro] = useState("");
   const [salvando, setSalvando] = useState(false);
   if (!admin) return null;
@@ -702,7 +695,7 @@ export function ControlesCategoria({ categoria }: { categoria: Categoria }) {
       const r = await fetch("/api/admin/categorias", {
         method: "PATCH",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ slug: categoria.slug, nome: nome.trim(), emoji: emoji.trim() }),
+        body: JSON.stringify({ slug: categoria.slug, nome: nome.trim() }),
       });
       const d = await r.json().catch(() => null);
       if (!r.ok || !d?.ok) {
@@ -755,7 +748,7 @@ export function ControlesCategoria({ categoria }: { categoria: Categoria }) {
           aria-label={`Subir a categoria ${categoria.nome}`}>↑</button>
         <button type="button" disabled={ocupado} onClick={() => mover(1)}
           aria-label={`Descer a categoria ${categoria.nome}`}>↓</button>
-        <button type="button" onClick={() => { setNome(categoria.nome); setEmoji(categoria.emoji ?? ""); setErro(""); setRenomeando(true); }}>
+        <button type="button" onClick={() => { setNome(categoria.nome); setErro(""); setRenomeando(true); }}>
           Renomear
         </button>
         <button type="button" className="perigo" onClick={excluir}>
@@ -772,11 +765,10 @@ export function ControlesCategoria({ categoria }: { categoria: Categoria }) {
               <input value={nome} maxLength={80} autoFocus required
                 onChange={(e) => setNome(e.target.value)} />
             </label>
-            <label className="editar-loja-campo">
-              <span>Emoji (opcional)</span>
-              <input value={emoji} maxLength={8}
-                onChange={(e) => setEmoji(e.target.value)} placeholder="Ex.: 🧀" />
-            </label>
+            <p className="editar-loja-emoji-auto" aria-live="polite">
+              <span aria-hidden="true">{emojiDaCategoria(nome)}</span>
+              Emoji escolhido pelo nome da categoria
+            </p>
             {erro ? <p className="editar-loja-erro" role="alert">{erro}</p> : null}
             <div className="editar-loja-botoes">
               <button type="button" className="botao botao-secundario" onClick={() => setRenomeando(false)}>
