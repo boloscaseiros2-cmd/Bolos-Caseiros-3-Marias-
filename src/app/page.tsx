@@ -4,6 +4,7 @@ import { CardProduto } from "@/components/CardProduto";
 import { BuscaInline } from "@/components/BuscaInline";
 import { AvaliacoesHome } from "@/components/AvaliacoesHome";
 import { HorarioLoja } from "@/components/HorarioLoja";
+import { DestaquesLeque } from "@/components/DestaquesLeque";
 
 // Página inicial do cardápio: hero da loja, busca inline, trilho de
 // categorias e uma seção por categoria (ordem de src/data/catalogo.ts).
@@ -30,20 +31,16 @@ export default function Inicio() {
         <BuscaInline />
       </section>
 
-      {/* 28. Carrossel com profundidade: destaques reais do catálogo,
-          desliza com o dedo e o item do centro cresce (Interacoes.tsx). */}
-      <section className="destaques" aria-label="Destaques da loja">
-        <h2 className="destaques-titulo">Destaques</h2>
-        <div className="destaques-trilho">
-          {PRODUTOS.filter((p) => p.foto).slice(0, 6).map((p) => (
-            <a key={p.slug} className="destaque" href={`/produto/${p.slug}`}>
-              <img src={p.foto!} alt={p.nome} loading="lazy" width={220} height={160} />
-              <span className="destaque-nome">{p.nome}</span>
-              <span className="destaque-preco">{formatarPreco(p.preco)}</span>
-            </a>
-          ))}
-        </div>
-      </section>
+      {/* 36. Leque de fotos: destaques reais do catálogo em leque
+          (DestaquesLeque.tsx), substituindo o carrossel 28. */}
+      <DestaquesLeque
+        itens={PRODUTOS.filter((p) => p.foto).slice(0, 6).map((p) => ({
+          slug: p.slug,
+          nome: p.nome,
+          preco: formatarPreco(p.preco),
+          foto: p.foto!,
+        }))}
+      />
 
       <nav className="trilho" aria-label="Categorias">
         {grupos.map((c) => (

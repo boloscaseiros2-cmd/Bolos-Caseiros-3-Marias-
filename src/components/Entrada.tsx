@@ -13,13 +13,21 @@ import { loja } from "@/config/loja";
 // tudo na paleta da loja e sobre fundo marrom com textura xadrez
 // sutil e brilho quente (nunca cor sólida chapada, nada genérico).
 // O cardápio inteiro já está carregado por baixo, sem delay de
-// produtos; ao fim (~4,4 s, com calma) ou ao toque, a tampa sobe, o overlay sai
-// com fluidez e o cardápio entra devagar (fade + subida leve, classe
-// intro-abrindo no body). prefers-reduced-motion: a intro nem aparece
-// (ver Abertura.tsx). Só transform/opacity; leve no celular.
+// produtos; ao fim (~4,4 s, com calma) ou ao toque, a animação sobe
+// revelando o cardápio: o pote se desfaz devagar (~1,5 s) e a logo
+// voa da posição central até a lateral do hero (FLIP medindo os dois
+// retângulos), pousando exatamente sobre a .hero-logo — que fica
+// invisível até o pouso, sem logo duplicada — e dali segue subindo e
+// descendo com a animação logo-flutua que já existe no cardápio.
+// prefers-reduced-motion: a intro nem aparece (ver Abertura.tsx).
+// Só transform/opacity; leve no celular.
 
 const DURACAO_MS = 4400;
-const SAIDA_MS = 1000;
+// Dissolução do pote/overlay um pouquinho mais devagar (pedido do
+// Gustavo) e voo da logo até a lateral dentro dessa janela.
+const SAIDA_MS = 1550;
+const VOO_MS = 1050;
+const VOO_ATRASO_MS = 60;
 
 // Granulado dentro do pote: poucos, determinísticos, cores da paleta.
 const GRANULADO = [
@@ -47,13 +55,98 @@ export function Entrada({ aoTerminar }: { aoTerminar: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // 35. Logo voa para a lateral: um clone fixo da logo da intro é
+  // animado (FLIP) até o retângulo exato da .hero-logo do cardápio.
+  // A logo do hero (e a do cabeçalho) fica invisível enquanto
+  // `com-intro` está no <html>; no pouso, a classe sai e o clone é
+  // removido no mesmo frame — troca sem salto nem duplicação — e a
+  // logo do cardápio segue com o sobe/desce (logo-flutua) dela.
+  function voarLogoParaLateral() {
+    const origem = document.querySelector<HTMLElement>(".entrada-logo");
+    const destino = document.querySelector<HTMLElement>(".hero-logo");
+    if (!origem || !destino) {
+      document.documentElement.classList.remove("com-intro");
+      return;
+    }
+    const de = origem.getBoundingClientRect();
+    const para = destino.getBoundingClientRect();
+    if (!de.width || !para.width) {
+      document.documentElement.classList.remove("com-intro");
+      return;
+    }
+    const clone = origem.cloneNode() as HTMLImageElement;
+    clone.removeAttribute("class");
+    clone.setAttribute("aria-hidden", "true");
+    Object.assign(clone.style, {
+      position: "fixed",
+      left: `${de.left}px`,
+      top: `${de.top}px`,
+      width: `${de.width}px`,
+      height: `${de.height}px`,
+      margin: "0",
+      borderRadius: "50%",
+      objectFit: "contain",
+      boxShadow:
+        "0 0 0 3px rgba(232,179,75,.85), 0 0 0 6px rgba(122,31,43,.55)",
+      filter: "drop-shadow(0 16px 38px rgba(0,0,0,.55))",
+      zIndex: "130",
+      pointerEvents: "none",
+      transformOrigin: "center",
+    });
+    document.body.appendChild(clone);
+    // A logo original some no mesmo instante em que o clone nasce
+    // sobre ela; quem voa é só o clone, fora do overlay que dissolve.
+    const wrap = origem.closest<HTMLElement>(".entrada-logo-wrap");
+    if (wrap) wrap.style.opacity = "0";
+
+    const dx = para.left + para.width / 2 - (de.left + de.width / 2);
+    const dy = para.top + para.height / 2 - (de.top + de.height / 2);
+    const escala = para.width / de.width;
+    const opacidadeInicial =
+      Number(getComputedStyle(origem).opacity) || 1;
+    const voo = clone.animate(
+      [
+        { transform: "translate(0px, 0px) scale(1)", opacity: opacidadeInicial },
+        {
+          transform: `translate(${dx * 0.55}px, ${dy * 0.55 - 20}px) scale(${(1 + escala) / 2})`,
+          opacity: 1,
+          offset: 0.55,
+        },
+        {
+          transform: `translate(${dx}px, ${dy}px) scale(${escala})`,
+          opacity: 1,
+        },
+      ],
+      {
+        duration: VOO_MS,
+        delay: VOO_ATRASO_MS,
+        easing: "cubic-bezier(.45,0,.25,1)",
+        fill: "both",
+      }
+    );
+    let pousou = false;
+    const pousar = () => {
+      if (pousou) return;
+      pousou = true;
+      // Revela a logo do cardápio e remove o clone no mesmo frame.
+      document.documentElement.classList.remove("com-intro");
+      clone.remove();
+    };
+    voo.onfinish = pousar;
+    // Rede de segurança se a animação for interrompida.
+    window.setTimeout(pousar, VOO_ATRASO_MS + VOO_MS + 250);
+  }
+
   function sair() {
     if (saiu.current) return;
     saiu.current = true;
+    // Mede e lança o voo antes de o overlay começar a se desfazer.
+    voarLogoParaLateral();
     setSaindo(true);
     // 35. Cardápio entra devagar e fluido enquanto o overlay sai.
+    // `com-intro` só sai no pouso da logo (ver voarLogoParaLateral),
+    // para a logo do cardápio não aparecer antes de a voadora chegar.
     document.body.classList.add("intro-abrindo");
-    document.documentElement.classList.remove("com-intro");
     window.setTimeout(() => {
       aoTerminar();
       window.setTimeout(() => document.body.classList.remove("intro-abrindo"), 500);

@@ -6,7 +6,7 @@
    #e5484d. Fundo com textura xadrez sutil + vinheta quente + brilho
    LED, nunca cor sólida chapada. Só transform/opacity. */
 .entrada{position:fixed;inset:0;z-index:120;overflow:hidden;color:#fdf3e3;background:#211207;cursor:pointer;
-  animation:entrada-fallback .9s ease 6.4s forwards}
+  animation:entrada-fallback .9s ease 7s forwards}
 html.sem-intro .entrada{display:none}
 @keyframes entrada-fallback{to{opacity:0;visibility:hidden;pointer-events:none}}
 .entrada-fundo{position:absolute;inset:0;pointer-events:none;
@@ -136,21 +136,39 @@ html.sem-intro .entrada{display:none}
   .entrada-conteudo{gap:9px}
 }
 
-/* Saída fluida: tampa sobe, pote encolhe leve, overlay recua e o
-   cardápio (já carregado por baixo) entra devagar. */
-.entrada-saindo{pointer-events:none;animation:entrada-overlay-sai 1s cubic-bezier(.45,0,.25,1) both}
+/* Sem logo duplicada: enquanto a intro está ativa (com-intro no
+   <html>, desde o primeiro paint), a logo do hero e a do cabeçalho
+   ficam invisíveis sem mudar o layout e sem o sobe/desce rodando.
+   Elas só aparecem no pouso da logo voadora (Entrada.tsx remove a
+   classe nesse instante) e aí a hero-logo segue com o logo-flutua.
+   Quem não vê a intro (sem-intro) vê as logos normais desde o início. */
+html.com-intro .hero-logo,html.com-intro .marca-logo{opacity:0;animation:none}
+
+/* Saída fluida: a animação sobe revelando o cardápio, o pote se
+   desfaz um pouquinho mais devagar (~1,5 s) e a logo voa para a
+   lateral (clone FLIP em Entrada.tsx) pousando sobre a hero-logo. */
+.entrada-saindo{pointer-events:none;animation:entrada-overlay-sai 1.55s cubic-bezier(.45,0,.25,1) both}
 @keyframes entrada-overlay-sai{
-  0%{opacity:1;transform:scale(1)}
-  100%{opacity:0;transform:scale(1.045) translateY(-2.5%)}}
-.entrada-saindo .entrada-tampa{animation:entrada-tampa-sobe .85s cubic-bezier(.45,0,.25,1) both}
+  0%{opacity:1;transform:scale(1) translateY(0)}
+  35%{opacity:.92;transform:scale(1.015) translateY(-1%)}
+  100%{opacity:0;transform:scale(1.04) translateY(-4%)}}
+.entrada-saindo .entrada-tampa{animation:entrada-tampa-sobe 1.2s cubic-bezier(.45,0,.25,1) both}
 @keyframes entrada-tampa-sobe{to{opacity:0;transform:translateY(-58px) rotate(8deg)}}
-.entrada-saindo .entrada-pote-cena{animation:entrada-pote-encolhe .95s cubic-bezier(.45,0,.25,1) both}
-@keyframes entrada-pote-encolhe{to{opacity:.25;transform:translateY(16px) scale(.88)}}
-.entrada-saindo .entrada-orbe,.entrada-saindo .entrada-luz{opacity:0;transition:opacity .4s ease}
-body.intro-abrindo .cabecalho{animation:intro-cabecalho-assenta 1.25s cubic-bezier(.22,1,.36,1) both}
+.entrada-saindo .entrada-pote-cena{animation:entrada-pote-desfaz 1.5s cubic-bezier(.45,0,.25,1) both}
+@keyframes entrada-pote-desfaz{
+  0%{opacity:1;transform:translateY(0) scale(1)}
+  55%{opacity:.55;transform:translateY(12px) scale(.93)}
+  100%{opacity:0;transform:translateY(28px) scale(.86)}}
+.entrada-saindo .entrada-textos,.entrada-saindo .entrada-progresso,.entrada-saindo .entrada-toque{
+  animation:entrada-textos-desfaz 1.3s cubic-bezier(.45,0,.25,1) both}
+@keyframes entrada-textos-desfaz{to{opacity:0;transform:translateY(18px)}}
+.entrada-saindo .entrada-orbe,.entrada-saindo .entrada-luz{opacity:0;transition:opacity .7s ease}
+body.intro-abrindo .cabecalho{animation:intro-cabecalho-assenta 1.05s cubic-bezier(.22,1,.36,1) both}
 @keyframes intro-cabecalho-assenta{from{opacity:.2;transform:translateY(-16px)}to{opacity:1;transform:none}}
-body.intro-abrindo main.conteudo{animation:intro-cardapio-abre 1.4s cubic-bezier(.22,1,.36,1) both}
-@keyframes intro-cardapio-abre{from{opacity:.25;transform:translateY(22px)}to{opacity:1;transform:none}}
+/* Só fade no conteúdo: sem deslocar o hero, para a logo voadora
+   pousar exatamente sobre a hero-logo parada na lateral. */
+body.intro-abrindo main.conteudo{animation:intro-cardapio-abre 1.5s cubic-bezier(.22,1,.36,1) both}
+@keyframes intro-cardapio-abre{from{opacity:.25}to{opacity:1}}
 
 @media(prefers-reduced-motion:reduce){
   .entrada{display:none}

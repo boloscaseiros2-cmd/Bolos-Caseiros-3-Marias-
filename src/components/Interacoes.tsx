@@ -243,22 +243,6 @@ export function Interacoes() {
         });
       }
 
-      // 28. Carrossel com profundidade: centro cresce, lados giram.
-      const trilhoDest = document.querySelector<HTMLElement>(".destaques-trilho");
-      if (trilhoDest) {
-        const profundidade = () => {
-          const centro = trilhoDest.getBoundingClientRect().left + trilhoDest.clientWidth / 2;
-          trilhoDest.querySelectorAll<HTMLElement>(".destaque").forEach((item) => {
-            const r = item.getBoundingClientRect();
-            const dist = Math.max(-1, Math.min(1, (r.left + r.width / 2 - centro) / trilhoDest.clientWidth));
-            item.style.transform = `perspective(700px) rotateY(${dist * -28}deg) scale(${1 - Math.abs(dist) * 0.14})`;
-            item.style.opacity = String(1 - Math.abs(dist) * 0.35);
-          });
-        };
-        profundidade();
-        trilhoDest.addEventListener("scroll", profundidade, { passive: true });
-        limpezas.push(() => trilhoDest.removeEventListener("scroll", profundidade));
-      }
 
       // 29. Paralaxe 3D: card inclina para o ponto do toque.
       const inclinar = (e: PointerEvent) => {

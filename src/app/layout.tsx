@@ -50,13 +50,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <style dangerouslySetInnerHTML={{ __html:
           ".entrada{position:fixed;inset:0;z-index:120;background:#211207}" +
           "html.sem-intro .entrada{display:none}" +
-          "html.com-intro{overflow:hidden}"
+          "html.com-intro{overflow:hidden}" +
+          /* 35. Logo do cardápio invisível até a voadora pousar nela. */
+          "html.com-intro .hero-logo,html.com-intro .marca-logo{opacity:0;animation:none}"
         }} />
         <script dangerouslySetInnerHTML={{ __html:
           "(function(){try{var h=document.documentElement;" +
           "if(location.pathname!=='/'||matchMedia('(prefers-reduced-motion: reduce)').matches" +
           "||sessionStorage.getItem('intro-carregamento-vista')){h.classList.add('sem-intro')}" +
-          "else{h.classList.add('com-intro')}}catch(e){}})();"
+          "else{h.classList.add('com-intro');" +
+          /* Rede de segurança: se algo travar, libera a página e as logos. */
+          "setTimeout(function(){if(h.classList.contains('com-intro'))" +
+          "{h.classList.remove('com-intro');h.classList.add('sem-intro')}},7600)}" +
+          "}catch(e){}})();"
         }} />
         <noscript><style>{".entrada{display:none}"}</style></noscript>
       </head>

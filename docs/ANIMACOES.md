@@ -172,18 +172,20 @@ tamanhos diferentes que, no celular, pareciam coco/chocolate
 flutuando perto da barra de pesquisa. Gustavo mandou remover em
 28/12/2026; CSS, keyframes e a criação do elemento foram apagados.
 
-## 28. Carrossel com profundidade
-Vitrine "Destaques" (produtos reais do catálogo) entre o hero e as
-categorias: desliza com o dedo, o item do centro cresce e os lados
-giram em 3D. Onde: página inicial. Remover: bloco
-`/* 28. Carrossel com profundidade */` em `src/app/redesign.css`, a
-seção `.destaques` em `src/app/page.tsx` e o trecho 28 em
-`src/components/Interacoes.tsx`.
+## 28. Carrossel com profundidade — REMOVIDA (substituída pelo leque 36)
+Era a vitrine "Destaques" deslizando com o centro crescendo e os
+lados girando em 3D. Saiu em 28/12/2026 para o leque de fotos (36)
+ocupar a mesma seção, sem os dois disputando os Destaques.
 
 ## 29. Paralaxe 3D nos cards
 O card do produto inclina levemente para o ponto do toque.
-Onde: cards do catálogo. Remover: bloco `/* 29. Paralaxe 3D */` em
-`src/app/redesign.css` e o trecho 29 em `src/components/Interacoes.tsx`.
+Reaproveitada também no cartão central do leque de fotos (36):
+inclinação leve seguindo o dedo ao tocar/arrastar sobre ele,
+voltando suave ao soltar, sem deformar foto nem texto.
+Onde: cards do catálogo e cartão central do leque. Remover: bloco
+`/* 29. Paralaxe 3D */` em `src/app/redesign.css`, o trecho 29 em
+`src/components/Interacoes.tsx` e a inclinação em
+`src/components/DestaquesLeque.tsx`.
 
 ## 30. Pilha de avisos
 Ao adicionar ao carrinho, avisos empilham no canto inferior
@@ -228,12 +230,33 @@ servidor, desde o primeiro paint — o cardápio nunca aparece antes
 dela (script inline no layout marca `sem-intro` no <html> antes de
 pintar quando já foi vista na sessão, em reduced-motion ou fora da
 inicial, e o CSS crítico esconde o overlay nesses casos, sem piscar
-nem um nem outro). Dura ~4,4 s, com calma; toque pula direto.
-Ao fim, a tampa sobe, o overlay sai em ~1 s com fluidez e o cardápio (já
-carregado inteiro por baixo, sem delay) entra devagar: cabeçalho
-assentando e conteúdo com fade + subida leve (classe
-`intro-abrindo` no body). `prefers-reduced-motion`: não aparece.
+nem um nem outro). Dura ~4,4 s, com calma, com a barrinha subindo; toque para entrar
+pula direto para a transição final. Ao fim, a animação sobe revelando
+o cardápio (já carregado inteiro por baixo, sem delay): o pote se
+desfaz um pouquinho mais devagar (~1,5 s de dissolução) e a logo voa
+da posição central até a lateral do hero (FLIP medindo os dois
+retângulos, ~1,05 s), pousando exatamente sobre a logo do cardápio —
+que fica invisível, junto com a do cabeçalho, enquanto a intro está
+ativa, sem logo duplicada — e dali segue subindo e descendo com o
+`logo-flutua` que já existe. Cabeçalho assentando e conteúdo com fade
+(classe `intro-abrindo` no body). Quem não vê a intro vê as logos
+normais desde o início. `prefers-reduced-motion`: não aparece.
 Onde: `src/components/Entrada.tsx`, `src/components/Abertura.tsx` e
 bloco `/* 35. Intro de carregamento ... */` em `src/app/entrada.css`.
 Remover: apagar esse bloco CSS, `Entrada.tsx` e o uso de
 `<Abertura />` em `src/app/layout.tsx`.
+
+## 36. Leque de fotos nos Destaques
+Vitrine "Destaques" (produtos reais do catálogo, foto/nome/preço)
+entre o hero e as categorias, em leque: cartão central reto e maior,
+vizinhos inclinados (cerca de -9°/+9°) e menores atrás, os próximos
+mais inclinados e apagados. Arrastar com o dedo para o lado ou tocar
+num cartão lateral traz ele ao centro com transição fluida (~450 ms);
+setas anterior/próximo e pontinhos na paleta; toque no central abre o
+produto. Sem autoplay e sem fotos soltas pela tela. O cartão central
+reaproveita a paralaxe 3D (29). Sem JS ou com
+`prefers-reduced-motion`: lista simples rolável com todos os
+destaques acessíveis. Onde: `src/components/DestaquesLeque.tsx` e
+bloco `/* 36. Leque de fotos ... */` em `src/app/redesign.css`.
+Remover: apagar esse bloco e o componente, voltando a seção simples
+na página inicial.
