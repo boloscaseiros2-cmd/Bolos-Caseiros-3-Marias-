@@ -254,3 +254,24 @@ body.intro-abrindo main.conteudo{animation:intro-cardapio-abre 1.5s cubic-bezier
 .entrada-camada-cobertura{background-image:url("/fotos/25-textura-cobertura.jpg")}
 .entrada-nivel,.entrada-grao{display:none}
 @media(max-height:640px){.entrada-pote-cena{width:min(160px,46vw)}}
+/* 35 (28/12/2026): animação original, conteúdo menos desenho:
+   camadas com gradiente rico, farelo/pontinhos, topo ondulado e
+   brilho, sem textura de foto aparecendo em faixas. */
+.entrada-camada{border-radius:46% 54% 0 0/14px 16px 0 0}
+.entrada-camada-massa{background:
+  radial-gradient(circle at 18% 30%,rgba(255,214,160,.35) 0 2px,transparent 3px),
+  radial-gradient(circle at 42% 62%,rgba(0,0,0,.4) 0 2px,transparent 3px),
+  radial-gradient(circle at 68% 26%,rgba(255,190,120,.3) 0 2px,transparent 3px),
+  radial-gradient(circle at 84% 58%,rgba(0,0,0,.35) 0 2px,transparent 3px),
+  radial-gradient(circle at 30% 82%,rgba(255,220,170,.25) 0 2px,transparent 3px),
+  linear-gradient(180deg,#8a4a22,#5d2d12 55%,#3d1c08)}
+.entrada-camada-creme{background:
+  radial-gradient(ellipse at 30% 18%,rgba(255,255,255,.95),transparent 55%),
+  radial-gradient(circle at 72% 60%,rgba(214,164,96,.35) 0 3px,transparent 4px),
+  radial-gradient(circle at 22% 74%,rgba(214,164,96,.3) 0 3px,transparent 4px),
+  linear-gradient(180deg,#fff6e0,#f3dfae 55%,#e2c184)}
+.entrada-camada-cobertura{background:
+  radial-gradient(ellipse at 28% 12%,rgba(255,225,190,.55),transparent 50%),
+  radial-gradient(circle at 60% 45%,rgba(255,255,255,.28) 0 2px,transparent 3px),
+  radial-gradient(circle at 84% 70%,rgba(0,0,0,.4) 0 2px,transparent 3px),
+  linear-gradient(180deg,#7a3a16,#4a2008 60%,#2e1304)}
