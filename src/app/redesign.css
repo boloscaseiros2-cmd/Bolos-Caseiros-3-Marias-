@@ -616,3 +616,53 @@ body::before{content:"";position:fixed;inset:-40%;z-index:-1;pointer-events:none
   .card,.whatsapp,.item-arrastavel{transition:none}
   .hero-lanterna{display:none}
 }
+
+/* Edição inline da loja (fase A): botão Editar só da admin na faixa
+   + folha de horário/status no design da loja, mobile primeiro.
+   37. Folha de edição sobe da base (remover: apagar este bloco e
+   src/components/EditarHorarioLoja.tsx). */
+.faixa-loja{flex-wrap:wrap}
+.editar-loja-botao{margin-left:auto;flex:none;min-height:36px;padding:4px 14px;border-radius:999px;
+  border:1px solid var(--destaque,#e8b34b);background:transparent;color:#e8b34b;
+  font:inherit;font-weight:800;font-size:.82rem;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.editar-loja-botao:active{transform:scale(.96);background:#e8b34b;color:#1d0f06}
+.editar-loja-fundo{position:fixed;inset:0;z-index:210;background:rgba(23,11,4,.74);
+  display:flex;align-items:flex-end;justify-content:center;padding:12px;
+  animation:confirmar-fundo .3s ease both}
+.editar-loja-folha{width:100%;max-width:460px;max-height:92dvh;overflow-y:auto;
+  background:#2e1a0b;color:#fdf3e3;border:1px solid rgba(232,179,75,.35);
+  border-radius:24px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.55);
+  animation:confirmar-sobe .4s cubic-bezier(.22,1,.36,1) both}
+.editar-loja-titulo{margin:0 0 14px;font-size:1.3rem;color:#e8b34b}
+.editar-loja-ajuda{color:#ecd9ba;margin:0 0 12px}
+.editar-loja-aviso{background:#3b2a10;border:1px solid rgba(232,179,75,.5);color:#ffd27a;
+  border-radius:14px;padding:10px 12px;margin:0 0 14px;font-size:.92rem}
+.editar-loja-horas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.editar-loja-campo{display:grid;gap:6px;font-weight:700;margin-bottom:14px}
+.editar-loja-campo input,.editar-loja-campo textarea{font:inherit;font-size:16px;min-height:48px;
+  border-radius:14px;border:1px solid #5a3a1c;background:#211207;color:#fdf3e3;padding:10px 12px;width:100%}
+.editar-loja-campo textarea{resize:vertical}
+.editar-loja-contador{color:#ecd9ba;font-weight:400;text-align:right}
+.editar-loja-grupo{border:0;margin:0 0 14px;padding:0}
+.editar-loja-grupo legend{font-weight:700;margin-bottom:8px;padding:0}
+.editar-loja-dias{display:flex;flex-wrap:wrap;gap:8px}
+.editar-loja-dia{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;
+  border-radius:999px;border:1px solid #5a3a1c;background:#37200f;color:#fdf3e3;
+  font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.editar-loja-dia input{width:18px;height:18px;accent-color:#dd8446}
+.editar-loja-dia.marcado{background:#e8b34b;border-color:#e8b34b;color:#1d0f06}
+.editar-loja-modo{display:flex;gap:10px;align-items:flex-start;padding:12px;margin-bottom:8px;
+  border-radius:16px;border:1px solid #5a3a1c;background:#37200f;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+.editar-loja-modo input{width:20px;height:20px;margin-top:2px;accent-color:#dd8446;flex:none}
+.editar-loja-modo small{display:block;color:#ecd9ba;margin-top:2px}
+.editar-loja-modo.marcado{border-color:#e8b34b;box-shadow:0 0 0 1px #e8b34b}
+.editar-loja-erro{background:#3d0a0a;border:1px solid rgba(229,72,77,.55);color:#ff9d94;
+  border-radius:14px;padding:10px 12px;margin:0 0 14px}
+.editar-loja-salvo{background:#2a1608;border:1px solid rgba(232,179,75,.6);color:#e8b34b;
+  border-radius:14px;padding:10px 12px;margin:0 0 14px;font-weight:700}
+.editar-loja-botoes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.editar-loja-botoes .botao{width:100%}
+@media(min-width:640px){.editar-loja-fundo{align-items:center}}
+@media(prefers-reduced-motion:reduce){.editar-loja-fundo,.editar-loja-folha{animation:none}}

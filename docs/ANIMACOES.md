@@ -260,3 +260,13 @@ destaques acessíveis. Onde: `src/components/DestaquesLeque.tsx` e
 bloco `/* 36. Leque de fotos ... */` em `src/app/redesign.css`.
 Remover: apagar esse bloco e o componente, voltando a seção simples
 na página inicial.
+
+## 37. Folha de edição da loja sobe da base
+Botão "Editar" na faixa do cabeçalho (só para a dona logada como
+admin, telefone em `ADMIN_TELEFONES`) abre a folha de horário/status
+subindo da base do celular, no mesmo movimento das confirmações da
+página. Onde: `src/components/EditarHorarioLoja.tsx` e bloco
+`/* Edição inline da loja (fase A) ... 37. ... */` no fim de
+`src/app/redesign.css`. Remover: apagar esse bloco CSS, o componente
+e o uso `<EditarHorarioLoja />` em `src/components/Cabecalho.tsx`
+(a edição some; o horário volta a ser só o da config do código).

@@ -78,7 +78,10 @@ export type ConfigLoja = {
     /**
      * null = abre/fecha sozinha pelo horário acima.
      * true = força aberta; false = força fechada (feriado, manutenção etc.).
-     * Para mudar, edite aqui e publique de novo — não há painel nesta base.
+     * A dona pode mudar horário/status dentro da própria loja (botão
+     * Editar, só admin) quando o SQL 007 estiver rodado; o que ela
+     * salvar no banco manda, e estes valores daqui são o padrão de
+     * reserva enquanto a edição não está liberada.
      */
     forcarAberta: boolean | null;
     /**

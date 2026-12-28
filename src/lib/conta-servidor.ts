@@ -12,7 +12,33 @@ import { fetchComTimeout, TIMEOUT_LEITURA_MS } from "@/lib/fetch-timeout";
 // servidor. Sem Supabase configurado, tudo devolve null e o site
 // degrada sem mensagem técnica — comprar pelo WhatsApp não exige conta.
 
-export type ClienteConta = { id: string; nome: string; telefone: string };
+export type ClienteConta = {
+  id: string;
+  nome: string;
+  telefone: string;
+  /** Dona/admin da loja: telefone listado em ADMIN_TELEFONES. */
+  admin: boolean;
+};
+
+// Quem pode editar a loja por dentro (horário/status nesta fase):
+// telefones em ADMIN_TELEFONES (variável de ambiente do servidor,
+// separados por vírgula, só dígitos com DDD; +55 na frente também é
+// aceito). Sem a variável, ninguém é admin — o site funciona como
+// sempre, sem botão de edição para ninguém. A conferência é só no
+// servidor; o navegador recebe apenas o sim/não em /api/conta.
+function digitosTelefone(valor: string): string {
+  const d = valor.replace(/\D/g, "");
+  return d.length === 13 && d.startsWith("55") ? d.slice(2) : d;
+}
+
+export function telefoneEhAdmin(telefone: string): boolean {
+  const lista = (process.env.ADMIN_TELEFONES ?? "")
+    .split(",")
+    .map((t) => digitosTelefone(t.trim()))
+    .filter(Boolean);
+  if (!lista.length) return false;
+  return lista.includes(digitosTelefone(telefone));
+}
 
 export function supabaseServidor(): { url: string; chave: string } | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -141,10 +167,12 @@ export async function clienteDaRequisicao(req: Request): Promise<ClienteConta | 
     const linhas = await r.json().catch(() => null);
     const linha = Array.isArray(linhas) ? linhas[0] : null;
     if (!linha?.id) return null;
+    const telefone = String(linha.telefone ?? "");
     return {
       id: String(linha.id),
       nome: String(linha.nome ?? ""),
-      telefone: String(linha.telefone ?? ""),
+      telefone,
+      admin: telefoneEhAdmin(telefone),
     };
   } catch {
     return null;

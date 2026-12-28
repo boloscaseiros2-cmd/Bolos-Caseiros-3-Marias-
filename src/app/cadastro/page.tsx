@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { validarCelularBR, mascaraCelularBR } from "@/lib/telefone";
+import { limparCacheConta } from "@/lib/conta";
 
 // Cadastro simples, do jeito que o Gustavo pediu: só nome, telefone
 // e senha. Sem e-mail, sem SMS, sem código de verificação. O número
@@ -36,6 +37,7 @@ export default function Cadastro() {
         setErro(d?.erro ?? "Não foi possível criar sua conta agora. Tente novamente em instantes.");
         return;
       }
+      limparCacheConta();
       router.push("/conta");
     } catch {
       setErro("Sem conexão. Confira sua internet e tente novamente.");

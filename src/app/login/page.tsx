@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { validarCelularBR, mascaraCelularBR } from "@/lib/telefone";
+import { limparCacheConta } from "@/lib/conta";
 
 // Entrar: só telefone + senha (sem e-mail, sem SMS, sem código).
 export default function Login() {
@@ -30,6 +31,7 @@ export default function Login() {
         setErro(d?.erro ?? "Não foi possível entrar agora. Tente novamente em instantes.");
         return;
       }
+      limparCacheConta();
       router.push("/conta");
     } catch {
       setErro("Sem conexão. Confira sua internet e tente novamente.");

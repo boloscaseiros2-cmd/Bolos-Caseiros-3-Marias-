@@ -5,14 +5,46 @@ import { loja } from "@/config/loja";
 // do checkout para recusar pedido/cupom com a loja fechada mesmo se o
 // navegador for alterado.
 //
-// Nesta base NÃO há painel: abertura, fechamento, fuso, mensagem de
-// fechada, força-aberta/fechada e diasSemana vêm de src/config/loja.ts
-// (horarios). diasSemana: 0=domingo ... 6=sábado (ex.: [1,2,3] =
-// segunda a quarta); dia fora da lista = fechada o dia todo. Ausente
-// ou vazio = abre todos os dias (compatível com config antiga).
-// Fechamento menor que a abertura significa virada da madrugada
-// (ex.: abre 18:00, fecha 02:00 do dia seguinte).
+// Sem painel (/admin não existe): o padrão vem de src/config/loja.ts
+// (horarios) e, quando a dona edita dentro da própria loja, a config
+// salva no banco (supabase/007_configuracoes_loja.sql, lida por
+// src/lib/config-loja-servidor.ts) entra como argumento opcional nas
+// funções abaixo. Sem argumento, o comportamento é o da config do
+// código, igual ao de antes. diasSemana: 0=domingo ... 6=sábado
+// (ex.: [1,2,3] = segunda a quarta); dia fora da lista = fechada o
+// dia todo. Na config do código, ausente ou vazio = todos os dias;
+// na config editada, lista vazia explícita = nenhum dia (só vale com
+// loja forçada aberta/fechada). Fechamento menor que a abertura
+// significa virada da madrugada (ex.: abre 18:00, fecha 02:00).
 export type HorariosLoja = { abertura: string; fechamento: string };
+
+// Config de horário efetiva (código ou banco). Campo ausente cai no
+// valor de src/config/loja.ts.
+export type ConfigHorarioLoja = {
+  abertura?: string;
+  fechamento?: string;
+  diasSemana?: number[];
+  /** null = automático pelo horário; true/false = forçada. */
+  forcarAberta?: boolean | null;
+  mensagemFechada?: string;
+  /** Texto dos dias; ausente = derivado de diasSemana. */
+  diasTexto?: string;
+};
+
+// Config do código, no mesmo formato da editada (fallback total
+// quando o banco/SQL ainda não está liberado).
+export function configHorarioPadrao(): Required<
+  Omit<ConfigHorarioLoja, "diasTexto">
+> & { diasTexto: string } {
+  return {
+    abertura: loja.horarios.abertura,
+    fechamento: loja.horarios.fechamento,
+    diasSemana: [...(diasSemanaLoja() ?? [0, 1, 2, 3, 4, 5, 6])],
+    forcarAberta: loja.horarios.forcarAberta,
+    mensagemFechada: loja.horarios.mensagemFechada,
+    diasTexto: loja.horarios.diasTexto,
+  };
+}
 
 const HORARIO_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
@@ -76,10 +108,57 @@ export function viraMadrugada(h: HorariosLoja): boolean {
     < (minutosDoHorario(h.abertura) ?? 0);
 }
 
-export function formatarHorariosLoja(h: HorariosLoja): string {
-  // Texto único com os dias da config, ex.: "segunda a quarta,
-  // 09:00–19:00" — quem exibe não concatena dias/horas de novo.
-  const dias = loja.horarios.diasTexto?.trim();
+const NOMES_DIA_CURTOS = [
+  "domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado",
+];
+
+// Texto dos dias derivado da lista: [1,2,3] = "segunda a quarta",
+// todos = "todos os dias", [1,3,5] = "segunda, quarta e sexta",
+// lista vazia explícita = "" (só as horas aparecem).
+export function diasTextoDeDias(dias: number[] | null | undefined): string {
+  if (!dias) return "todos os dias";
+  const unicos = [...new Set(dias.filter(
+    (d) => Number.isInteger(d) && d >= 0 && d <= 6
+  ))].sort((a, b) => a - b);
+  if (unicos.length === 0) return "";
+  if (unicos.length === 7) return "todos os dias";
+  // Sequência corrida (inclusive virando a semana, ex.: sex–dom):
+  // três ou mais dias seguidos viram "primeiro a último".
+  if (unicos.length >= 3) {
+    const conjunto = new Set(unicos);
+    const inicio = unicos.find((d) => !conjunto.has((d + 6) % 7));
+    if (inicio !== undefined) {
+      let ultimo = inicio;
+      let conta = 1;
+      while (conjunto.has((ultimo + 1) % 7) && conta < 7) {
+        ultimo = (ultimo + 1) % 7;
+        conta += 1;
+      }
+      if (conta === unicos.length) {
+        return `${NOMES_DIA_CURTOS[inicio]} a ${NOMES_DIA_CURTOS[ultimo]}`;
+      }
+    }
+  }
+  const nomes = unicos.map((d) => NOMES_DIA_CURTOS[d]);
+  return nomes.length === 1
+    ? nomes[0]
+    : `${nomes.slice(0, -1).join(", ")} e ${nomes[nomes.length - 1]}`;
+}
+
+export function formatarHorariosLoja(
+  h: HorariosLoja,
+  config?: ConfigHorarioLoja | null
+): string {
+  // Texto único com os dias, ex.: "segunda a quarta, 09:00–19:00" —
+  // quem exibe não concatena dias/horas de novo. Com config editada,
+  // os dias vêm dela (texto próprio ou derivado da lista); sem
+  // config, vale o diasTexto do código, como antes.
+  const dias = config
+    ? (config.diasTexto?.trim()
+      ?? (config.diasSemana !== undefined
+        ? diasTextoDeDias(config.diasSemana)
+        : loja.horarios.diasTexto?.trim()))
+    : loja.horarios.diasTexto?.trim();
   const horas = `${h.abertura}–${h.fechamento}`;
   return dias ? `${dias}, ${horas}` : horas;
 }
@@ -130,7 +209,15 @@ export function abertaPorHorario(
   const abre = minutosDoHorario(h.abertura) ?? 8 * 60;
   const fecha = minutosDoHorario(h.fechamento) ?? 22 * 60;
   const min = minutosAgoraNaLoja(agora);
-  const dias = diasSemanaLoja(horarios?.diasSemana);
+  // Lista explícita (config editada) vale como está — vazia = nenhum
+  // dia abre sozinho. Sem lista, valem os dias da config do código
+  // (vazia/ausente lá = todos os dias, diasSemanaLoja devolve null).
+  const dias = horarios && Array.isArray(horarios.diasSemana)
+    ? [...new Set(horarios.diasSemana.filter(
+        (d): d is number =>
+          typeof d === "number" && Number.isInteger(d) && d >= 0 && d <= 6
+      ))]
+    : diasSemanaLoja(horarios?.diasSemana);
   const dia = diaSemanaAgoraNaLoja(agora);
   if (abre < fecha) {
     // Horário no mesmo dia: dia fora da lista = fechada o dia todo.
@@ -168,13 +255,26 @@ const NOMES_DIA = [
   "quinta-feira", "sexta-feira", "sábado",
 ];
 
-// Próxima abertura calculada de verdade da config (dias + horário, no
-// fuso da loja). Devolve o texto para a mensagem de loja fechada.
-export function proximaAberturaTexto(agora = new Date()): string | null {
-  if (loja.horarios.forcarAberta !== null) return null;
-  const h = normalizarHorariosLoja();
+// Próxima abertura calculada de verdade da config efetiva (dias +
+// horário, no fuso da loja). Devolve o texto para a mensagem de
+// loja fechada. Forçada aberta/fechada ou nenhum dia marcado: sem
+// previsão (null).
+export function proximaAberturaTexto(
+  agora = new Date(),
+  config?: ConfigHorarioLoja | null
+): string | null {
+  const forcar = config && "forcarAberta" in config
+    ? config.forcarAberta ?? null
+    : loja.horarios.forcarAberta;
+  if (forcar !== null) return null;
+  const h = normalizarHorariosLoja(config?.abertura, config?.fechamento);
   const abre = minutosDoHorario(h.abertura) ?? 8 * 60;
-  const dias = diasSemanaLoja();
+  const dias = config && Array.isArray(config.diasSemana)
+    ? [...new Set(config.diasSemana.filter(
+        (d) => Number.isInteger(d) && d >= 0 && d <= 6
+      ))]
+    : diasSemanaLoja();
+  if (dias && dias.length === 0) return null;
   const diaHoje = diaSemanaAgoraNaLoja(agora);
   const minAgora = minutosAgoraNaLoja(agora);
   // Data de hoje no fuso da loja, para montar dd/mm dos próximos dias.
@@ -214,23 +314,117 @@ export function mensagemLojaFechada(status: StatusLojaEfetivo): string {
   return `Nossa loja está fechada no momento.${volta}${recado} Nosso horário de funcionamento é ${status.horarioTexto}. Seu pedido fica guardado no carrinho para finalizar quando abrirmos.`;
 }
 
-// Status agora, direto da config: forcarAberta true/false manda;
-// null segue o horário de abertura/fechamento no fuso da loja.
-export function statusLojaAgora(agora = new Date()): StatusLojaEfetivo {
-  const horarios = normalizarHorariosLoja();
-  const forcar = loja.horarios.forcarAberta;
+// Status agora da config efetiva: forcarAberta true/false manda;
+// null segue o horário de abertura/fechamento no fuso da loja. Sem
+// config, lê src/config/loja.ts (comportamento de sempre); com
+// config (banco), cada campo presente vale e o ausente cai no código.
+export function statusLojaAgora(
+  agora = new Date(),
+  config?: ConfigHorarioLoja | null
+): StatusLojaEfetivo {
+  const horarios = normalizarHorariosLoja(config?.abertura, config?.fechamento);
+  const forcar = config && "forcarAberta" in config
+    ? config.forcarAberta ?? null
+    : loja.horarios.forcarAberta;
+  const paraCalculo = {
+    ...horarios,
+    diasSemana: config?.diasSemana,
+  };
+  const abertaHorario = abertaPorHorario(agora, paraCalculo);
   return {
-    aberta: forcar === null ? abertaPorHorario(agora, horarios) : forcar,
-    mensagem: loja.horarios.mensagemFechada,
+    aberta: forcar === null ? abertaHorario : forcar,
+    mensagem: config?.mensagemFechada ?? loja.horarios.mensagemFechada,
     automatico: forcar === null,
     horarioAbertura: horarios.abertura,
     horarioFechamento: horarios.fechamento,
-    horarioTexto: formatarHorariosLoja(horarios),
+    horarioTexto: formatarHorariosLoja(horarios, config),
     viraMadrugada: viraMadrugada(horarios),
-    diasSemana: diasSemanaLoja(),
+    diasSemana: config && Array.isArray(config.diasSemana)
+      ? [...new Set(config.diasSemana.filter(
+          (d) => Number.isInteger(d) && d >= 0 && d <= 6
+        ))]
+      : diasSemanaLoja(),
     proximaAberturaTexto:
-      forcar === null && !abertaPorHorario(agora, horarios)
-        ? proximaAberturaTexto(agora)
+      forcar === null && !abertaHorario
+        ? proximaAberturaTexto(agora, config)
         : null,
+  };
+}
+
+// ---- Edição inline (dona logada como admin) ---------------------------
+// Validação pura do formulário de horário/status, usada pela rota
+// POST /api/admin/loja (o navegador nunca decide sozinho) e testável
+// sem servidor (scripts/testar-horario-loja.mjs).
+
+export type ModoLoja = "automatico" | "aberta" | "fechada";
+
+export type ConfigLojaEditada = {
+  abertura: string;
+  fechamento: string;
+  diasSemana: number[];
+  modo: ModoLoja;
+  forcarAberta: boolean | null;
+  mensagemFechada: string;
+};
+
+export function modoDaConfig(forcarAberta: boolean | null): ModoLoja {
+  return forcarAberta === null
+    ? "automatico"
+    : forcarAberta ? "aberta" : "fechada";
+}
+
+export function validarConfigLojaAdmin(
+  corpo: Record<string, unknown>
+): { ok: true; config: ConfigLojaEditada } | { ok: false; erro: string } {
+  const abertura = typeof corpo.abertura === "string" ? corpo.abertura.trim() : "";
+  const fechamento =
+    typeof corpo.fechamento === "string" ? corpo.fechamento.trim() : "";
+  if (!horarioValido(abertura) || !horarioValido(fechamento)) {
+    return {
+      ok: false,
+      erro: "Confira os horários: abertura e fechamento com hora e minuto, por exemplo 09:00 e 19:00.",
+    };
+  }
+  if (abertura === fechamento) {
+    return {
+      ok: false,
+      erro: "O horário de abertura e o de fechamento não podem ser iguais.",
+    };
+  }
+  const modo = corpo.modo;
+  if (modo !== "automatico" && modo !== "aberta" && modo !== "fechada") {
+    return { ok: false, erro: "Escolha como a loja fica: automática, aberta ou fechada." };
+  }
+  if (!Array.isArray(corpo.diasSemana)) {
+    return { ok: false, erro: "Marque os dias em que a loja abre." };
+  }
+  const dias = corpo.diasSemana;
+  if (
+    dias.some(
+      (d) => typeof d !== "number" || !Number.isInteger(d) || d < 0 || d > 6
+    ) || new Set(dias).size !== dias.length
+  ) {
+    return { ok: false, erro: "Confira os dias marcados e tente de novo." };
+  }
+  if (modo === "automatico" && dias.length === 0) {
+    return {
+      ok: false,
+      erro: "No modo automático, marque pelo menos um dia em que a loja abre.",
+    };
+  }
+  const recadoBruto = corpo.mensagemFechada ?? "";
+  if (typeof recadoBruto !== "string" || recadoBruto.trim().length > 200) {
+    return { ok: false, erro: "O recado de loja fechada pode ter até 200 letras." };
+  }
+  return {
+    ok: true,
+    config: {
+      abertura,
+      fechamento,
+      diasSemana: [...(dias as number[])].sort((a, b) => a - b),
+      modo,
+      forcarAberta: modo === "automatico" ? null : modo === "aberta",
+      mensagemFechada: recadoBruto.trim(),
+    },
   };
 }

@@ -6,6 +6,7 @@ import { useCarrinho } from "@/components/Carrinho";
 import { horarioTextoLoja, loja } from "@/config/loja";
 import { linkWhatsApp } from "@/lib/site";
 import { useLoja } from "@/lib/loja";
+import { EditarHorarioLoja } from "@/components/EditarHorarioLoja";
 
 
 export function Cabecalho() {
@@ -68,6 +69,7 @@ export function Cabecalho() {
           <span>
             Horário de funcionamento: <strong>{statusLoja ? statusLoja.horarioTexto : horarioTextoLoja}</strong>
           </span>
+          <EditarHorarioLoja />
         </div>
         <nav id="menu-principal" className={`menu${menu ? " menu-aberto" : ""}`} aria-label="Navegação principal">
           <Link href="/" aria-current={atual("/")} onClick={() => setMenu(false)}>Início</Link>
