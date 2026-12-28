@@ -11,8 +11,8 @@ export type StatusPedido =
 
 // Texto amigável para o cliente em "Meus pedidos".
 export const STATUS_CLIENTE: Record<string, string> = {
-  em_analise: "Recebido — aguardando a loja confirmar",
-  recebido: "Recebido — aguardando a loja confirmar",
+  em_analise: "Pedido concluído — aguardando a loja confirmar",
+  recebido: "Pedido concluído — aguardando a loja confirmar",
   aprovado: "Aprovado pela loja",
   negado: "Não foi aprovado — fale com a loja no WhatsApp",
   preparando: "Em preparo",

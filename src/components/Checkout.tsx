@@ -201,6 +201,24 @@ export function PaginaCheckout() {
 
   if (!carregado) return <p className="carregando" role="status">Carregando…</p>;
 
+  if (enviado) {
+    return (
+      <div className="estado" role="status">
+        <div className="pedido-enviado-check" aria-hidden="true">
+          <svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="32" /><path d="M22 37.5 32 47 51 26" /></svg>
+        </div>
+        <h2 className="estado-titulo">Pedido concluído</h2>
+        <p className="estado-texto">
+          Seu pedido foi para a aba Meus pedidos e o carrinho ficou vazio.
+        </p>
+        <div className="acoes-carrinho">
+          <Link href="/conta" className="botao botao-principal">Ver em Meus pedidos</Link>
+          <Link href="/" className="botao botao-secundario">Ver o cardápio</Link>
+        </div>
+      </div>
+    );
+  }
+
   if (itens.length === 0) {
     return (
       <div className="estado" role="status">
@@ -727,6 +745,9 @@ export function PaginaCheckout() {
               }
             );
             window.open(link, "_blank", "noopener,noreferrer");
+            // Pedido concluído: carrinho esvazia e o pedido fica em
+            // Meus pedidos (conta) / último pedido do aparelho.
+            substituirItens([]);
             } finally { enviandoRef.current = false; setEnviando(false); }
           }}
         >
