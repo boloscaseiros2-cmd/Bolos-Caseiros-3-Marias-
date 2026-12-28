@@ -127,33 +127,12 @@ Substituída pela 20 em 28/12/2026. Os vídeos `entrada-montagem.mp4` e
 `entrada-tampa.mp4` saíram do código e do mapa embutido; não reativar
 sem pedir.
 
-## 20. Vídeo do bolo de pote na entrada + voo + cadastro uma vez
-Ao carregar (uma vez por sessão, só na página inicial): bolo de
-pote com a logo em cima, um pouco de longe e completo no quadro;
-a câmera aproxima, sobe para cima do bolo de pote e os pedaços
-vão sumindo um, dois, três, até sumir o bolo todo (sem colher nem
-mão aparecendo; automático, sem som),
-botão "Ver cardápio" visível desde o início e cardápio já carregado
-por baixo, sem delay.
-Fonte do vídeo: primeiro `/fotos/animacao-entrada.mp4` (arquivo que o
-dono sobe pelo GitHub em `public/fotos/` com esse nome exato); se der
-erro/404, cai automaticamente para a cópia embutida
-`/videos/animacao-entrada.mp4` (base64 em `src/data/videos.ts`,
-gerado por `scripts/gerar-videos.mjs` a partir de `public/videos/`,
-servido pela rota `src/app/videos/[arquivo]/route.ts`). Se as duas
-falharem, fica foto de reserva + botão, sem tela travada.
-Fim da animação (vídeo termina, clique em "Ver cardápio" ou toque na
-tela): o bolo de pote minimiza devagar e voa para o atalho do carrinho (~1,4 s, FLIP com posições
-reais). Destino: clique vai para o cardápio; se o vídeo terminar
-sozinho sem clique, na primeira visita (sem conta/logado e sem já ter
-passado por isso, `localStorage`) vai automaticamente para
-`/cadastro` — uma única vez; depois disso, sempre cardápio.
-Sem vídeo com `prefers-reduced-motion` (entrada direta pelo botão).
-Remover: voltar `src/components/Entrada.tsx` para a versão só com foto
-(remover o `<video>` e o voo), simplificar `src/components/Abertura.tsx`
-(sem destino cadastro), apagar o bloco `/* 20. Vídeo do bolo ... */` em
-`src/app/entrada.css` e, se quiser, `src/data/videos.ts`,
-`src/app/videos/`, `public/videos/` e `scripts/gerar-videos.mjs`.
+## 20. Vídeo do bolo de pote na entrada — REMOVIDA (não reativar)
+Removida em 28/12/2026 a pedido do Gustavo ("esqueça essa intro
+animada"), substituída pela 35 (intro de carregamento temática).
+A intro não toca mais vídeo nem pede `animacao-entrada.mp4`; a rota
+`/videos/` e `src/data/videos.ts` ficaram no código, sem uso na
+abertura. Não reativar sem pedir.
 
 ## 21. Borda LED do hero respirando
 O brilho da borda do hero alterna devagar entre vermelho e dourado.
@@ -235,3 +214,21 @@ em `src/app/redesign.css` e `dobrarERemover` em
 O botão do WhatsApp vira bolha orgânica ao tocar/segurar.
 Onde: botão flutuante do WhatsApp. Remover: bloco
 `/* 34. Botão venom */` em `src/app/redesign.css`.
+
+## 35. Intro de carregamento — bolo de pote em camadas
+Ao abrir a página inicial (uma vez por sessão): pote de vidro
+desenhado em CSS enchendo em camadas (massa de chocolate, creme,
+massa, cobertura vermelha escorrendo com gotas), granulado caindo
+dentro do pote, logo real da loja surgindo acima, nome da loja,
+texto "Montando as camadas do seu bolo de pote…" e barrinha de
+progresso em calda (vermelho→terracota→dourado), sobre fundo marrom
+com textura xadrez sutil, vinheta quente e brilho LED — paleta da
+loja, nada genérico nem cor sólida. Dura ~2,4 s; toque pula direto.
+Ao fim, a tampa sobe, o overlay sai com fluidez e o cardápio (já
+carregado inteiro por baixo, sem delay) entra devagar: cabeçalho
+assentando e conteúdo com fade + subida leve (classe
+`intro-abrindo` no body). `prefers-reduced-motion`: não aparece.
+Onde: `src/components/Entrada.tsx`, `src/components/Abertura.tsx` e
+bloco `/* 35. Intro de carregamento ... */` em `src/app/entrada.css`.
+Remover: apagar esse bloco CSS, `Entrada.tsx` e o uso de
+`<Abertura />` em `src/app/layout.tsx`.
