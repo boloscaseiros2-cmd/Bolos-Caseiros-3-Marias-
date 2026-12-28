@@ -341,6 +341,7 @@ export function correspondeBusca(termo: string, nome: string, categoriaNome: str
 // Busca numa lista qualquer (catálogo do banco via /api/catalogo ou
 // o do código): mesma pontuação de sempre.
 export function buscarEm(produtos: Produto[], termo: string): Produto[] {
+  termo = termo.slice(0, 80); // busca é texto local, sem SQL; teto evita termo absurdo
   if (!termo.trim()) return [];
   const nomeCategoria = new Map(CATEGORIAS.map((c) => [c.slug, c.nome]));
   return produtos

@@ -152,6 +152,8 @@ export function PaginaCheckout() {
   const [enviado, setEnviado] = useState(false);
   const [avisoRegistro, setAvisoRegistro] = useState("");
   const enviandoRef = useRef(false);
+  const [enviando, setEnviando] = useState(false);
+  const [aceite, setAceite] = useState(false);
   // Chave de idempotência do pedido: nasce na primeira tentativa, fica a
   // mesma em retry (clique de novo/rede caiu) e só troca depois do sucesso.
   const idempotenciaRef = useRef<string | null>(null);
@@ -240,7 +242,7 @@ export function PaginaCheckout() {
     const r = await fetch("/api/cupom", {
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        codigo,
+        codigo, telefone: celular,
         itens: itens.map((i) => ({ slug: i.slug, quantidade: i.quantidade, montagem: i.montagem })),
       }),
     }).catch(() => null);
@@ -379,6 +381,7 @@ export function PaginaCheckout() {
     if (modoEfetivo.startsWith("salvo:") && !enderecoSelecionado) {
       e.push("Escolha um endereço salvo ou preencha o endereço abaixo.");
     }
+    if (!aceite) e.push("Para finalizar, confirme que leu os Termos de uso e a Política de privacidade.");
     if (minimoBloqueado) {
       e.push(`O pedido mínimo da loja é ${formatarMoeda(MINIMO_PEDIDO)} em produtos. Faltam ${formatarMoeda(faltaParaMinimo)} para finalizar.`);
     }
@@ -511,24 +514,24 @@ export function PaginaCheckout() {
             ) : null}
             <div className="campo-grupo">
               <label className="rotulo" htmlFor="cidade">Cidade</label>
-              <input id="cidade" className="campo" value={cidade}
+              <input id="cidade" className="campo" value={cidade} autoComplete="address-level2" maxLength={120}
                 onChange={(e) => setCidade(e.target.value)} />
             </div>
             <div className="campo-grupo">
               <label className="rotulo" htmlFor="rua">Rua / Logradouro / Avenida *</label>
-              <input id="rua" className="campo" value={rua} maxLength={LIMITE_RUA}
+              <input id="rua" className="campo" value={rua} maxLength={LIMITE_RUA} autoComplete="street-address"
                 onChange={(e) => setRua(e.target.value)} />
               <p className="ajuda contador-obs" aria-live="polite">{rua.length} / {LIMITE_RUA}</p>
             </div>
             <div className="campo-grupo">
               <label className="rotulo" htmlFor="numero">Número da Residência *</label>
-              <input id="numero" className="campo" value={numero} maxLength={LIMITE_NUMERO}
+              <input id="numero" className="campo" value={numero} maxLength={LIMITE_NUMERO} autoComplete="off" inputMode="numeric"
                 onChange={(e) => setNumero(e.target.value)} />
               <p className="ajuda contador-obs" aria-live="polite">{numero.length} / {LIMITE_NUMERO}</p>
             </div>
             <div className="campo-grupo">
               <label className="rotulo" htmlFor="complemento">Complemento</label>
-              <input id="complemento" className="campo" value={complemento}
+              <input id="complemento" className="campo" value={complemento} autoComplete="address-line2" maxLength={200}
                 onChange={(e) => setComplemento(e.target.value)} />
             </div>
             <div className="campo-grupo">
@@ -542,13 +545,13 @@ export function PaginaCheckout() {
                   {BAIRROS.map((b) => <option key={b} value={b}>{b}</option>)}
                 </select>
               ) : (
-                <input id="bairro" className="campo" value={bairro} maxLength={120}
+                <input id="bairro" className="campo" value={bairro} maxLength={120} autoComplete="address-level3"
                   onChange={(e) => setBairro(e.target.value)} placeholder="Seu bairro" />
               )}
             </div>
             <div className="campo-grupo">
               <label className="rotulo" htmlFor="referencia">Ponto de Referência</label>
-              <input id="referencia" className="campo" value={referencia} maxLength={LIMITE_REFERENCIA}
+              <input id="referencia" className="campo" value={referencia} maxLength={LIMITE_REFERENCIA} autoComplete="off"
                 onChange={(e) => setReferencia(e.target.value)} />
               <p className="ajuda contador-obs" aria-live="polite">{referencia.length} / {LIMITE_REFERENCIA}</p>
             </div>
@@ -556,7 +559,7 @@ export function PaginaCheckout() {
               <p className="alerta" role="alert">{avisoSalvarEndereco}</p>
             ) : null}
             <div className="acoes-carrinho">
-              <button type="button" className="botao botao-principal" disabled={salvandoEndereco}
+              <button type="button" className="botao botao-secundario" disabled={salvandoEndereco}
                 onClick={salvarEnderecoDigitado}>
                 {salvandoEndereco ? "Salvando…" : editando ? "Salvar alterações" : "Salvar endereço"}
               </button>
@@ -701,14 +704,26 @@ export function PaginaCheckout() {
         </ul>
       ) : null}
 
+      <label className="opcao aceite-termos">
+        <input type="checkbox" checked={aceite}
+          onChange={(e) => setAceite(e.target.checked)} />
+        <span>
+          Li e aceito os <Link href="/termos">Termos de uso</Link> e a{" "}
+          <Link href="/privacidade">Política de privacidade</Link>.
+        </span>
+      </label>
+
       <div className="acoes-carrinho">
         <Link href="/carrinho" className="botao botao-secundario">Voltar para loja</Link>
         <button
           type="button"
-          className="botao botao-principal botao-finalizar-brilho"
+          aria-busy={enviando}
+          disabled={enviando}
+          className={`botao botao-principal botao-finalizar-brilho${enviando ? " botao-enviando" : ""}`}
           onClick={async () => {
             if (enviandoRef.current) return;
             enviandoRef.current = true;
+            setEnviando(true); // 40. feedback imediato: botão vira progresso
             try {
             // Loja fechada: só agora, ao finalizar, aparece a mensagem
             // com o horário em que volta a funcionar. Nada é enviado e
@@ -837,10 +852,10 @@ export function PaginaCheckout() {
               }
             );
             window.open(link, "_blank", "noopener,noreferrer");
-            } finally { enviandoRef.current = false; }
+            } finally { enviandoRef.current = false; setEnviando(false); }
           }}
         >
-          FINALIZAR PEDIDO PELO WHATSAPP
+          {enviando ? "Enviando pedido…" : "FINALIZAR PEDIDO PELO WHATSAPP"}
         </button>
       </div>
 

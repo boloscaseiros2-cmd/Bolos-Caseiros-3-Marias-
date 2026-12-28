@@ -1,4 +1,4 @@
-# Animações — lista numerada (1 a 20)
+# Animações — lista numerada (1 a 42)
 
 Todas pensadas primeiro para celular: resposta rápida ao toque, sem
 atrasar a navegação, sem emojis caindo e desligadas quando o aparelho
@@ -284,7 +284,7 @@ e os usos dele em `CardProduto.tsx`, `src/app/page.tsx`,
 `src/app/categoria/[slug]/page.tsx` e `src/app/produto/[slug]/page.tsx`
 (a edição some; o cardápio segue lendo o banco/código como estiver).
 
-## 43. Cartões de pedido/cupom sobem ao abrir a lista
+## 39. Cartões de pedido/cupom sobem ao abrir a lista
 Nas páginas da dona dentro da loja (Pedidos da loja e Cupons, só
 para a admin logada), cada cartão de pedido/cupom entra subindo
 com fade (~380 ms), os primeiros com um pequeno atraso em cascata
@@ -296,3 +296,29 @@ cartões parados, lista igual. Onde: bloco
 `/pedidos-da-loja` e `/cupons-da-loja` e os links da admin no menu
 de `src/components/Cabecalho.tsx` (pedidos e cupons voltam a ser
 só pelo Supabase).
+
+## 39. Botão elástico nos CTAs principais
+O botão principal encolhe ao tocar e volta com leve elasticidade ao
+soltar (resposta imediata ao toque, sem atrasar a ação).
+Onde: botões principais. Remover: bloco `/* 39. Botão elástico ... */`
+em `src/app/redesign.css`.
+
+## 40. Finalizar vira progresso
+Ao tocar em finalizar, o botão mostra "Enviando pedido…" com uma
+barrinha de progresso dentro dele enquanto o pedido registra; se der
+erro, volta ao normal na hora, sem travar.
+Onde: checkout. Remover: bloco `/* 40. Finalizar vira progresso */`
+em `src/app/redesign.css` e o estado `enviando` em
+`src/components/Checkout.tsx`.
+
+## 41. Fim da lista estica
+Mantém o esticão nativo do celular ao chegar no fim da página, sem
+travar a rolagem nem esconder conteúdo.
+Onde: página inteira. Remover: bloco `/* 41. Fim da lista estica */`
+em `src/app/redesign.css`.
+
+## 42. Hero revela com máscara suave
+O hero abre com um recorte suave de baixo para cima em cerca de
+0,55 s ao abrir a página, sem atrasar o catálogo (já carregado).
+Onde: hero da página inicial. Remover: bloco
+`/* 42. Hero revela com máscara suave */` em `src/app/redesign.css`.

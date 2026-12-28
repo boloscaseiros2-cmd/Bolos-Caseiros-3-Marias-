@@ -1,5 +1,5 @@
 import {
-  jsonApi, origemPermitida, lerCorpoJson, limitarTaxa,
+  jsonApi, origemPermitida, lerCorpoJson, limitarTaxa, limparTexto,
 } from "@/lib/servidor-seguranca";
 import {
   supabaseServidor, cabecalhosServidor, clienteDaRequisicao,
@@ -68,7 +68,7 @@ export async function POST(req: Request) {
   if (!lido.ok) return jsonApi({ ok: false, erro: "Confira a avaliação e tente novamente." }, { status: 400 });
   const nota = Number(lido.corpo.nota);
   const comentario = typeof lido.corpo.comentario === "string"
-    ? lido.corpo.comentario.trim().slice(0, 500) : "";
+    ? limparTexto(lido.corpo.comentario).slice(0, 500) : "";
   if (!Number.isInteger(nota) || nota < 1 || nota > 5) {
     return jsonApi({ ok: false, erro: "Escolha de 1 a 5 estrelas." }, { status: 400 });
   }

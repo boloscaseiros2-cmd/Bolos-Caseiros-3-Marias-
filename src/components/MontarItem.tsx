@@ -21,7 +21,7 @@ export function MontarItem({ produto, grupos: gruposProp }: {
   // key={quantidade} antigo remontava o input a cada tecla).
   const [qtdTexto, setQtdTexto] = useState("1");
   const definirQuantidade = (q: number) => {
-    const valor = Math.max(1, Math.floor(q) || 1);
+    const valor = Math.min(99, Math.max(1, Math.floor(q) || 1));
     setQuantidade(valor);
     setQtdTexto(String(valor));
   };
@@ -127,14 +127,14 @@ export function MontarItem({ produto, grupos: gruposProp }: {
         <div className="contador" aria-label="Quantidade">
           <button type="button" aria-label="Diminuir quantidade"
             onClick={() => definirQuantidade(quantidade - 1)}>−</button>
-          <input className="campo-qtd" type="number" min={1} inputMode="numeric" aria-label="Quantidade"
+          <input className="campo-qtd" type="number" min={1} max={99} inputMode="numeric" aria-label="Quantidade"
             value={qtdTexto}
             onFocus={(e) => e.currentTarget.select()}
             onChange={(e) => {
               const texto = e.target.value.replace(/\D/g, "");
               setQtdTexto(texto);
               const valor = Number(texto);
-              if (valor >= 1) setQuantidade(valor);
+              if (valor >= 1) setQuantidade(Math.min(99, valor));
             }}
             onBlur={() => setQtdTexto(String(quantidade))} />
           <button type="button" aria-label="Aumentar quantidade"

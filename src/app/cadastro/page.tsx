@@ -17,6 +17,7 @@ export default function Cadastro() {
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
+  const [aceite, setAceite] = useState(false);
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
@@ -25,12 +26,13 @@ export default function Cadastro() {
     const celular = validarCelularBR(fone);
     if (!celular.ok) return setErro(celular.erro);
     if (senha.length < 6) return setErro("A senha deve ter ao menos 6 caracteres.");
+    if (!aceite) return setErro("Para criar a conta, confirme que leu os Termos de uso e a Política de privacidade.");
     setEnviando(true);
     try {
       const r = await fetch("/api/conta/cadastro", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ nome: nome.trim(), telefone: fone, senha }),
+        body: JSON.stringify({ nome: nome.trim(), telefone: fone, senha, aceite }),
       });
       const d = await r.json().catch(() => null);
       if (!r.ok || !d?.ok) {
@@ -56,7 +58,7 @@ export default function Cadastro() {
       <form className="form" onSubmit={enviar} noValidate>
         <div className="campo-grupo">
           <label className="rotulo" htmlFor="nome">Seu nome</label>
-          <input id="nome" className="campo" autoComplete="name" value={nome}
+          <input id="nome" className="campo" autoComplete="name" maxLength={120} value={nome}
             onChange={(e) => setNome(e.target.value)} placeholder="Como a loja pode te chamar" required />
         </div>
         <div className="campo-grupo">
@@ -70,8 +72,16 @@ export default function Cadastro() {
         <div className="campo-grupo">
           <label className="rotulo" htmlFor="senha">Senha (mínimo 6 caracteres)</label>
           <input id="senha" className="campo" type="password" autoComplete="new-password"
-            value={senha} onChange={(e) => setSenha(e.target.value)} required />
+            value={senha} maxLength={72} onChange={(e) => setSenha(e.target.value)} required />
         </div>
+        <label className="opcao aceite-termos">
+          <input type="checkbox" checked={aceite}
+            onChange={(e) => setAceite(e.target.checked)} required />
+          <span>
+            Li e aceito os <Link href="/termos">Termos de uso</Link> e a{" "}
+            <Link href="/privacidade">Política de privacidade</Link>.
+          </span>
+        </label>
         {erro ? <p className="erro" role="alert">{erro}</p> : null}
         <button type="submit" className="botao botao-principal" disabled={enviando}>
           {enviando ? "Criando…" : "Criar cadastro"}

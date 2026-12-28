@@ -19,6 +19,15 @@ const CORPO_MAX = 8 * 1024;
 
 // A folha de edição pergunta se já pode salvar (tabela existe?).
 export async function GET(req: Request) {
+  const limite = await limitarTaxa(req, {
+    escopo: "admin-produto", limite: 60, janelaSegundos: 600,
+  });
+  if (!limite.permitido) {
+    return jsonApi(
+      { ok: false, erro: "Muitas tentativas. Aguarde alguns minutos." },
+      { status: 429, headers: { "Retry-After": "600" } }
+    );
+  }
   const admin = await exigirAdmin(req);
   if (!admin.ok) return admin.resposta;
   const { liberado } = await lerCatalogoServidor({ forcar: true });

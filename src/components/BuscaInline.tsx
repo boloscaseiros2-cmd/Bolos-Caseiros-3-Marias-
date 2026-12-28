@@ -49,7 +49,7 @@ export function BuscaInline() {
             onChange={(e) => setTermo(e.target.value)}
             placeholder="Pesquisar no cardápio"
             aria-label="Pesquisar no cardápio"
-            autoComplete="off"
+            autoComplete="off" maxLength={80} enterKeyHint="search" inputMode="search"
           />
           <button type="button" className="botao botao-limpar busca-fechar" aria-label="Fechar busca" onClick={() => { setTermo(""); setAberta(false); }}>
             <span className="busca-icone busca-icone-x" aria-hidden="true">🔎</span> Fechar

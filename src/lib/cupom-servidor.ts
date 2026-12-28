@@ -25,8 +25,37 @@ function cabecalhos(s: Servidor) {
 
 export async function consumirUsoCupom(
   s: Servidor,
-  codigo: string
-): Promise<"ok" | "limite" | "erro"> {
+  codigo: string,
+  identidade?: string
+): Promise<"ok" | "limite" | "limite_cliente" | "erro"> {
+  // Com identidade (hash do número): RPC do 009 confere limite total
+  // E por cliente de forma atômica. Antes do 009 a RPC não existe
+  // (404) e cai para o consumo só com limite total, como antes.
+  if (identidade) {
+    try {
+      const r = await fetchComTimeout(
+        `${s.url}/rest/v1/rpc/consumir_cupom_cliente`,
+        {
+          method: "POST",
+          headers: cabecalhos(s),
+          body: JSON.stringify({ p_codigo: codigo, p_identidade: identidade }),
+          cache: "no-store",
+        },
+        TIMEOUT_ESCRITA_MS
+      );
+      if (r.ok) {
+        const resultado = await r.json().catch(() => null);
+        if (resultado === "ok" || resultado === "limite" || resultado === "limite_cliente") {
+          return resultado;
+        }
+        return "erro";
+      }
+      if (r.status !== 404) return "erro";
+      // 404 = SQL 009 ainda não rodado: segue para o consumo antigo.
+    } catch {
+      return "erro";
+    }
+  }
   try {
     const r = await fetchComTimeout(
       `${s.url}/rest/v1/rpc/consumir_cupom`,
@@ -46,7 +75,30 @@ export async function consumirUsoCupom(
   }
 }
 
-export async function estornarUsoCupom(s: Servidor, codigo: string): Promise<boolean> {
+export async function estornarUsoCupom(
+  s: Servidor, codigo: string, identidade?: string
+): Promise<boolean> {
+  // Estorno pareado com o consumo por cliente (009): apaga o uso
+  // daquele cliente e decrementa. Antes do 009, RPC ausente (404)
+  // cai para o estorno antigo abaixo.
+  if (identidade) {
+    try {
+      const r = await fetchComTimeout(
+        `${s.url}/rest/v1/rpc/estornar_cupom_cliente`,
+        {
+          method: "POST",
+          headers: cabecalhos(s),
+          body: JSON.stringify({ p_codigo: codigo, p_identidade: identidade }),
+          cache: "no-store",
+        },
+        TIMEOUT_ESCRITA_MS
+      );
+      if (r.ok) return true;
+      if (r.status !== 404) return false;
+    } catch {
+      return false;
+    }
+  }
   try {
     const r = await fetchComTimeout(
       `${s.url}/rest/v1/rpc/estornar_cupom`,

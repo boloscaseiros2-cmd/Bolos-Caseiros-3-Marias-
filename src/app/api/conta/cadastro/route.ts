@@ -1,5 +1,5 @@
 import {
-  jsonApi, origemPermitida, lerCorpoJson, limitarTaxa,
+  jsonApi, origemPermitida, lerCorpoJson, limitarTaxa, limitarTaxaIdentificador, limparTexto,
 } from "@/lib/servidor-seguranca";
 import { validarCelularBR } from "@/lib/telefone";
 import {
@@ -29,7 +29,7 @@ export async function POST(req: Request) {
   const lido = await lerCorpoJson(req, 4 * 1024);
   if (!lido.ok) return jsonApi({ ok: false, erro: "Confira os dados e tente novamente." }, { status: 400 });
 
-  const nome = typeof lido.corpo.nome === "string" ? lido.corpo.nome.trim().slice(0, 120) : "";
+  const nome = typeof lido.corpo.nome === "string" ? limparTexto(lido.corpo.nome).slice(0, 120) : "";
   const telefoneBruto = typeof lido.corpo.telefone === "string" ? lido.corpo.telefone : "";
   const senha = typeof lido.corpo.senha === "string" ? lido.corpo.senha : "";
   if (nome.length < 2) {
@@ -37,10 +37,22 @@ export async function POST(req: Request) {
   }
   const celular = validarCelularBR(telefoneBruto);
   if (!celular.ok) return jsonApi({ ok: false, erro: celular.erro }, { status: 400 });
+  if (lido.corpo.aceite !== true) {
+    return jsonApi({ ok: false, erro: "Para criar a conta, confirme que leu os Termos de uso e a Política de privacidade." }, { status: 400 });
+  }
   if (senha.length < 6 || senha.length > 72) {
     return jsonApi({ ok: false, erro: "A senha deve ter ao menos 6 caracteres." }, { status: 400 });
   }
 
+  const limiteNumero = await limitarTaxaIdentificador({
+    escopo: "cadastro-numero", identificador: celular.nacional, limite: 5, janelaSegundos: 3600,
+  });
+  if (!limiteNumero.permitido) {
+    return jsonApi(
+      { ok: false, erro: "Muitas tentativas seguidas. Espere alguns minutos e tente de novo." },
+      { status: 429, headers: { "Retry-After": "3600" } }
+    );
+  }
   const sb = supabaseServidor();
   if (!sb) return jsonApi({ ok: false, erro: INDISPONIVEL }, { status: 503 });
 

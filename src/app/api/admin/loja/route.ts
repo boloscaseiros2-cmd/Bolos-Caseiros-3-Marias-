@@ -21,6 +21,15 @@ const CORPO_MAX = 4 * 1024;
 
 // Config atual para preencher a folha de edição + se já pode salvar.
 export async function GET(req: Request) {
+  const limite = await limitarTaxa(req, {
+    escopo: "admin-loja", limite: 60, janelaSegundos: 600,
+  });
+  if (!limite.permitido) {
+    return jsonApi(
+      { ok: false, erro: "Muitas tentativas. Aguarde alguns minutos." },
+      { status: 429, headers: { "Retry-After": "600" } }
+    );
+  }
   const admin = await exigirAdmin(req);
   if (!admin.ok) return admin.resposta;
   const { config, liberado } = await lerConfigLojaServidor({ forcar: true });

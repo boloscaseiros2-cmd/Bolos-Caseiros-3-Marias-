@@ -1,5 +1,5 @@
 import {
-  jsonApi, origemPermitida, lerCorpoJson, limitarTaxa,
+  jsonApi, origemPermitida, lerCorpoJson, limitarTaxa, limitarTaxaIdentificador,
 } from "@/lib/servidor-seguranca";
 import { validarCelularBR } from "@/lib/telefone";
 import {
@@ -32,7 +32,18 @@ export async function POST(req: Request) {
   const senha = typeof lido.corpo.senha === "string" ? lido.corpo.senha : "";
   const celular = validarCelularBR(telefoneBruto);
   if (!celular.ok) return jsonApi({ ok: false, erro: celular.erro }, { status: 400 });
-  if (!senha) return jsonApi({ ok: false, erro: "Informe sua senha." }, { status: 400 });
+  if (!senha || senha.length > 72) return jsonApi({ ok: false, erro: "Informe sua senha." }, { status: 400 });
+  // Limite também por número: trocar de IP não zera as tentativas
+  // contra a senha de uma conta (além do limite por IP acima).
+  const limiteNumero = await limitarTaxaIdentificador({
+    escopo: "login-numero", identificador: celular.nacional, limite: 10, janelaSegundos: 900,
+  });
+  if (!limiteNumero.permitido) {
+    return jsonApi(
+      { ok: false, erro: "Muitas tentativas seguidas. Espere alguns minutos e tente de novo." },
+      { status: 429, headers: { "Retry-After": "900" } }
+    );
+  }
 
   const sb = supabaseServidor();
   if (!sb) return jsonApi({ ok: false, erro: INDISPONIVEL }, { status: 503 });

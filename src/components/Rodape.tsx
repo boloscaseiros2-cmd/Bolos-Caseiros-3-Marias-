@@ -20,6 +20,10 @@ export function Rodape() {
       <nav className="rodape-bloco" aria-label="Links do rodapé">
         <Link href="/conta">Meus pedidos</Link>
         <Link href="/avaliacoes">Avaliações</Link>
+        <Link href="/privacidade">Privacidade</Link>
+        <Link href="/termos">Termos de uso</Link>
+        <Link href="/cookies">Cookies</Link>
+        <Link href="/troca-e-reembolso">Troca e reembolso</Link>
         <a href={linkWhatsApp()} target="_blank" rel="noopener noreferrer">WhatsApp</a>
         {loja.instagram ? (
           <a href={`https://instagram.com/${loja.instagram}`} target="_blank" rel="noopener noreferrer">

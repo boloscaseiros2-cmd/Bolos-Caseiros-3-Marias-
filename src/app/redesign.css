@@ -700,10 +700,67 @@ body::before{content:"";position:fixed;inset:-40%;z-index:-1;pointer-events:none
 .editar-produto-trocar-foto{display:inline-flex;align-items:center;min-height:48px;cursor:pointer}
 .editar-loja-campo input:disabled{opacity:.45}
 
+/* ===== Legal, cookies, aceite (28/12/2026) ===== */
+.legal .bloco p,.legal .bloco li{line-height:1.65}
+.legal .bloco ul{margin:0 0 14px;padding-left:20px}
+.legal-links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:12px}
+.legal-links a,.rodape nav a{display:inline-flex;align-items:center;min-height:44px}
+.aceite-termos{align-items:center;margin:14px 0}
+.aceite-termos input{width:22px;height:22px}
+.aceite-termos a{color:var(--destaque);font-weight:700}
+.aviso-cookies{position:fixed;left:12px;right:12px;z-index:90;
+  bottom:calc(76px + env(safe-area-inset-bottom,0px));
+  background:#2e1a0b;color:#fdf3e3;border:1px solid #5a3a1c;border-radius:18px;
+  padding:14px 16px;box-shadow:0 14px 36px rgba(0,0,0,.5)}
+.aviso-cookies p{margin:0 0 10px;font-size:.92rem;line-height:1.5}
+.aviso-cookies a{color:#e8b34b;font-weight:700}
+.aviso-cookies-botoes{display:flex;gap:10px}
+.aviso-cookies-botoes .botao{flex:1;min-height:48px}
+@media(min-width:768px){.aviso-cookies{left:auto;right:24px;max-width:420px;bottom:24px}}
+
+/* Fitts: alvos de toque principais com pelo menos 44px */
+.busca-atalho{display:flex;align-items:center;min-height:48px}
+.estrela-botao{min-width:44px;min-height:44px;display:inline-grid;place-items:center}
+.opcao{min-height:48px}
+
+/* Contraste conferido: branco sobre o gradiente do botão principal
+   (antes começava em #c05f33 = 4,26:1; agora #a84a2b = 5,5:1) e
+   título do hero sobre a parte clara do fundo. */
+.botao-principal{background:linear-gradient(120deg,#a84a2b,var(--vermelho-terracota))}
+.hero{background:linear-gradient(120deg,#7a1f2b,#2e1a0b 55%,#6e3418);background-size:220% 220%}
+
+/* 39. Botão elástico nos CTAs principais: encolhe ao tocar e volta
+   com leve elasticidade ao soltar. Remover: este bloco. */
+.botao-principal{transition:transform .32s cubic-bezier(.34,1.8,.64,1),filter .2s ease}
+.botao-principal:active{transform:scale(.955);transition-duration:.07s}
+
+/* 40. Finalizar vira progresso ao enviar: barra indeterminada dentro
+   do botão enquanto registra; erro volta ao normal (nunca trava).
+   Remover: este bloco e o estado enviando em Checkout.tsx. */
+.botao-enviando{pointer-events:none}
+.botao-enviando::before{content:"";position:absolute;left:0;bottom:0;height:4px;width:40%;
+  border-radius:999px;background:#fdf3e3;animation:progresso-envio 1s ease-in-out infinite alternate}
+@keyframes progresso-envio{from{left:0}to{left:60%}}
+
+/* 41. Fim da lista estica: mantém o esticão nativo do celular ao
+   chegar no fim da página (sem travar a rolagem). Remover: este bloco. */
+html,body{overscroll-behavior-y:auto}
+
+/* 42. Hero revela com máscara suave ao abrir: recorte abre em ~0,55s
+   sem atrasar o conteúdo (catálogo já carregado). Remover: este bloco. */
+.hero{animation:hero-revela .55s cubic-bezier(.22,1,.36,1) both,hero-gradiente 14s ease-in-out infinite alternate}
+@keyframes hero-revela{from{clip-path:inset(0 0 14% 0 round 28px)}to{clip-path:inset(0 0 0 0 round 28px)}}
+
+@media(prefers-reduced-motion:reduce){
+  .botao-principal,.botao-principal:active{transition:none;transform:none}
+  .botao-enviando::before{animation:none;width:100%}
+  .hero{animation:none}
+}
+
 /* Pedidos e cupons da loja (fase C): páginas da dona dentro da
    própria loja, no design dela, mobile primeiro — só a admin vê
    (menu, lista e APIs conferidos no servidor).
-   43. Cartões de pedido/cupom sobem ao abrir a lista (remover:
+   39. Cartões de pedido/cupom sobem ao abrir a lista (remover:
    apagar este bloco, src/components/PedidosLoja.tsx,
    src/components/CuponsLoja.tsx, src/components/AcessoLoja.tsx,
    as páginas /pedidos-da-loja e /cupons-da-loja e os links da

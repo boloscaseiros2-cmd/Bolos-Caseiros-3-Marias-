@@ -10,6 +10,7 @@ import { clienteDaRequisicao } from "@/lib/conta-servidor";
 import { validarCelularBR } from "@/lib/telefone";
 import {
   jsonApi, origemPermitida, escaparIlike, limitarTaxa, detectarArquivo, sha256Hex,
+  limparTexto, hashIdentidadeCliente,
 } from "@/lib/servidor-seguranca";
 import {
   fetchComTimeout, TIMEOUT_ESCRITA_MS, TIMEOUT_LEITURA_MS, TIMEOUT_UPLOAD_MS,
@@ -44,7 +45,7 @@ function gerarCodigo(): string {
 }
 
 function texto(v: unknown, max: number): string {
-  return typeof v === "string" ? v.trim().slice(0, max) : "";
+  return typeof v === "string" ? limparTexto(v).slice(0, max) : "";
 }
 
 type PedidoExistente = {
@@ -319,13 +320,20 @@ export async function POST(req: Request) {
   // condicional antes dele, com timeout).
   async function estornarCupom() {
     if (!cupomCodigo) return;
-    const ok = await estornarUsoCupom({ url: url!, chave: chave! }, cupomCodigo);
+    const ok = await estornarUsoCupom(
+      { url: url!, chave: chave! }, cupomCodigo, identidadeCupom
+    );
     if (!ok) console.error("pedido: não foi possível estornar o cupom");
   }
 
+  // Identidade para o limite de cupom por cliente (009): hash do
+  // número informado (vale logado ou visitante), nunca o número cru.
+  const identidadeCupom = hashIdentidadeCliente(
+    `tel:${celularValido.ok ? celularValido.nacional : telefone.replace(/\D/g, "")}`
+  );
   let cupomConsumido = false;
   if (cupomCodigo) {
-    const consumo = await consumirUsoCupom({ url, chave }, cupomCodigo);
+    const consumo = await consumirUsoCupom({ url, chave }, cupomCodigo, identidadeCupom);
     if (consumo === "erro") {
       // Timeout/falha ao consumir: não registra pedido sem saber se o
       // uso foi contado; erro genérico para tentar de novo.
@@ -338,7 +346,12 @@ export async function POST(req: Request) {
     cupomConsumido = consumo === "ok";
     if (!cupomConsumido) {
       await apagarUploadOrfao();
-      return jsonApi({ ok: false, cupomInvalido: true, erro: "Esse cupom já atingiu o limite de usos." });
+      return jsonApi({
+        ok: false, cupomInvalido: true,
+        erro: consumo === "limite_cliente"
+          ? "Esse cupom já foi usado neste número o máximo de vezes permitido."
+          : "Esse cupom já atingiu o limite de usos.",
+      });
     }
   }
 

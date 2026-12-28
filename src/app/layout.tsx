@@ -10,6 +10,7 @@ import { loja } from "@/config/loja";
 import { Interacoes } from "@/components/Interacoes";
 import { Abertura } from "@/components/Abertura";
 import { ConfirmarHost } from "@/components/Confirmar";
+import { AvisoCookies } from "@/components/AvisoCookies";
 
 export const metadata: Metadata = {
   icons: { icon: loja.logo, apple: loja.logo },
@@ -75,6 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <BotaoWhatsApp />
         <Interacoes />
         <ConfirmarHost />
+        <AvisoCookies />
       </body>
     </html>
   );

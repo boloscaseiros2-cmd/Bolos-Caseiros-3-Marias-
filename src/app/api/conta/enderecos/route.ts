@@ -1,5 +1,5 @@
 import {
-  jsonApi, origemPermitida, lerCorpoJson, limitarTaxa,
+  jsonApi, origemPermitida, lerCorpoJson, limitarTaxa, limparTexto,
 } from "@/lib/servidor-seguranca";
 import {
   supabaseServidor, cabecalhosServidor, clienteDaRequisicao,
@@ -16,7 +16,7 @@ import {
 type Linha = Record<string, unknown>;
 
 function texto(v: unknown, max: number): string {
-  return typeof v === "string" ? v.trim().slice(0, max) : "";
+  return typeof v === "string" ? limparTexto(v).slice(0, max) : "";
 }
 
 function formatar(c: Record<string, string>): string {

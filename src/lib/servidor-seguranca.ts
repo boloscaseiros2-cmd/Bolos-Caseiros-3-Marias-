@@ -69,6 +69,15 @@ export async function lerCorpoJson(req: Request, maxBytes: number): Promise<Resu
 
 // Escapa curingas do ilike do PostgREST: sem isso "%" casaria com qualquer
 // cupom. A comparação continua sem diferenciar maiúsculas/minúsculas.
+// Texto livre do cliente (nome, observação, endereço, comentário) é só
+// texto: tira caracteres de controle e < > para nunca virar marcação
+// em nenhuma tela (o React já escapa; isto é a segunda trava, no
+// servidor). Observação nunca é instrução executada: não há chatbot
+// nem IA lendo o pedido, ela só vai escrita para a loja.
+export function limparTexto(valor: string): string {
+  return valor.replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim();
+}
+
 export function escaparIlike(valor: string): string {
   return valor.replace(/[\\%_]/g, (c) => `\\${c}`);
 }
@@ -201,4 +210,29 @@ export async function limitarTaxa(
     permitido: contar ? contagem <= opcoes.limite : contagem < opcoes.limite,
     contagem,
   };
+}
+
+// Limite de taxa por identificador (ex.: telefone no login), além do
+// limite por IP: trocar de IP não zera as tentativas contra um número.
+// O identificador entra só como HMAC, nunca cru no banco/log.
+export async function limitarTaxaIdentificador(
+  opcoes: { escopo: string; identificador: string; limite: number; janelaSegundos: number }
+): Promise<{ permitido: boolean; contagem: number }> {
+  const chave = chaveLimite(opcoes.escopo, opcoes.identificador);
+  const contagem =
+    (await contarCompartilhado(chave, opcoes.limite, opcoes.janelaSegundos, true)) ??
+    contarMemoria(chave, opcoes.janelaSegundos, true);
+  return { permitido: contagem <= opcoes.limite, contagem };
+}
+
+// Identidade do cliente para o limite de cupom por cliente: HMAC do
+// telefone (ou da conta), sem guardar o número cru na tabela de usos.
+export function hashIdentidadeCliente(identidade: string): string {
+  const segredo =
+    process.env.RATE_LIMIT_SECRET ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    "cardapio-rate-limit-sem-segredo-configurado";
+  return createHmac("sha256", segredo)
+    .update(`cupom-cliente-v1:${identidade}`)
+    .digest("hex");
 }

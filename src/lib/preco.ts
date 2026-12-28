@@ -96,7 +96,7 @@ function montarValidado(
       nome,
       preco: precoComExtras(precoBase, grupos, escolhas),
       quantidade: quantidadeDe(x),
-      obs: typeof x.obs === "string" ? x.obs.slice(0, 250) : "",
+      obs: typeof x.obs === "string" ? x.obs.replace(/[\u0000-\u001f\u007f<>]/g, " ").slice(0, 250) : "",
       montagem: grupos.flatMap((g) => escolhas[g.id] ?? []),
       foto,
     },

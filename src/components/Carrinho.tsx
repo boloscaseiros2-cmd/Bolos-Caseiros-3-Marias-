@@ -125,7 +125,7 @@ export function useCarrinho() {
   const alterar = useCallback((id: string, qtd: number) => {
     let atual = ler();
     if (qtd <= 0) atual = atual.filter((x) => x.id !== id);
-    else atual = atual.map((x) => (x.id === id ? { ...x, quantidade: qtd } : x));
+    else atual = atual.map((x) => (x.id === id ? { ...x, quantidade: Math.min(99, Math.floor(qtd)) } : x));
     gravar(atual);
   }, []);
 
@@ -184,7 +184,7 @@ function CampoQuantidade({ item, aoAlterar }: { item: ItemCarrinho; aoAlterar: (
     <div className="contador">
       <button type="button" aria-label={`Diminuir quantidade de ${item.nome}`}
         onClick={() => aoAlterar(item.id, item.quantidade - 1)}>−</button>
-      <input id={`qtd-${item.id}`} className="campo-qtd" type="number" min={1} inputMode="numeric"
+      <input id={`qtd-${item.id}`} className="campo-qtd" type="number" min={1} max={99} inputMode="numeric"
         aria-label={`Quantidade de ${item.nome}`}
         value={texto}
         onFocus={(e) => { focado.current = true; e.currentTarget.select(); }}

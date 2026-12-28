@@ -38,7 +38,7 @@ export default function PaginaBusca() {
             value={termo}
             onChange={(e) => setTermo(e.target.value)}
             placeholder="Ex.: bolo de cenoura"
-            autoComplete="off"
+            autoComplete="off" maxLength={80} enterKeyHint="search" inputMode="search"
           />
           {buscou ? (
             <button type="button" className="botao botao-limpar" onClick={() => setTermo("")}>
