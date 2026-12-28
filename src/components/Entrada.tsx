@@ -5,10 +5,9 @@ import { loja } from "@/config/loja";
 // Animação 35 — intro de carregamento temática (removível, ver
 // docs/ANIMACOES.md; substitui a 20, entrada em vídeo, removida a
 // pedido do Gustavo em 28/12/2026: nada de vídeo na abertura).
-// Ao abrir a página (uma vez por sessão, só na inicial): um pote de
-// vidro desenhado em CSS vai enchendo em camadas — massa de
-// chocolate, creme, massa, cobertura escorrendo — com granulado
-// caindo dentro do pote, a logo real da loja surgindo acima, o nome
+// Ao abrir a página (uma vez por sessão, só na inicial): a foto real do bolo de pote
+// da loja vai sendo revelada em faixas de baixo para cima, como
+// enchendo em camadas — massa, creme, massa, cobertura com coco — a logo real da loja surgindo acima, o nome
 // da loja e uma barrinha de progresso em calda (vermelho→dourado),
 // tudo na paleta da loja e sobre fundo marrom com textura xadrez
 // sutil e brilho quente (nunca cor sólida chapada, nada genérico).
@@ -28,20 +27,6 @@ const DURACAO_MS = 4400;
 const SAIDA_MS = 1550;
 const VOO_MS = 1050;
 const VOO_ATRASO_MS = 60;
-
-// Granulado dentro do pote: poucos, determinísticos, cores da paleta.
-const GRANULADO = [
-  { x: 18, atraso: 2.7, cor: "#e5484d", giro: 24 },
-  { x: 30, atraso: 2.95, cor: "#e8b34b", giro: -32 },
-  { x: 42, atraso: 2.85, cor: "#fdf3e3", giro: 58 },
-  { x: 54, atraso: 3.15, cor: "#dd8446", giro: -18 },
-  { x: 66, atraso: 2.75, cor: "#e5484d", giro: 41 },
-  { x: 76, atraso: 3.25, cor: "#e8b34b", giro: -55 },
-  { x: 24, atraso: 3.4, cor: "#fdf3e3", giro: -24 },
-  { x: 48, atraso: 3.5, cor: "#e5484d", giro: 33 },
-  { x: 60, atraso: 3.35, cor: "#fdf3e3", giro: -44 },
-  { x: 84, atraso: 3.05, cor: "#dd8446", giro: 19 },
-];
 
 export function Entrada({ aoTerminar }: { aoTerminar: () => void }) {
   const [saindo, setSaindo] = useState(false);
@@ -180,29 +165,15 @@ export function Entrada({ aoTerminar }: { aoTerminar: () => void }) {
 
         <div className="entrada-pote-cena" aria-hidden="true">
           <span className="entrada-led" />
-          <div className="entrada-tampa" />
-          <div className="entrada-pote">
-            <div className="entrada-camada entrada-camada-massa entrada-camada-1" />
-            <div className="entrada-camada entrada-camada-creme entrada-camada-2" />
-            <div className="entrada-camada entrada-camada-massa entrada-camada-3" />
-            <div className="entrada-camada entrada-camada-cobertura entrada-camada-4">
-              <span className="entrada-gota entrada-gota-a" />
-              <span className="entrada-gota entrada-gota-b" />
-              <span className="entrada-gota entrada-gota-c" />
-              <span className="entrada-gota entrada-gota-d" />
-            </div>
-            {GRANULADO.map((g, i) => (
-              <span
-                key={i}
-                className="entrada-granulado"
-                style={{
-                  left: `${g.x}%`,
-                  background: g.cor,
-                  animationDelay: `${g.atraso}s`,
-                  ["--giro" as string]: `${g.giro}deg`,
-                }}
-              />
-            ))}
+          {/* Pote de verdade: foto real do bolo de pote da loja,
+              revelada em faixas de baixo para cima, no mesmo ritmo
+              de enchimento de antes (massa, creme, massa, cobertura
+              com coco). Nada desenhado em CSS. */}
+          <div className="entrada-pote entrada-pote-foto">
+            <span className="entrada-faixa entrada-faixa-1" />
+            <span className="entrada-faixa entrada-faixa-2" />
+            <span className="entrada-faixa entrada-faixa-3" />
+            <span className="entrada-faixa entrada-faixa-4" />
             <span className="entrada-vidro-brilho" />
           </div>
           <span className="entrada-pote-sombra" />

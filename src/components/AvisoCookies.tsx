@@ -17,8 +17,8 @@ export function AvisoCookies() {
     } catch { /* sem armazenamento: não mostra */ }
   }, []);
 
-  function responder(resposta: "entendi" | "recusar") {
-    try { localStorage.setItem(CHAVE, resposta); } catch { /* segue */ }
+  function aceitar() {
+    try { localStorage.setItem(CHAVE, "aceitar"); } catch { /* segue */ }
     setVisivel(false);
   }
 
@@ -31,11 +31,8 @@ export function AvisoCookies() {
         <Link href="/cookies">Saiba mais</Link>
       </p>
       <div className="aviso-cookies-botoes">
-        <button type="button" className="botao botao-principal" onClick={() => responder("entendi")}>
-          Entendi
-        </button>
-        <button type="button" className="botao botao-secundario" onClick={() => responder("recusar")}>
-          Recusar
+        <button type="button" className="botao botao-principal" onClick={aceitar}>
+          Aceitar cookies
         </button>
       </div>
     </div>
