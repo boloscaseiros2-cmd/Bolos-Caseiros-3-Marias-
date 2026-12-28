@@ -705,8 +705,8 @@ body::before{content:"";position:fixed;inset:-40%;z-index:-1;pointer-events:none
 .legal .bloco ul{margin:0 0 14px;padding-left:20px}
 .legal-links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:12px}
 .legal-links a,.rodape nav a{display:inline-flex;align-items:center;min-height:44px}
-.aceite-termos{align-items:center;margin:10px 0;flex-wrap:nowrap;font-size:.86rem;white-space:nowrap}
-.aceite-termos input{width:22px;height:22px}
+.aceite-termos{display:flex;align-items:center;gap:8px;margin:2px 0 8px;padding:0;border:0;background:none;min-height:0;font-size:.82rem;line-height:1.25;white-space:nowrap}
+.aceite-termos input{width:18px;height:18px;flex:0 0 auto;margin:0}
 .aceite-termos a{color:var(--destaque);font-weight:700}
 .aviso-cookies{position:fixed;left:12px;right:12px;z-index:90;
   bottom:calc(76px + env(safe-area-inset-bottom,0px));
