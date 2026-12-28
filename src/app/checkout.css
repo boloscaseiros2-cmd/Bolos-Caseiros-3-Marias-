@@ -1,0 +1,43 @@
+/* Complementos do design system — blocos do checkout, opções de rádio,
+   valores do pedido e o formulário de endereço de entrega. */
+.bloco {
+  background:var(--branco); border:1px solid var(--fundo-200); border-radius:var(--raio);
+  padding:var(--esp-5) var(--esp-4); margin-bottom:var(--esp-4);
+}
+.bloco-titulo { font-size:1.05rem; margin:0 0 var(--esp-4); color:var(--apoio-900); text-transform:uppercase; letter-spacing:.4px; }
+.sub-titulo { font-size:.95rem; margin:var(--esp-4) 0 var(--esp-3); color:var(--apoio-900); }
+.bloco .campo-grupo { margin-bottom:var(--esp-4); }
+.bloco .campo-grupo:last-child { margin-bottom:0; }
+
+.opcoes { border:0; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--esp-3); }
+.opcoes-linha { flex-direction:row; gap:var(--esp-4); flex-wrap:wrap; }
+.opcao {
+  display:flex; align-items:flex-start; gap:var(--esp-3); padding:var(--esp-2) 0;
+  cursor:pointer; min-height:var(--toque);
+}
+.opcao input[type="radio"], .opcao input[type="checkbox"] {
+  width:20px; height:20px; margin:2px 0 0; flex:none; accent-color:var(--apoio-700); cursor:pointer;
+}
+.opcao > span { display:flex; flex-direction:column; gap:2px; }
+.opcao-linha > span { flex-direction:row; }
+.opcao-detalhe { color:var(--texto-suave); font-size:.85rem; }
+
+.pix-dados {
+  background:var(--apoio-100); border:1px solid var(--apoio-300); border-radius:var(--raio);
+  padding:var(--esp-3) var(--esp-4); margin:var(--esp-3) 0 var(--esp-4);
+}
+.pix-dados p { margin:0 0 var(--esp-1); font-size:.9rem; }
+.pix-dados p:last-child { margin-bottom:0; }
+
+.endereco-campos {
+  margin-top:var(--esp-4); padding-top:var(--esp-4); border-top:1px solid var(--fundo-200);
+}
+.valores { margin:0 0 var(--esp-3); }
+.valores > div { display:flex; justify-content:space-between; gap:var(--esp-4); padding:var(--esp-1) 0; }
+.valores dt { color:var(--texto-suave); font-size:.92rem; }
+.valores dd { margin:0; font-weight:600; }
+.valor-pagar {
+  font-size:1.15rem; margin:0; padding-top:var(--esp-3);
+  border-top:1px solid var(--fundo-200); color:var(--apoio-900);
+}
+.contador-obs { text-align:right; }

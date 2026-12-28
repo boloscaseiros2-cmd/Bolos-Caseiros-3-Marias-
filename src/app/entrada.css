@@ -1,0 +1,131 @@
+/* Tela de entrada genérica: logo, nome, slogan, imagem da config
+   (loja.fotoEntrada) e botão "Ver cardápio". Sem emojis caindo.
+   Animações só com transform/opacity; botão disponível ao aparecer. */
+.entrada{position:fixed;inset:0;z-index:120;overflow:hidden;color:#fff7ed;background:transparent}
+.entrada-fundo{position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(90% 60% at 85% 8%,rgba(20,184,166,.34),transparent 62%),
+    radial-gradient(80% 55% at 8% 88%,rgba(13,148,136,.28),transparent 60%),
+    radial-gradient(130% 95% at 50% -10%,#0f766e 0%,var(--tema-escuro) 48%,#082f2a 100%)}
+.entrada-luz{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(46% 34% at 50% 62%,rgba(45,212,191,.26),transparent 70%);
+  animation:entrada-luz-respira 6s ease-in-out infinite alternate}
+@keyframes entrada-luz-respira{from{opacity:.55;transform:scale(1)}to{opacity:1;transform:scale(1.14)}}
+.entrada-orbe{position:absolute;border-radius:50%;pointer-events:none;opacity:.5}
+.entrada-orbe-a{width:44vmin;height:44vmin;left:-14vmin;top:-8vmin;opacity:.65;
+  background:radial-gradient(circle,rgba(45,212,191,.34),transparent 68%);
+  animation:entrada-orbe-a 9s ease-in-out infinite alternate}
+.entrada-orbe-b{width:52vmin;height:52vmin;right:-20vmin;bottom:-16vmin;
+  background:radial-gradient(circle,rgba(153,246,228,.4),transparent 68%);
+  animation:entrada-orbe-b 11s ease-in-out infinite alternate}
+@keyframes entrada-orbe-a{from{transform:translate(0,0)}to{transform:translate(9vmin,7vmin)}}
+@keyframes entrada-orbe-b{from{transform:translate(0,0)}to{transform:translate(-8vmin,-9vmin)}}
+.entrada-conteudo{position:relative;z-index:2;height:100%;max-width:520px;margin:0 auto;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  padding:calc(16px + env(safe-area-inset-top,0px)) 20px calc(16px + env(safe-area-inset-bottom,0px));
+  text-align:center}
+.entrada-logo-wrap{position:relative;line-height:0}
+.entrada-logo{width:min(148px,20vh,36vw);height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;
+  box-shadow:0 18px 44px rgba(0,0,0,.5);
+  animation:entrada-logo-premium .85s cubic-bezier(.22,1,.36,1) .08s backwards}
+@keyframes entrada-logo-premium{
+  from{opacity:0;transform:scale(.72) rotate(-9deg)}
+  60%{opacity:1;transform:scale(1.05) rotate(2deg)}
+  to{opacity:1;transform:scale(1) rotate(0)}}
+.entrada-anel-svg{position:absolute;inset:-11px;width:calc(100% + 22px);height:calc(100% + 22px);
+  transform:rotate(-90deg);pointer-events:none}
+.entrada-anel-svg circle{fill:none;stroke-width:1.6}
+.entrada-anel-trilha{stroke:rgba(153,246,228,.22)}
+.entrada-anel-linha{stroke:#2dd4bf;stroke-linecap:round;stroke-dasharray:296;stroke-dashoffset:0;
+  animation:entrada-anel-desenha 1s cubic-bezier(.65,0,.25,1) .12s both}
+@keyframes entrada-anel-desenha{from{stroke-dashoffset:296}to{stroke-dashoffset:0}}
+.entrada-brilho{position:absolute;inset:0;border-radius:50%;overflow:hidden;pointer-events:none;opacity:0;
+  background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.5) 50%,transparent 68%);
+  transform:translateX(-130%);animation:entrada-brilho-passa .8s ease .62s both}
+@keyframes entrada-brilho-passa{
+  0%{opacity:0;transform:translateX(-130%)}
+  25%{opacity:1}
+  100%{opacity:0;transform:translateX(130%)}}
+.entrada-produto{position:relative;width:min(440px,52vh,86vw);aspect-ratio:1;line-height:0;
+  animation:entrada-foto-revela 1s cubic-bezier(.22,1,.36,1) .22s backwards}
+@keyframes entrada-foto-revela{
+  from{opacity:0;transform:scale(1.16) translateY(26px)}
+  to{opacity:1;transform:scale(1) translateY(0)}}
+/* Imagem da entrada (config): ocupa o quadrado arredondado; troque
+   loja.fotoEntrada pela foto real ou deixe "" para não mostrar. */
+.entrada-foto-reserva{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  border-radius:28px;box-shadow:0 26px 60px rgba(0,0,0,.55);
+  animation:entrada-foto-respira 7s ease-in-out infinite alternate}
+@keyframes entrada-foto-respira{from{transform:scale(1)}to{transform:scale(1.035)}}
+.entrada-botao{appearance:none;border:0;cursor:pointer;min-height:54px;padding:0 38px;border-radius:999px;
+  margin-top:2px;background:var(--tema-principal);color:#04211d;font-size:1.12rem;font-weight:800;letter-spacing:.01em;
+  box-shadow:0 14px 34px rgba(20,184,166,.35),0 10px 26px rgba(0,0,0,.4);
+  transition:transform .18s ease,filter .18s ease;position:relative;
+  animation:entrada-sobe .55s cubic-bezier(.22,1,.36,1) .68s backwards}
+.entrada-botao::after{content:"";position:absolute;inset:0;border-radius:999px;
+  border:2px solid rgba(153,246,228,.8);opacity:0;pointer-events:none;
+  animation:entrada-pulso 2.2s ease-out 1.5s infinite}
+@keyframes entrada-pulso{0%{opacity:.75;transform:scale(1)}70%{opacity:0;transform:scale(1.16)}100%{opacity:0;transform:scale(1.16)}}
+.entrada-botao:hover{filter:brightness(1.05)}
+.entrada-botao:active{transform:scale(.95)}
+.entrada-botao:focus-visible{outline:3px solid #99f6e4;outline-offset:3px}
+@keyframes entrada-sobe{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@media(max-height:640px){
+  .entrada-logo{width:min(92px,16vh,30vw)}
+  .entrada-produto{width:min(300px,46vh,80vw)}
+  .entrada-conteudo{gap:10px}
+}
+
+/* ABERTURA ao tocar em "Ver cardápio" (~1s, só transform/opacity, sem
+   travada): a logo voa para o cabeçalho, a imagem voa encolhendo para o
+   atalho do carrinho, o botão some e o fundo recua revelando o
+   cardápio já pronto por baixo — sem revelação ao rolar. */
+.entrada-saindo{pointer-events:none}
+.entrada-saindo .entrada-fundo{animation:entrada-fundo-minimiza .85s ease-in-out both}
+@keyframes entrada-fundo-minimiza{
+  0%{opacity:1;transform:scale(1)}
+  60%{opacity:.45}
+  100%{opacity:0;transform:scale(.96)}}
+.entrada-saindo .entrada-logo-wrap,
+.entrada-saindo .entrada-produto,
+.entrada-saindo .entrada-botao{will-change:transform,opacity}
+.entrada-saindo .entrada-logo-wrap{animation:entrada-logo-para-cabecalho .95s cubic-bezier(.45,0,.25,1) both}
+@keyframes entrada-logo-para-cabecalho{
+  0%{transform:translate(0,0) scale(1);opacity:1}
+  70%{opacity:1}
+  100%{transform:translate(var(--logo-x,-38vw),var(--logo-y,-40vh)) scale(var(--logo-escala,.42));opacity:0}}
+.entrada-saindo .entrada-produto{animation:entrada-produto-para-carrinho .95s cubic-bezier(.45,0,.25,1) both}
+@keyframes entrada-produto-para-carrinho{
+  0%{transform:translate(0,0) scale(1);opacity:1}
+  45%{transform:translate(calc(var(--produto-x,33vw)*.42),calc(var(--produto-y,-34vh)*.42)) scale(.58);opacity:1}
+  75%{opacity:.9}
+  100%{transform:translate(var(--produto-x,33vw),var(--produto-y,-34vh)) scale(var(--produto-escala,.12));opacity:0}}
+.entrada-saindo .entrada-botao{animation:entrada-botao-comprime .5s ease-in both}
+@keyframes entrada-botao-comprime{
+  0%{transform:scale(1);opacity:1}
+  30%{transform:scale(.9);opacity:1}
+  100%{transform:scale(.82) translateY(10px);opacity:0}}
+.entrada-saindo .entrada-botao::after{display:none}
+.entrada-saindo .entrada-orbe,
+.entrada-saindo .entrada-luz{animation:none;opacity:0;transition:opacity .4s ease}
+
+@media(prefers-reduced-motion:reduce){
+  .entrada *{animation:none!important;transition:none!important}
+  .entrada-logo,.entrada-foto-reserva,.entrada-botao{opacity:1;transform:none}
+  .entrada-orbe,.entrada-brilho,.entrada-botao::after{display:none}
+  .entrada-anel-linha{stroke-dashoffset:0}
+  }
+
+/* Busca inline que expande no hero, sem página nova */
+.busca-inline{margin-top:12px;text-align:left}
+.busca-inline .busca-atalho{width:100%;border:0;cursor:pointer;font:inherit;text-align:left}
+.busca-inline-form{display:flex;gap:8px;animation:busca-expande .38s cubic-bezier(.22,1,.36,1) both;transform-origin:top center}
+.busca-inline-campo{flex:1;min-width:0}
+.busca-inline-resultados{margin-top:14px}
+.busca-inline-vazio{color:#fff;margin:14px 0 0}
+@keyframes busca-expande{from{opacity:0;transform:scaleY(.4)}to{opacity:1;transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.busca-inline-form{animation:none}}
+
+.entrada-textos{text-align:center;display:flex;flex-direction:column;gap:4px}
+.entrada-nome{margin:0;font-size:clamp(1.4rem,6vw,2rem);font-weight:800;color:var(--texto)}
+.entrada-slogan{margin:0;color:var(--texto-suave);font-size:1rem}

@@ -1,0 +1,450 @@
+/* Tema e animações numeradas (1–18; mapa em docs/ANIMACOES.md).
+   Cores principais: src/config/loja.ts. Tons derivados aqui e em
+   globais.css. */
+:root{--fundo-50:#e6f4f1;--fundo-100:#e6f4f1;--fundo-200:#bfe3dd;--tema-escuro:var(--tema-escuro)}
+body{background:#e6f4f1 radial-gradient(#bfe3dd 1.5px,transparent 1.6px) 0 0/22px 22px}
+.conteudo{padding-top:var(--esp-3)}
+.cabecalho,.cabecalho-topo{background:var(--tema-escuro)}
+.faixa-loja{background:var(--apoio-500)}
+.marca-nome{font-weight:800}
+.hero{background:var(--apoio-700);color:#fff;text-align:left;padding:20px;border-radius:28px 28px 28px 6px}
+.hero-titulo{color:var(--tema-principal);font-size:clamp(2rem,9vw,3.4rem);line-height:1.05;margin-bottom:8px}
+.hero p{margin:0 0 6px;color:#fff}
+.busca-atalho{display:block;margin-top:12px;background:#fff;color:var(--texto);border-radius:999px;padding:12px 18px;text-decoration:none}
+.trilho{position:sticky;top:0;z-index:20;display:flex;gap:8px;overflow-x:auto;padding:10px 0;background:#e6f4f1}
+.trilho a{flex:none;min-height:44px;display:flex;align-items:center;gap:6px;padding:0 14px;background:#fff;border:1px solid #bfe3dd;border-radius:999px;font-weight:700;color:var(--tema-escuro);text-decoration:none}
+.trilho a:active{transform:scale(.96);background:var(--tema-principal)}
+.grupo{scroll-margin-top:72px}
+.grupo h2{color:var(--tema-escuro);margin:20px 0 10px}
+.grade-produtos{grid-template-columns:minmax(0,1fr);gap:10px}
+.card{border:0;border-radius:20px;background:#fff;box-shadow:0 3px 0 #bfe3dd}
+.card-link{display:flex;gap:12px;padding:12px;align-items:center}
+.card-link:active{transform:scale(.985)}
+.card-emoji{flex:0 0 64px;height:64px;display:grid;place-items:center;font-size:2rem;background:#ccfbf1;border-radius:50% 50% 50% 14px}
+.card-foto{flex:0 0 92px;height:92px;border-radius:16px;overflow:hidden;background:var(--fundo-geral)}
+.card-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.card-corpo{padding:0;flex:1;min-width:0;overflow-wrap:anywhere}
+.card-nome,.card-obs{margin:0 0 2px}
+.card-preco{margin:0;font-size:1.15rem;font-weight:800;color:var(--apoio-700)}
+.card-aviso{color:var(--aviso);font-size:.78rem;margin:2px 0 0}
+.botao{border-radius:999px;min-height:48px}
+.botao-principal{background:var(--tema-escuro);color:#fff}
+.form{background:#fff;padding:18px;border-radius:24px;box-shadow:0 3px 0 #bfe3dd}
+.campo{font-size:16px;min-height:48px}
+textarea.campo{resize:none;overflow-y:hidden;max-height:180px}
+.form .botao,.produto-info .botao{width:100%}
+.abertura{position:fixed;inset:0;z-index:100;display:grid;place-content:center;text-align:center;background:var(--tema-escuro);color:var(--tema-principal);pointer-events:none;animation:sair .4s 1.1s forwards}
+.abertura span{font-size:3.5rem;animation:pular .7s ease-out both}
+.abertura strong{font-size:2rem}
+@keyframes pular{from{transform:translateY(24px) scale(.7);opacity:0}}
+@keyframes sair{to{opacity:0;visibility:hidden}}
+.barra{display:none}
+@media(max-width:767px){
+.barra{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:55;background:#fff;border-top:1px solid #bfe3dd;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+.barra a{min-height:52px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:.85rem;font-weight:700;border-radius:999px;color:var(--texto)}
+.barra a[aria-current=page]{background:var(--tema-principal)}
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+.whatsapp{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+@media(min-width:768px){.grade-produtos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1024px){.grade-produtos{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.abertura{display:none}}
+/* Tema tema escuro com detalhes cor principals */
+:root{--fundo-50:var(--fundo-geral);--fundo-100:var(--superficie);--fundo-200:#1e4a56;--branco:var(--superficie);--tema-100:#16424e;--tema-700:#5eead4;--apoio-700:#2dd4bf;--aviso:#ffd27a;--aviso-fundo:#3b2a10}
+html{color-scheme:dark}
+body{background:#08181e radial-gradient(var(--superficie) 1.5px,transparent 1.6px) 0 0/22px 22px;color:var(--texto)}
+.cabecalho,.cabecalho-topo{background:var(--tema-escuro)}
+.faixa-loja{background:#0d2b33;border-bottom:2px solid var(--tema-principal)}
+.marca{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}
+.marca-logo{grid-row:span 2;width:36px;height:56px;border-radius:10px}
+.hero{background:linear-gradient(135deg,#0f766e,#0d2b33);animation:surgir .6s both}
+.trilho{background:#08181e}
+.trilho a,.card,.form,.barra{background:var(--superficie);color:var(--texto);border-color:#1e4a56;box-shadow:0 3px 0 #051014}
+.trilho a:active,.barra a[aria-current=page]{background:var(--tema-principal);color:#08181e}
+.busca-atalho{background:var(--texto);color:#0d2b33}
+.grupo h2{color:var(--texto);border-left:5px solid var(--tema-principal);padding-left:10px}
+.botao-principal{background:var(--tema-principal);color:#08181e}
+.campo{background:var(--fundo-geral);color:var(--texto)}
+.card{animation:surgir .45s both;transition:transform .16s}
+.card-foto{flex:0 0 92px;height:92px;border-radius:16px;overflow:hidden;background:var(--fundo-geral)}
+.card-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.abertura{background:radial-gradient(#0f766e,#08181e 70%);animation:sair .4s 1.4s forwards}
+.abertura img{width:130px;margin:0 auto 14px;border-radius:24px;animation:pular .7s ease-out both}
+@keyframes surgir{from{opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){.card,.hero{animation:none}}
+
+/* Nomes e descrições mais claros */
+.card-nome, .item-nome { color: #ffffff; }
+.card:hover .card-nome { color: var(--tema-principal); }
+.card-obs, .produto-obs, .produto-categoria { color: #d7e6e9; }
+/* Foto na página do produto */
+.produto-foto { overflow: hidden; }
+.produto-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Logo redonda no cabeçalho e antes do nome na página inicial */
+.marca-logo { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+.hero-marca { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.hero-marca a { flex: 0 0 auto; line-height: 0; }
+.hero-logo { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
+.hero-marca .hero-titulo { margin: 0; }
+/* Observação de cada item */
+.item-obs { flex: 1 1 100%; width: 100%; }
+.resumo-obs { display: block; color: var(--texto-suave); font-size: .85rem; }
+.item-carrinho { flex-wrap: wrap; }
+/* Comprovante e entrega */
+.comprovante { display:flex; flex-direction:column; gap:var(--esp-3); }
+.comprovante-linha { display:flex; justify-content:space-between; gap:var(--esp-4); }
+.comprovante-aviso { color:var(--aviso); font-size:.85rem; }
+
+/* Abertura animada (auditoria 27/12/2026) */
+.abertura{pointer-events:auto;cursor:pointer;animation:none;z-index:100}
+.abertura-conteudo{display:grid;place-items:center;gap:10px;padding:24px;text-align:center;animation:surgir .6s both}
+.abertura-logo{width:150px;max-width:46vw;border-radius:28px;box-shadow:0 18px 44px rgba(0,0,0,.45);animation:logo-flutua 2.6s ease-in-out infinite}
+.abertura strong{font-size:clamp(1.9rem,8vw,3rem);line-height:1.05}
+.abertura-assinatura{color:#fff;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.85rem}
+.abertura-botao{margin-top:10px;padding:0 28px;font-size:1.05rem;animation:pulso-botao 1.8s ease-in-out infinite}
+.abertura-entrando{animation:abertura-sai .95s ease-in forwards}
+.abertura-entrando .abertura-logo{animation:logo-entra .95s ease-in forwards}
+.abertura-entrando .abertura-conteudo{animation:conteudo-sai .95s ease-in forwards}
+@keyframes logo-flutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes pulso-botao{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes logo-entra{0%{transform:scale(1) rotate(0)}45%{transform:scale(1.22) rotate(-4deg)}100%{transform:scale(2.6) rotate(6deg);opacity:0}}
+@keyframes conteudo-sai{to{opacity:0;transform:translateY(-26px) scale(1.04)}}
+@keyframes abertura-sai{70%{opacity:1}100%{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.abertura{display:none}}
+
+/* Pix: copiar chave + área do comprovante */
+.pix-chave span{overflow-wrap:anywhere;font-weight:700}
+.pix-dados .botao{margin-top:8px}
+.pix-anexo{margin-top:16px;padding-top:14px;border-top:1px dashed var(--apoio-300,#5eead4)}
+.pix-anexo .campo{width:100%}
+
+/* Montagem: quantidade + botão com valor */
+.acoes-produto{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.acoes-produto .botao{flex:1;min-width:180px}
+.card-foto-emoji{font-size:2.4rem;line-height:1}
+
+/* Design dinâmico: movimento fluido estilo site moderno (27/12/2026) */
+html{scroll-behavior:smooth}
+.hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#0f766e,#0d2b33 55%,#134e4a);background-size:220% 220%;animation:hero-gradiente 14s ease-in-out infinite alternate}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;filter:blur(46px);opacity:.5;pointer-events:none}
+.hero::before{width:260px;height:260px;background:var(--tema-principal);top:-120px;right:-60px;animation:orbe 9s ease-in-out infinite alternate}
+.hero::after{width:220px;height:220px;background:var(--destaque);bottom:-120px;left:-40px;animation:orbe 11s ease-in-out infinite alternate-reverse}
+.hero>*{position:relative;z-index:1}
+.hero-logo{transition:transform .25s ease-out;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+@keyframes hero-gradiente{from{background-position:0% 40%}to{background-position:100% 60%}}
+@keyframes orbe{from{transform:translate(0,0) scale(1)}to{transform:translate(-34px,26px) scale(1.18)}}
+.trilho{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:rgba(8,24,30,.82);border-radius:0 0 18px 18px}
+.trilho a{transition:transform .25s ease,background .25s ease,color .25s ease}
+.trilho a.ativo{background:var(--tema-principal);color:#08181e;transform:scale(1.05)}
+.grupo>h2{position:relative;display:inline-block}
+.grupo>h2::after{content:"";position:absolute;left:0;bottom:-6px;height:4px;width:100%;border-radius:99px;background:linear-gradient(90deg,var(--tema-principal),var(--destaque));transform-origin:left}
+.animando .grupo>h2::after{transform:scaleX(1);transition:none}
+.animando .grupo>h2.visivel::after{transform:scaleX(1)}
+/* Sem revelação ao rolar: tudo visível desde a abertura. */
+.animando .card,.animando .grupo>h2,.animando .hero{opacity:1;transform:none;transition:none}
+.animando .card.visivel,.animando .grupo>h2.visivel,.animando .hero.visivel{opacity:1;transform:none}
+.card{transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease}
+.card:hover{transform:translateY(-5px) scale(1.012);box-shadow:0 16px 34px rgba(0,0,0,.38)}
+.card-foto img{transition:transform .6s cubic-bezier(.22,1,.36,1)}
+.card:hover .card-foto img,.card:active .card-foto img{transform:scale(1.09) rotate(.6deg)}
+.botao{position:relative;overflow:hidden;transition:transform .2s ease,filter .2s ease}
+.botao:hover{filter:brightness(1.07)}
+.botao:active{transform:scale(.97)}
+.botao-principal::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.45) 50%,transparent 68%);transform:translateX(-120%);animation:brilho 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes brilho{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+.produto-foto img{animation:surgir .7s cubic-bezier(.22,1,.36,1) both}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .hero,.hero::before,.hero::after,.botao-principal::after{animation:none}
+  .animando .card,.animando .grupo>h2,.animando .hero{opacity:1;transform:none;transition:none}
+  .card:hover{transform:none}
+  .card:hover .card-foto img{transform:none}
+}
+
+/* Orbes do hero em movimento contínuo e visível */
+.hero::before{animation:orbe-a 7s ease-in-out infinite alternate}
+.hero::after{animation:orbe-b 9s ease-in-out infinite alternate}
+@keyframes orbe-a{
+  0%{transform:translate(0,0) scale(1)}
+  50%{transform:translate(-150px,54px) scale(1.35)}
+  100%{transform:translate(-300px,-18px) scale(1.1)}
+}
+@keyframes orbe-b{
+  0%{transform:translate(0,0) scale(1.15)}
+  50%{transform:translate(170px,-46px) scale(.9)}
+  100%{transform:translate(320px,22px) scale(1.3)}
+}
+.hero-logo{animation:logo-flutua 3.4s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.hero::before,.hero::after,.hero-logo{animation:none}}
+
+/* Refino (auditoria Opus): cores que faltavam no checkout e contraste */
+:root{--fundo-200:#1e4a56;--apoio-100:var(--fundo-geral);--apoio-300:#148f7a;--apoio-700:var(--tema-principal);--apoio-900:#2dd4bf}
+.secao-titulo,.carrinho-total,.estado-titulo,.montar-grupo legend{color:#fff}
+.botao-principal:hover{background:#2dd4bf;color:#08181e}
+.botao:disabled{opacity:.55;cursor:not-allowed}
+.erro,.botao-limpar:hover,.botao-remover:hover{color:#ffaaa3}
+.estado-erro{background:#3d1420}
+.pular{color:#08181e}
+
+/* Trilho logo abaixo do cabeçalho fixo */
+.trilho{top:var(--cabecalho-altura,0px);scrollbar-width:none}
+.trilho::-webkit-scrollbar{display:none}
+.grupo{scroll-margin-top:calc(var(--cabecalho-altura,0px) + 76px)}
+
+/* Atalho do carrinho no topo */
+.topo-acoes{display:flex;align-items:center;gap:8px}
+.carrinho-atalho{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none}
+.carrinho-numero{min-width:22px;padding:0 6px;border-radius:999px;background:var(--tema-principal);color:#08181e;font-size:.8rem;font-weight:800;line-height:22px;text-align:center;animation:numero-pop .35s cubic-bezier(.22,1,.36,1)}
+@keyframes numero-pop{from{transform:scale(.5)}60%{transform:scale(1.2)}}
+
+/* Onda no toque */
+.chip,.menu a,.menu-botao,.contador button,.card-link,.carrinho-atalho{position:relative;overflow:hidden}
+.onda{position:absolute;border-radius:50%;background:currentColor;opacity:.2;pointer-events:none;animation:onda-abre .5s ease-out forwards}
+@keyframes onda-abre{from{transform:scale(0)}to{transform:scale(1);opacity:0}}
+
+/* Cards, carrinho e checkout */
+.animando .card{animation:none}
+.card-link:focus-visible{outline-color:var(--tema-principal);outline-offset:-4px;border-radius:20px}
+.item-carrinho,.bloco{border-radius:20px;transition:border-color .25s ease}
+.item-carrinho:focus-within,.bloco:focus-within{border-color:var(--tema-principal)}
+.bloco .opcao{padding:10px 12px;border:1px solid transparent;border-radius:14px;transition:background .2s ease,border-color .2s ease}
+.bloco .opcao:has(input:checked){background:#16424e;border-color:var(--tema-principal)}
+.endereco-campos{animation:surgir .35s cubic-bezier(.22,1,.36,1) both}
+@media(prefers-reduced-motion:reduce){.onda{display:none}.carrinho-numero,.endereco-campos{animation:none}}
+
+/* Avaliações */
+.avaliacao-resumo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.avaliacao-media{font-size:2.2rem;line-height:1;color:#fff}
+.estrelas{letter-spacing:2px}
+.estrela{color:#2a5a66}
+.estrela.cheia{color:#ffc107}
+.avaliacao-form,.avaliacao-convite{margin-top:16px}
+.avaliacao-nota{display:flex;gap:4px;margin:8px 0 14px}
+.estrela-botao{background:none;border:0;cursor:pointer;font-size:2.2rem;line-height:1;padding:4px;color:#2a5a66;transition:transform .15s ease,color .15s ease}
+.estrela-botao:hover{transform:scale(1.15)}
+.estrela-botao.cheia{color:#ffc107}
+.avaliacao-lista{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:12px}
+.avaliacao-item p{margin:8px 0}
+.avaliacao-item time{opacity:.65;font-size:.85rem}
+.avaliacao-cabecalho{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* Bolinha que voa do botão Adicionar até o carrinho */
+.bolinha-carrinho{position:fixed;z-index:400;width:32px;height:32px;border-radius:50%;
+  display:grid;place-items:center;background:var(--tema-principal);color:#08181e;font-weight:800;
+  box-shadow:0 10px 24px rgba(0,0,0,.45);pointer-events:none}
+
+/* Status da loja + aviso de fechado */
+.status-loja{display:inline-flex;align-items:center;gap:6px;font-weight:800;padding:2px 10px;border-radius:999px}
+.status-loja.aberto{background:#052e2b;color:#2dd4bf}
+.status-loja.fechado{background:#3d0a0a;color:#ff9d94}
+.ponto-status{width:9px;height:9px;border-radius:50%;background:currentColor}
+.aviso-fechado{margin:0;padding:10px 16px;background:#3d0a0a;color:#ffe1de;font-weight:600;text-align:center}
+
+/* Barra inferior: 5 atalhos com destaque, WhatsApp acima dela */
+@media(max-width:767px){
+  .barra{grid-template-columns:repeat(5,1fr);background:rgba(18,51,61,.97);backdrop-filter:blur(10px);
+    border-top:2px solid var(--tema-principal);box-shadow:0 -8px 28px rgba(0,0,0,.45);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+  .barra a{min-height:54px;font-size:.8rem;color:var(--texto);border-radius:14px}
+  .barra a[aria-current=page]{background:var(--tema-principal);color:#08181e;box-shadow:0 4px 14px rgba(20,184,166,.45)}
+  .whatsapp{bottom:calc(92px + env(safe-area-inset-bottom,0px));right:14px}
+}
+
+/* Carrinho com foto */
+.item-carrinho{display:grid;grid-template-columns:76px 1fr;gap:6px 14px}
+.item-foto{grid-row:span 3}
+.item-foto img{width:76px;height:76px;object-fit:cover;border-radius:14px;display:block}
+@media(max-width:480px){.item-carrinho{grid-template-columns:60px 1fr}.item-foto img{width:60px;height:60px}}
+
+/* Legibilidade total na paleta tema/cor principal */
+.ajuda,.contagem,.item-preco,.nota-finalizacao,.estado-texto,.carregando,.montar-dica,.montar-resumo,.card-obs,.produto-categoria{color:var(--texto-suave)}
+.campo::placeholder{color:#9fb8be;opacity:1}
+.botao-limpar,.botao-remover{color:#e6f2f3}
+
+/* Sem barra inferior: navegação só pelo menu das três barrinhas */
+.barra{display:none !important}
+@media(max-width:767px){.whatsapp{bottom:calc(18px + env(safe-area-inset-bottom,0px));right:16px}}
+
+/* Catálogo sem delay: tudo já visível ao abrir e ao rolar */
+.animando .card,.animando .grupo>h2,.animando .hero{opacity:1;transform:none;transition:none}
+.animando .grupo>h2::after{transform:scaleX(1);transition:none}
+/* Luz passando atrás da tela */
+body::before{content:"";position:fixed;inset:-40%;z-index:-1;pointer-events:none;
+  background:linear-gradient(115deg,transparent 38%,rgba(20,184,166,.10) 47%,rgba(245,158,11,.14) 53%,transparent 62%);
+  animation:luz-fundo 9s ease-in-out infinite alternate}
+@keyframes luz-fundo{from{transform:translateX(-28%)}to{transform:translateX(28%)}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
+
+/* ===== Animações interativas marcadas (27/12/2026) — remover pelo número ===== */
+/* 1. Card: hover levanta no desktop; no mobile, toque encolhe e volta
+   com borda cor principal e zoom na foto (resposta rápida, sem atrasar navegação) */
+.animando .card,.card{position:relative;transition:transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s ease}
+.card::after{content:"";position:absolute;inset:0;border-radius:20px;border:2px solid var(--tema-principal);opacity:0;transition:opacity .12s ease;pointer-events:none}
+.card-link{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media(hover:hover){
+  .card:hover,.card:focus-within{transform:translateY(-5px) scale(1.012);box-shadow:0 16px 34px rgba(0,0,0,.38)}
+  .card:hover .card-foto img{transform:scale(1.09)}
+}
+.card:focus-within{transform:translateY(-5px) scale(1.012);box-shadow:0 16px 34px rgba(0,0,0,.38)}
+.card:active{transform:scale(.965);box-shadow:0 2px 10px rgba(0,0,0,.3),0 0 0 3px rgba(20,184,166,.45);transition-duration:.09s}
+.card:active::after{opacity:1}
+.card-foto img{transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.card:active .card-foto img,.card:focus-within .card-foto img{transform:scale(1.13);transition-duration:.15s}
+/* 2. Pílula cor principal deslizando entre categorias (elemento criado em Interacoes.tsx) */
+.trilho-pilula{position:absolute;left:0;top:0;width:100px;height:44px;border-radius:999px;background:var(--tema-principal);box-shadow:0 4px 18px rgba(20,184,166,.55),0 0 0 2px rgba(20,184,166,.35);transform-origin:left center;transition:transform .38s cubic-bezier(.34,1.3,.64,1),opacity .25s ease;opacity:0;pointer-events:none;z-index:0}
+.trilho a{position:relative;z-index:1;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.trilho.com-pilula a{background:transparent;box-shadow:none}
+.trilho.com-pilula a.ativo{background:transparent;transform:none;color:#08181e;border-color:transparent;font-weight:800}
+.trilho a:active{transform:scale(.92);transition-duration:.08s}
+/* Toque mobile nas demais interações principais: encolhe e volta */
+.botao,.chip,.menu a,.menu-botao,.contador button,.carrinho-atalho{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.botao:active,.chip:active,.menu-botao:active,.contador button:active,.carrinho-atalho:active{transform:scale(.94);transition-duration:.08s}
+.menu a:active{transform:scale(.97);transition-duration:.08s}
+/* 3. Botão Adicionar (mobile primeiro): encolhe ao tocar, anel cor principal
+   expandindo e "✓ Adicionado!" curto (item voando para a sacola continua) */
+@keyframes pulso-adicionar{0%{transform:scale(.93)}45%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes anel-adicionar{0%{transform:scale(1);opacity:.85}100%{transform:scale(1.14,1.55);opacity:0}}
+.botao-adicionar{overflow:visible;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.botao-adicionar::after{animation:none;transform:none;background:none}
+.botao-adicionar::before{content:"";position:absolute;inset:0;border-radius:999px;border:3px solid var(--tema-principal);opacity:0;pointer-events:none}
+.botao-adicionar:active{transform:scale(.93);transition-duration:.08s}
+.botao-adicionar.adicionou{animation:pulso-adicionar .45s cubic-bezier(.22,1,.36,1)}
+.botao-adicionar.adicionou::before{animation:anel-adicionar .55s ease-out}
+@media(prefers-reduced-motion:reduce){
+  .animando .card,.card,.card-foto img,.trilho-pilula{transition:none}
+  .card:hover,.card:active,.card:focus-within{transform:none}
+  .card:hover .card-foto img,.card:active .card-foto img{transform:none}
+  .card::after{display:none}
+  .botao-adicionar:active,.trilho a:active,.botao:active,.chip:active,.menu a:active,.menu-botao:active,.contador button:active,.carrinho-atalho:active{transform:none}
+  .botao-adicionar.adicionou,.botao-adicionar.adicionou::before{animation:none}
+}
+
+/* ===== Animações 5–18 (27/12/2026) — remover pelo número =====
+   Princípios: origem do toque, stagger curto, comprimir/esticar,
+   elástico leve, resposta <400ms, arcos, interrompível, frequência
+   de uso (frequente anima menos), pico e fim. Mobile primeiro. */
+/* 5. Sacola balança quando item entra + número pulsa */
+@keyframes sacola-balanca{0%{transform:rotate(0)}25%{transform:rotate(-9deg) scale(1.08)}55%{transform:rotate(7deg)}80%{transform:rotate(-3deg)}100%{transform:rotate(0)}}
+.carrinho-atalho.sacola-balanca svg{animation:sacola-balanca .45s cubic-bezier(.34,1.4,.64,1);transform-origin:50% 15%}
+@keyframes numero-pulsa{0%{transform:scale(.6)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+.carrinho-numero{animation:numero-pulsa .35s cubic-bezier(.34,1.5,.64,1)}
+/* 6. Foto do produto cresce ao abrir (continuidade card -> página) */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
+::view-transition-group(*){animation-duration:.34s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+/* 7. Complemento marcado: check cor principal desenha e linha acende */
+.opcao-check{display:inline-flex;width:18px;height:18px;border-radius:6px;border:2px solid rgba(255,255,255,.35);color:#08181e;align-items:center;justify-content:center;transition:background .18s ease,border-color .18s ease,transform .18s cubic-bezier(.34,1.5,.64,1)}
+.opcao-check svg{width:12px;height:12px}
+.opcao-check path{stroke-dasharray:14;stroke-dashoffset:14;transition:stroke-dashoffset .22s ease .03s}
+.montar-opcao:has(input:checked) .opcao-check{background:var(--tema-principal);border-color:var(--tema-principal);transform:scale(1.12)}
+.montar-opcao:has(input:checked) .opcao-check path{stroke-dashoffset:0}
+.montar-opcao{transition:background .18s ease,border-color .18s ease,transform .12s ease}
+.montar-opcao:active{transform:scale(.97)}
+/* 8. Barra do mínimo — REMOVIDA (não reativar sem pedir) */
+/* 9. Cupom aplicado: confete discreto tema/cor principal, uma vez */
+.cupom-confete{position:relative;display:inline-block;width:0;height:0;vertical-align:middle}
+.cupom-confete i{position:absolute;left:0;top:0;width:7px;height:7px;border-radius:50%;background:var(--tema-principal);opacity:0;animation:confete-sobe .8s cubic-bezier(.22,1,.36,1) forwards;animation-delay:calc(var(--n)*35ms)}
+.cupom-confete i:nth-child(even){background:var(--destaque);border-radius:2px}
+@keyframes confete-sobe{0%{transform:translate(0,0) scale(.6);opacity:1}100%{transform:translate(calc((var(--n) - 4.5)*16px),-58px) rotate(160deg) scale(1);opacity:0}}
+/* 10. Loja aberta: luz pulsante devagar; fechada: cinza parado */
+@keyframes ponto-pulsa{0%,100%{box-shadow:0 0 0 0 rgba(141,245,58,.55)}50%{box-shadow:0 0 0 6px rgba(141,245,58,0)}}
+.status-loja.aberto .ponto-status{animation:ponto-pulsa 2.2s ease-in-out infinite}
+.status-loja.fechado .ponto-status{background:#8a8a8a;animation:none}
+/* 11. Arrastar item do carrinho revela Remover atrás dele: o botão fica
+   dentro da largura do card (88px, aparece inteiro, sem corte) e o
+   conteúdo desliza por cima. Durante o arrasto não há transição — o
+   item acompanha o dedo/mouse na hora, sem atraso; a transição só vale
+   para encaixar aberto ou voltar fechado ao soltar. */
+.item-arrasto{position:relative;border-radius:20px;overflow:hidden}
+.item-remover-arrasto{position:absolute;right:0;top:0;bottom:0;width:88px;border:0;
+  background:#b3261e;color:#fff;font-weight:800;font-size:1rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;padding:0 8px}
+.item-remover-arrasto:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.item-carrinho{position:relative;z-index:1}
+.item-arrastavel{transition:transform .25s cubic-bezier(.22,1,.36,1);touch-action:pan-y}
+.item-arrastavel.arrastando{transition:none}
+/* 12. Quantidade: campo estável ao digitar (sem remontar/perder foco) */
+/* 13. Busca: lupa gira virando X ao abrir */
+.busca-icone{display:inline-block;transition:transform .3s cubic-bezier(.34,1.4,.64,1)}
+.busca-icone-x{transform:rotate(90deg) scale(1.05);filter:grayscale(1)}
+.busca-inline.aberta .busca-inline-form{animation:busca-abre .3s cubic-bezier(.22,1,.36,1)}
+@keyframes busca-abre{from{opacity:0;transform:translateY(-6px) scale(.985)}to{opacity:1;transform:none}}
+/* 14. Categoria ativa: fio de luz escorrendo embaixo */
+.trilho a.ativo::after{content:"";position:absolute;left:16%;right:16%;bottom:3px;height:3px;border-radius:999px;background:#fff7e0;transform-origin:left center;animation:fio-escorre .38s cubic-bezier(.22,1,.36,1)}
+@keyframes fio-escorre{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* 15. Botão finalizar: brilho suave atravessando (para se fechada) */
+.botao-finalizar-brilho{position:relative;overflow:hidden}
+.botao-finalizar-brilho::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(-130%);animation:brilho-finalizar 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes brilho-finalizar{0%,55%{transform:translateX(-130%)}85%,100%{transform:translateX(130%)}}
+.botao-finalizar-brilho:disabled::after{animation:none;opacity:0}
+/* 16. Pedido enviado: círculo e check desenhando (pico e fim) */
+.pedido-enviado-check{display:flex;justify-content:center;margin:16px 0 4px}
+.pedido-enviado-check svg{width:76px;height:76px}
+.pedido-enviado-check circle{fill:none;stroke:var(--tema-principal);stroke-width:4;stroke-linecap:round;stroke-dasharray:202;stroke-dashoffset:202;transform:rotate(-90deg);transform-origin:center;animation:check-circulo .55s cubic-bezier(.22,1,.36,1) forwards}
+.pedido-enviado-check path{fill:none;stroke:var(--tema-principal);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:42;stroke-dashoffset:42;animation:check-marca .35s ease .45s forwards}
+@keyframes check-circulo{to{stroke-dashoffset:0}}
+@keyframes check-marca{to{stroke-dashoffset:0}}
+/* 17. Logo respira na entrada (quase imperceptível) */
+@keyframes logo-respira{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+.entrada:not(.entrada-saindo) .entrada-logo{animation:entrada-logo-premium .85s cubic-bezier(.22,1,.36,1) .08s backwards,logo-respira 3.4s ease-in-out 1.1s infinite}
+/* 18. Ícone do carrinho enche conforme adiciona */
+.carrinho-atalho{position:relative;overflow:hidden}
+.carrinho-atalho::before{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--nivel-carrinho,0%);background:linear-gradient(180deg,rgba(245,158,11,.45),rgba(15,118,110,.65));transition:height .45s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.carrinho-atalho svg,.carrinho-numero{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){
+  .carrinho-atalho.sacola-balanca svg,.carrinho-numero,.cupom-confete i,.status-loja.aberto .ponto-status,
+  .busca-inline.aberta .busca-inline-form,.trilho a.ativo::after,.botao-finalizar-brilho::after,
+  .pedido-enviado-check circle,.pedido-enviado-check path,
+  .entrada:not(.entrada-saindo) .entrada-logo{animation:none}
+  .pedido-enviado-check circle,.pedido-enviado-check path{stroke-dashoffset:0}
+  .opcao-check path{transition:none}
+  .montar-opcao:has(input:checked) .opcao-check path{stroke-dashoffset:0}
+  .carrinho-atalho::before,.item-arrastavel{transition:none}
+  ::view-transition-old(root),::view-transition-new(root),::view-transition-group(*){animation:none}
+}
+
+/* Carrinho: Remover com quantidade.
+   Com 2+ do mesmo item, Remover abre "Remover quantos?" [-] n [+]
+   [Remover n] [Cancelar]; o restante fica no carrinho. Sem delay. */
+.remover-qtd{grid-column:1/-1;background:rgba(179,38,30,.14);border:1px solid rgba(255,170,163,.55);border-radius:16px;padding:14px}
+.remover-qtd-titulo{margin:0;font-weight:800;color:#fff}
+.remover-qtd-ajuda{margin:2px 0 12px;color:var(--texto-suave);font-size:.9rem}
+.remover-qtd-linha{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.remover-qtd-contador{background:var(--branco)}
+.remover-qtd-contador button:disabled{opacity:.35;cursor:not-allowed}
+.remover-qtd-valor{width:52px;min-height:44px;display:flex;align-items:center;justify-content:center;font-size:1.05rem;font-weight:800;color:var(--texto)}
+.remover-qtd-confirmar{background:#b3261e;color:#fff;border-color:#b3261e;min-height:48px}
+.remover-qtd-confirmar:hover{background:#8f1d17}
+.remover-qtd-cancelar{min-height:48px}
+@media(max-width:480px){.remover-qtd-linha .botao{flex:1 1 auto}}
+
+/* Complementos: uma caixinha só. O checkbox nativo fica invisível mas
+   presente (teclado/leitor de tela); quem aparece é a caixinha cor principal
+   desenhada (.opcao-check). Antes os dois apareciam lado a lado. */
+.montar-opcao{position:relative}
+.montar-opcao input[type="checkbox"]{position:absolute;opacity:0;width:18px;height:18px;margin:0;cursor:pointer}
+.montar-opcao:has(input:focus-visible){outline:3px solid var(--tema-principal);outline-offset:2px}
+
+/* Produto no celular: quantidade + Adicionar grudados embaixo enquanto
+   rola os complementos (sticky dentro do bloco de montagem: ocupa o
+   próprio espaço no fim, não cobre o conteúdo nem o WhatsApp, que fica
+   logo acima). No desktop continua no fluxo normal. */
+@media(max-width:767px){
+  .acoes-produto{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;
+    background:rgba(18,51,61,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1px solid #1e4a56;border-radius:18px;padding:10px;
+    box-shadow:0 14px 34px rgba(0,0,0,.45);flex-wrap:nowrap}
+  .acoes-produto .botao{min-width:0}
+  .acoes-produto .contador{flex:0 0 auto;background:var(--branco)}
+}
+
+/* Modal próprio de confirmação (sem confirm nativo) */
+.confirmar-fundo{position:fixed;inset:0;z-index:200;background:rgba(4,12,16,.72);display:flex;align-items:flex-end;justify-content:center;padding:16px;animation:confirmar-fundo .35s ease both}
+.confirmar-caixa{width:100%;max-width:420px;background:#0d2b33;color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.5);animation:confirmar-sobe .45s cubic-bezier(.22,1,.36,1) both;will-change:transform,opacity}
+.confirmar-texto{margin:0;font-size:1.05rem;line-height:1.45;white-space:pre-line}
+.confirmar-entrada{width:100%;margin-top:16px;min-height:52px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:1.1rem;padding:0 16px;box-sizing:border-box}
+.confirmar-botoes{display:flex;gap:12px;margin-top:22px}
+.confirmar-botoes .botao{flex:1;min-height:52px;font-size:1rem}
+.confirmar-perigo{background:#e5484d;color:#fff;border-radius:999px}
+.confirmar-cancelar{background:var(--tema-principal);color:#08181e;border-radius:999px;font-weight:700}
+@keyframes confirmar-fundo{from{opacity:0}to{opacity:1}}
+@keyframes confirmar-sobe{from{opacity:0;transform:translateY(48px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(min-width:640px){.confirmar-fundo{align-items:center}}
+@media(prefers-reduced-motion:reduce){.confirmar-fundo,.confirmar-caixa{animation:none}}
