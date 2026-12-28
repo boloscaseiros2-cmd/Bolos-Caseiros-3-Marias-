@@ -823,3 +823,31 @@ html,body{overscroll-behavior-y:auto}
   .loja-admin-form .botao{width:auto;min-width:220px}
 }
 @media(prefers-reduced-motion:reduce){.loja-admin-cartao{animation:none}}
+
+/* ===== Ajustes 28/12/2026 (pedidos do Gustavo) =====
+   1) Categorias sem corte nas laterais: o trilho ganha respiro dos
+      dois lados (16px) e cada pílula mantém borda visível, inclusive
+      a ativa — a cor que desliza (animação 2) não encosta na borda
+      da tela nem perde o contorno ao trocar de categoria.
+   2) Só o quadradinho da logo (hero) muda de paleta: sai o vinho/
+      vermelho e entra o tema da logo — marrom chocolate, caramelo
+      do bolo e creme dourado do fundo da arte. O resto do site fica
+      como estava. A borda que muda de cor (21) passa a respirar
+      entre caramelo e dourado creme.
+   3) Rodapé mais compacto, sem tirar informação nem alvo de toque. */
+.trilho{padding:12px 16px;scroll-padding-inline:16px}
+.trilho a{border:1px solid rgba(232,179,75,.38)}
+.trilho.com-pilula a.ativo{border-color:rgba(253,243,227,.8)}
+.trilho-pilula{box-shadow:0 4px 18px rgba(232,179,75,.45),inset 0 0 0 1px rgba(253,243,227,.55)}
+.hero{background:linear-gradient(120deg,#6b3410,#2e1a0b 55%,#9a5a24);background-size:220% 220%}
+.hero::before{background:#e8a34b}
+.hero::after{background:#f7d08a}
+.hero-titulo{color:#f2c879}
+.hero-logo{filter:drop-shadow(0 8px 18px rgba(0,0,0,.45)) drop-shadow(0 0 12px rgba(247,208,138,.4))}
+@keyframes led-hero{0%,100%{box-shadow:0 0 18px rgba(232,163,75,.35),inset 0 0 0 1px rgba(232,163,75,.45)}
+  50%{box-shadow:0 0 30px rgba(247,208,138,.45),inset 0 0 0 1px rgba(247,208,138,.55)}}
+.rodape{gap:10px;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.rodape nav{gap:2px 16px}
+.rodape a{padding:2px 0}
+.rodape-nota{padding-top:8px}
+@media(min-width:768px){.rodape{padding:22px 20px;gap:12px 24px}}

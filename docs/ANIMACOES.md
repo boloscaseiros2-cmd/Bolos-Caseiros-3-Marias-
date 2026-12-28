@@ -135,7 +135,10 @@ A intro não toca mais vídeo nem pede `animacao-entrada.mp4`; a rota
 abertura. Não reativar sem pedir.
 
 ## 21. Borda LED do hero respirando
-O brilho da borda do hero alterna devagar entre vermelho e dourado.
+O brilho da borda do hero alterna devagar entre caramelo e dourado
+creme, nas cores da logo (marrom chocolate, caramelo do bolo e creme
+dourado do fundo da arte — paleta só do quadradinho da logo, o resto
+do site mantém as cores de antes).
 Remover: bloco `/* 21. Borda LED ... */` em `src/app/redesign.css`
 (keyframes `led-hero` e a animação no `.hero`).
 
