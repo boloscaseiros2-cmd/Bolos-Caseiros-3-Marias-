@@ -539,9 +539,56 @@ export async function pausarProdutoServidor(
       },
       TIMEOUT_ESCRITA_MS
     );
-    if (!r.ok) return false;
+    if (!r.ok) {
+      console.error("pausar produto: PATCH recusado", r.status,
+        (await r.text().catch(() => "")).slice(0, 300));
+      return false;
+    }
     const linhas = await r.json().catch(() => null);
-    if (!Array.isArray(linhas) || !linhas.length) return false;
+    if (Array.isArray(linhas) && linhas.length) {
+      cache = null;
+      return true;
+    }
+    // Produto ainda sem linha no banco (seed não entrou): cria a linha
+    // a partir do catálogo do código já com o estado pedido, em vez de
+    // recusar. Sem isso o botão Disponível/Pausado nunca funcionava
+    // para produto que só existia no código.
+    const base = PRODUTOS.find((p) => p.slug === slug);
+    if (!base) return false;
+    const linha: Record<string, unknown> = {
+      slug: base.slug,
+      nome: base.nome,
+      categoria: base.categoria,
+      preco: base.preco,
+      observacao: base.observacao,
+      pendente: base.pendente === true,
+      foto: base.foto ?? null,
+      pausado,
+      ordem: PRODUTOS.indexOf(base),
+      grupos: base.grupos ?? gruposDe(base.slug, base.categoria),
+      atualizado_em: new Date().toISOString(),
+    };
+    const inserir = (corpo: Record<string, unknown>) => fetchComTimeout(
+      `${sb.url}/rest/v1/produtos`,
+      {
+        method: "POST",
+        headers: {
+          ...cabecalhosServidor(sb.chave),
+          "content-type": "application/json",
+          Prefer: "return=representation,resolution=merge-duplicates",
+        },
+        body: JSON.stringify(corpo),
+        cache: "no-store",
+      },
+      TIMEOUT_ESCRITA_MS
+    );
+    let ri = await inserir({ ...linha, destaque: false, selo: "", preco_antigo: null });
+    if (!ri.ok) ri = await inserir(linha);
+    if (!ri.ok) {
+      console.error("pausar produto: INSERT recusado", ri.status,
+        (await ri.text().catch(() => "")).slice(0, 300));
+      return false;
+    }
     cache = null;
     return true;
   } catch {
