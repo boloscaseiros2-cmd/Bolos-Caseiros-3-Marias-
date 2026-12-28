@@ -12,13 +12,9 @@ export default function Recuperar() {
       <h1 className="titulo-pagina">Esqueci minha senha</h1>
       <div className="estado" role="status">
         <p className="estado-texto">
-          Como o cadastro é só com telefone e senha, a recuperação é
-          feita com a própria loja: chame a {loja.nome} no WhatsApp pelo
-          número cadastrado e a gente te ajuda a voltar para a sua conta.
-        </p>
-        <p className="estado-texto">
-          E não se preocupe: a conta é opcional. Você pode montar seu
-          pedido e finalizar pelo WhatsApp sem entrar.
+          A recuperação é feita com a própria loja. Chame a {loja.nome} no
+          WhatsApp pelo número cadastrado e a gente te ajuda a voltar com a
+          sua conta.
         </p>
         <div className="acoes-carrinho">
           <a
