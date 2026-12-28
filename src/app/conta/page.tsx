@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { tocarSom } from "@/lib/sons";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { buscarConta, sairDaConta, type ContaCliente } from "@/lib/conta";
@@ -89,9 +90,11 @@ export default function Conta() {
     const r = await repetirPedido(itens).catch(() => ({ ok: false, faltaram: [] as string[] }));
     setRepetindo(false);
     if (!r.ok) {
+      tocarSom("erro");
       setRepetirAviso("Os itens do último pedido não estão mais no cardápio. Veja o cardápio para montar um novo.");
       return;
     }
+    tocarSom("adicionar");
     if (r.faltaram.length > 0) {
       setRepetirAviso(`Carrinho remontado com os preços de hoje. Não estão mais no cardápio: ${r.faltaram.join(", ")}.`);
     }

@@ -335,3 +335,25 @@ cliquezinho no +/-, arpejo alegre no cupom aplicado, sininho no
 pedido enviado, soprinho no menu e dois tons baixos no erro de cupom.
 Onde: `src/lib/sons.ts` e chamadas `tocarSom(...)` em Interacoes,
 Cabecalho, Carrinho e Checkout. Remover: apagar `sons.ts` e as chamadas.
+
+## 45. Selo do produto (Mais vendido / Novo)
+Selo no canto do card com pop ao aparecer e pulso suave contínuo.
+Escolhido no Editar do produto (login especial). Onde:
+`src/components/CardProduto.tsx` e bloco `/* 45. Selo do produto */`
+em `src/app/redesign.css`. Remover: o bloco CSS e o selo no card.
+
+## 46. Promoção com desconto
+Preço antigo riscado ao lado do atual e selinho "-X%" com pop.
+Preço antigo informado no Editar; a venda continua pelo preço atual.
+Onde: card e bloco `/* 46. Promoção */` em `src/app/redesign.css`.
+
+## 47. Aviso de encomenda para festa
+Faixa na home pedindo encomenda com antecedência pelo WhatsApp
+(sem prazo inventado), entrando com subida suave. Onde:
+`src/app/page.tsx` e bloco `/* 47. Aviso de encomenda */` no CSS.
+
+## 48. Resuminho do dia
+Pedidos de hoje, vendido hoje e aguardando confirmação no topo de
+Pedidos da loja (login especial), com pop suave. Dado real da lista
+de pedidos. Onde: `src/components/PedidosLoja.tsx` e bloco
+`/* 48. Resuminho do dia */` no CSS.

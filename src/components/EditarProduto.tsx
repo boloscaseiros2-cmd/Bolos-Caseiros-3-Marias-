@@ -5,6 +5,8 @@ import { CATEGORIAS, type Categoria, type Produto } from "@/data/catalogo";
 import type { Grupo } from "@/data/adicionais";
 import { buscarConta } from "@/lib/conta";
 import { limparCacheCatalogo } from "@/lib/catalogo-cliente";
+import { tocarSom } from "@/lib/sons";
+import { confirmar } from "@/components/Confirmar";
 
 // Edição inline de produto (fase B): botão "Editar" discreto em cada
 // card e "Adicionar produto" no fim de cada categoria, visíveis
@@ -61,6 +63,8 @@ function FolhaProduto({
   const [descricao, setDescricao] = useState(produto?.observacao ?? "");
   const [pausado, setPausado] = useState(produto?.pausado === true);
   const [destaque, setDestaque] = useState(produto?.destaque === true);
+  const [selo, setSelo] = useState(produto?.selo ?? "");
+  const [precoAntigoTexto, setPrecoAntigoTexto] = useState(precoParaTexto(produto?.precoAntigo ?? null));
   const [grupos, setGrupos] = useState<Grupo[]>(() =>
     (produto?.grupos ?? []).map((g) => ({ ...g, opcoes: g.opcoes.map((o) => ({ ...o })) }))
   );
@@ -123,6 +127,15 @@ function FolhaProduto({
       setErro("Informe o preço (ex.: 14,90) ou marque preço a confirmar.");
       return;
     }
+    const precoAntigo = precoAntigoTexto.trim() ? textoParaPreco(precoAntigoTexto) : null;
+    if (precoAntigoTexto.trim() && precoAntigo === null) {
+      setErro("Informe um preço antigo válido ou deixe em branco.");
+      return;
+    }
+    if (precoAntigo !== null && preco !== null && precoAntigo <= preco) {
+      setErro("O preço antigo precisa ser maior que o preço atual.");
+      return;
+    }
     if (arquivo && arquivo.size > 5 * 1024 * 1024) {
       setErro("A foto passa de 5 MB. Envie uma foto menor.");
       return;
@@ -140,6 +153,8 @@ function FolhaProduto({
           observacao: descricao.trim(),
           pausado,
           destaque,
+          selo,
+          precoAntigo,
           grupos: grupos
             .map((g) => ({
               ...g,
@@ -262,6 +277,32 @@ function FolhaProduto({
             ))}
           </select>
         </label>
+
+        <div className="editar-produto-preco">
+          <label className="editar-loja-campo">
+            <span>Selo no card</span>
+            <select
+              className="editar-produto-select"
+              value={selo}
+              onChange={(e) => setSelo(e.target.value)}
+            >
+              <option value="">Nenhum</option>
+              <option value="mais-vendido">Mais vendido</option>
+              <option value="novo">Novo</option>
+            </select>
+          </label>
+          <label className="editar-loja-campo">
+            <span>Preço antigo (promoção)</span>
+            <input
+              type="text"
+              inputMode="decimal"
+              value={precoAntigoTexto}
+              onChange={(e) => setPrecoAntigoTexto(e.target.value)}
+              placeholder="Ex.: 19,90"
+            />
+          </label>
+        </div>
+        <small>Preço antigo maior que o atual mostra a promoção no card. Em branco = sem promoção.</small>
 
         <label className="editar-loja-campo">
           <span>Descrição</span>
@@ -589,5 +630,165 @@ export function BotaoPausarProduto({ produto }: { produto: Produto }) {
     >
       {ocupado ? "Aguarde…" : erro ? "Tentar de novo" : pausado ? "Despausar" : "Pausar"}
     </button>
+  );
+}
+
+// Setinhas de ordem (login especial): produto sobe/desce na categoria,
+// categoria sobe/desce no trilho. Som de clique da animação 44.
+function useMover(tipo: "produto" | "categoria", slug: string) {
+  const router = useRouter();
+  const [ocupado, setOcupado] = useState(false);
+  const mover = useCallback(async (direcao: -1 | 1) => {
+    setOcupado(true);
+    tocarSom("quantidade");
+    try {
+      const r = await fetch("/api/admin/ordem", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ tipo, slug, direcao }),
+      });
+      const d = await r.json().catch(() => null);
+      if (r.ok && d?.ok) {
+        limparCacheCatalogo();
+        router.refresh();
+      } else {
+        tocarSom("erro");
+      }
+    } catch {
+      tocarSom("erro");
+    } finally {
+      setOcupado(false);
+    }
+  }, [tipo, slug, router]);
+  return { mover, ocupado };
+}
+
+export function SetinhasProduto({ produto }: { produto: Produto }) {
+  const admin = useAdmin();
+  const { mover, ocupado } = useMover("produto", produto.slug);
+  if (!admin) return null;
+  return (
+    <span className="ordem-setinhas">
+      <button type="button" disabled={ocupado} onClick={() => mover(-1)}
+        aria-label={`Subir ${produto.nome} na categoria`}>↑</button>
+      <button type="button" disabled={ocupado} onClick={() => mover(1)}
+        aria-label={`Descer ${produto.nome} na categoria`}>↓</button>
+    </span>
+  );
+}
+
+// Controles da categoria no título da seção (login especial):
+// setinhas de ordem, renomear e excluir (só sem produtos).
+export function ControlesCategoria({ categoria }: { categoria: Categoria }) {
+  const admin = useAdmin();
+  const router = useRouter();
+  const { mover, ocupado } = useMover("categoria", categoria.slug);
+  const [renomeando, setRenomeando] = useState(false);
+  const [nome, setNome] = useState(categoria.nome);
+  const [emoji, setEmoji] = useState(categoria.emoji ?? "");
+  const [erro, setErro] = useState("");
+  const [salvando, setSalvando] = useState(false);
+  if (!admin) return null;
+
+  async function renomear(e: React.FormEvent) {
+    e.preventDefault();
+    setErro("");
+    if (nome.trim().length < 2) {
+      setErro("Informe o nome da categoria.");
+      return;
+    }
+    setSalvando(true);
+    try {
+      const r = await fetch("/api/admin/categorias", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ slug: categoria.slug, nome: nome.trim(), emoji: emoji.trim() }),
+      });
+      const d = await r.json().catch(() => null);
+      if (!r.ok || !d?.ok) {
+        setErro(d?.erro ?? "Não foi possível renomear agora.");
+        tocarSom("erro");
+        return;
+      }
+      tocarSom("cupom");
+      setRenomeando(false);
+      limparCacheCatalogo();
+      router.refresh();
+    } catch {
+      setErro("Sem conexão. Confira sua internet e tente novamente.");
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  async function excluir() {
+    const ok = await confirmar(
+      `Excluir a categoria "${categoria.nome}"? Só funciona se ela estiver sem produtos.`,
+      "Excluir categoria",
+      true
+    );
+    if (!ok) return;
+    try {
+      const r = await fetch("/api/admin/categorias", {
+        method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ slug: categoria.slug }),
+      });
+      const d = await r.json().catch(() => null);
+      if (!r.ok || !d?.ok) {
+        setErro(d?.erro ?? "Não foi possível excluir agora.");
+        tocarSom("erro");
+        return;
+      }
+      tocarSom("remover");
+      limparCacheCatalogo();
+      router.refresh();
+    } catch {
+      setErro("Sem conexão. Confira sua internet e tente novamente.");
+    }
+  }
+
+  return (
+    <>
+      <span className="ordem-setinhas categoria-controles">
+        <button type="button" disabled={ocupado} onClick={() => mover(-1)}
+          aria-label={`Subir a categoria ${categoria.nome}`}>↑</button>
+        <button type="button" disabled={ocupado} onClick={() => mover(1)}
+          aria-label={`Descer a categoria ${categoria.nome}`}>↓</button>
+        <button type="button" onClick={() => { setNome(categoria.nome); setEmoji(categoria.emoji ?? ""); setErro(""); setRenomeando(true); }}>
+          Renomear
+        </button>
+        <button type="button" className="perigo" onClick={excluir}>
+          Excluir
+        </button>
+      </span>
+      {erro && !renomeando ? <p className="editar-loja-erro" role="alert">{erro}</p> : null}
+      {renomeando && (
+        <div className="editar-loja-fundo" role="dialog" aria-modal="true" aria-label="Renomear categoria">
+          <form className="editar-loja-folha" onSubmit={renomear}>
+            <h2 className="editar-loja-titulo">Renomear categoria</h2>
+            <label className="editar-loja-campo">
+              <span>Nome da categoria</span>
+              <input value={nome} maxLength={80} autoFocus required
+                onChange={(e) => setNome(e.target.value)} />
+            </label>
+            <label className="editar-loja-campo">
+              <span>Emoji (opcional)</span>
+              <input value={emoji} maxLength={8}
+                onChange={(e) => setEmoji(e.target.value)} placeholder="Ex.: 🧀" />
+            </label>
+            {erro ? <p className="editar-loja-erro" role="alert">{erro}</p> : null}
+            <div className="editar-loja-botoes">
+              <button type="button" className="botao botao-secundario" onClick={() => setRenomeando(false)}>
+                Cancelar
+              </button>
+              <button type="submit" className="botao botao-principal" disabled={salvando}>
+                {salvando ? "Salvando…" : "Salvar nome"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </>
   );
 }

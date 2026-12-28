@@ -7,7 +7,7 @@ import { HorarioLoja } from "@/components/HorarioLoja";
 import { StatusLoja } from "@/components/StatusLoja";
 import { EditarHorarioLoja } from "@/components/EditarHorarioLoja";
 import { DestaquesLeque } from "@/components/DestaquesLeque";
-import { BotaoAdicionarCategoria, BotaoAdicionarProduto } from "@/components/EditarProduto";
+import { BotaoAdicionarCategoria, BotaoAdicionarProduto, ControlesCategoria } from "@/components/EditarProduto";
 import { lerCatalogoServidor } from "@/lib/catalogo-servidor";
 import { ehAdminDaPagina } from "@/lib/admin-servidor";
 import { produtosPublicos } from "@/lib/produto-validacao";
@@ -62,6 +62,22 @@ export default async function Inicio() {
         }))}
       />
 
+      {/* 47. Aviso de encomenda para festa (sem prazo inventado). */}
+      <section className="aviso-festa" aria-label="Encomenda para festa">
+        <p>
+          <strong>Vai ter festa?</strong> Encomende seu bolo com
+          antecedência pelo WhatsApp e garanta a data.
+        </p>
+        <a
+          className="botao botao-principal aviso-festa-botao"
+          href={`https://wa.me/${loja.whatsapp}?text=${encodeURIComponent("Olá! Quero encomendar um bolo para uma festa. Podem me passar as opções?")}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Encomendar pelo WhatsApp
+        </a>
+      </section>
+
       <nav className="trilho" aria-label="Categorias">
         {grupos.map((c) => (
           <a key={c.slug} href={`#${c.slug}`}>
@@ -72,7 +88,7 @@ export default async function Inicio() {
 
       {grupos.map((c) => (
         <section key={c.slug} id={c.slug} className="grupo">
-          <h2>{c.nome}</h2>
+          <h2>{c.nome} <ControlesCategoria categoria={c} /></h2>
           <ul className="grade-produtos">
             {c.itens.map((p) => <CardProduto key={p.slug} produto={p} />)}
           </ul>

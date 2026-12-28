@@ -59,7 +59,15 @@ export default async function PaginaProduto({ params }: { params: Promise<{ slug
           <h1 className="titulo-pagina">{produto.nome}</h1>
           {produto.pausado ? <p className="card-selo-pausado">Pausado</p> : null}
           {produto.observacao ? <p className="produto-obs">{produto.observacao}</p> : null}
-          <p className="produto-preco">{aPartirDe ? "A partir de " : ""}{formatarPreco(produto.preco)}</p>
+          <p className="produto-preco">
+            {produto.preco !== null && produto.precoAntigo != null && produto.precoAntigo > produto.preco ? (
+              <s className="card-preco-antigo">{formatarPreco(produto.precoAntigo)}</s>
+            ) : null}
+            {aPartirDe ? "A partir de " : ""}{formatarPreco(produto.preco)}
+            {produto.preco !== null && produto.precoAntigo != null && produto.precoAntigo > produto.preco ? (
+              <span className="card-desconto">-{Math.round((1 - produto.preco / produto.precoAntigo) * 100)}%</span>
+            ) : null}
+          </p>
           {produto.pendente ? (
             <p className="alerta" role="note">Preço a confirmar com o estabelecimento.</p>
           ) : null}

@@ -125,6 +125,16 @@ export function PedidosLoja() {
     : pedidos.filter((p) => p.status === filtro);
   const aguardando = pedidos.filter((p) => p.status === "em_analise").length;
 
+  // Resuminho do dia (dado real da lista): pedidos de hoje no fuso da
+  // loja e total vendido hoje, sem contar cancelado/negado/reembolsado.
+  const hojeSP = new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+  const pedidosHoje = pedidos.filter((p) =>
+    p.criadoEm && new Date(p.criadoEm).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }) === hojeSP
+  );
+  const vendidoHoje = pedidosHoje
+    .filter((p) => !["cancelado", "negado", "reembolsado"].includes(p.status))
+    .reduce((soma, p) => soma + (Number(p.total) || 0), 0);
+
   return (
     <section className="secao">
       <h1 className="titulo-pagina">Pedidos da loja</h1>
@@ -134,6 +144,22 @@ export function PedidosLoja() {
           ? ` ${aguardando} ${aguardando === 1 ? "pedido aguardando" : "pedidos aguardando"} sua confirmação.`
           : ""}
       </p>
+
+      {/* 48. Resuminho do dia com pop suave ao aparecer. */}
+      <div className="resumo-dia" role="status" aria-label="Resumo de hoje">
+        <div className="resumo-dia-item">
+          <strong>{pedidosHoje.length}</strong>
+          <span>{pedidosHoje.length === 1 ? "pedido hoje" : "pedidos hoje"}</span>
+        </div>
+        <div className="resumo-dia-item">
+          <strong>{formatarPreco(vendidoHoje)}</strong>
+          <span>vendido hoje</span>
+        </div>
+        <div className="resumo-dia-item">
+          <strong>{aguardando}</strong>
+          <span>aguardando confirmação</span>
+        </div>
+      </div>
 
       {liberado === false && (
         <p className="editar-loja-aviso" role="status">
