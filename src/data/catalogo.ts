@@ -55,6 +55,10 @@ export type Produto = {
   pausado?: boolean;
   /** true = destaque: entra no leque/carrossel do começo da home. */
   destaque?: boolean;
+  /** Selo do card: "mais-vendido", "novo" ou ""/ausente = nenhum. */
+  selo?: string;
+  /** Preço antigo da promoção (só exibição; venda é `preco`). */
+  precoAntigo?: number | null;
   /** Grupos vindos do banco (fase B); ausente = gruposDe do código. */
   grupos?: Grupo[];
 };

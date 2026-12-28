@@ -56,6 +56,8 @@ export type ProdutoEditado = {
   observacao: string;
   pausado: boolean;
   destaque: boolean;
+  selo: string;
+  precoAntigo: number | null;
   /** Grupos editados pela dona; null = preservar os do banco. */
   grupos: Grupo[] | null;
 };
@@ -105,6 +107,22 @@ export function validarProdutoAdmin(corpo: Record<string, unknown>): ValidacaoPr
     return { ok: false, erro: `A descrição pode ter no máximo ${DESCRICAO_MAX} letras.` };
   }
 
+  const selo = typeof corpo.selo === "string" ? corpo.selo : "";
+  if (!["", "mais-vendido", "novo"].includes(selo)) {
+    return { ok: false, erro: "Escolha um selo da lista." };
+  }
+  let precoAntigo: number | null = null;
+  if (corpo.precoAntigo !== undefined && corpo.precoAntigo !== null) {
+    if (typeof corpo.precoAntigo !== "number" || !Number.isFinite(corpo.precoAntigo)
+      || corpo.precoAntigo <= 0 || corpo.precoAntigo > PRECO_MAX
+      || Math.abs(corpo.precoAntigo * 100 - Math.round(corpo.precoAntigo * 100)) > 1e-9) {
+      return { ok: false, erro: "Informe um preço antigo válido ou deixe em branco." };
+    }
+    precoAntigo = Math.round(corpo.precoAntigo * 100) / 100;
+    if (preco !== null && precoAntigo <= preco) {
+      return { ok: false, erro: "O preço antigo precisa ser maior que o preço atual." };
+    }
+  }
   if (corpo.destaque !== undefined && typeof corpo.destaque !== "boolean") {
     return { ok: false, erro: "Produto inválido." };
   }
@@ -118,7 +136,7 @@ export function validarProdutoAdmin(corpo: Record<string, unknown>): ValidacaoPr
 
   return {
     ok: true,
-    produto: { slug, nome, categoria, preco, observacao, pausado: corpo.pausado === true, destaque: corpo.destaque === true, grupos },
+    produto: { slug, nome, categoria, preco, observacao, pausado: corpo.pausado === true, destaque: corpo.destaque === true, selo, precoAntigo, grupos },
   };
 }
 
@@ -220,6 +238,11 @@ export function produtoDaLinha(linha: unknown): Produto | null {
     foto: fotoValida(l.foto),
     pausado: l.pausado === true,
     destaque: l.destaque === true,
+    selo: ["mais-vendido", "novo"].includes(String(l.selo ?? "")) ? String(l.selo) : "",
+    precoAntigo: (() => {
+      const v = typeof l.preco_antigo === "string" ? Number(l.preco_antigo) : l.preco_antigo;
+      return typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : null;
+    })(),
     grupos: sanitizarGrupos(l.grupos),
   };
 }

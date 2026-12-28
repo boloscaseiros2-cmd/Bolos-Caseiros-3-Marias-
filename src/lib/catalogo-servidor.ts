@@ -38,9 +38,29 @@ export type CatalogoServidor = {
 const CACHE_MS = 15_000;
 let cache: { valor: CatalogoServidor; expira: number } | null = null;
 
-const COLUNAS = "slug,nome,categoria,preco,observacao,pendente,foto,pausado,destaque,ordem,grupos";
-// Antes do SQL 011 a coluna destaque não existe: lê sem ela.
+const COLUNAS = "slug,nome,categoria,preco,observacao,pendente,foto,pausado,destaque,selo,preco_antigo,ordem,grupos";
+// Antes dos SQL 011/012 as colunas novas não existem: lê sem elas.
+const COLUNAS_SEM_012 = "slug,nome,categoria,preco,observacao,pendente,foto,pausado,destaque,ordem,grupos";
 const COLUNAS_SEM_DESTAQUE = "slug,nome,categoria,preco,observacao,pendente,foto,pausado,ordem,grupos";
+
+// Linhas de produtos tentando as colunas novas e degradando sem elas.
+async function lerLinhasProdutos(
+  sb: { url: string; chave: string }
+): Promise<Response> {
+  for (const colunas of [COLUNAS, COLUNAS_SEM_012, COLUNAS_SEM_DESTAQUE]) {
+    const r = await fetchComTimeout(
+      `${sb.url}/rest/v1/produtos?select=${colunas}&order=ordem.asc,slug.asc&limit=500`,
+      { headers: cabecalhosServidor(sb.chave), cache: "no-store" },
+      TIMEOUT_LEITURA_MS
+    );
+    if (r.ok) return r;
+  }
+  return fetchComTimeout(
+    `${sb.url}/rest/v1/produtos?select=${COLUNAS_SEM_DESTAQUE}&order=ordem.asc,slug.asc&limit=500`,
+    { headers: cabecalhosServidor(sb.chave), cache: "no-store" },
+    TIMEOUT_LEITURA_MS
+  );
+}
 
 function doCodigo(liberado: boolean): CatalogoServidor {
   return {
@@ -69,18 +89,7 @@ export async function lerCatalogoServidor(
     valor = doCodigo(false);
   } else {
     try {
-      let r = await fetchComTimeout(
-        `${sb.url}/rest/v1/produtos?select=${COLUNAS}&order=ordem.asc,slug.asc&limit=500`,
-        { headers: cabecalhosServidor(sb.chave), cache: "no-store" },
-        TIMEOUT_LEITURA_MS
-      );
-      if (!r.ok) {
-        r = await fetchComTimeout(
-          `${sb.url}/rest/v1/produtos?select=${COLUNAS_SEM_DESTAQUE}&order=ordem.asc,slug.asc&limit=500`,
-          { headers: cabecalhosServidor(sb.chave), cache: "no-store" },
-          TIMEOUT_LEITURA_MS
-        );
-      }
+      const r = await lerLinhasProdutos(sb);
       if (!r.ok) {
         // Tabela ainda não criada (404) ou outra falha: código manda.
         valor = doCodigo(false);
@@ -187,6 +196,184 @@ export async function salvarCategoriaServidor(
   }
 }
 
+
+// --- Ordem, renomear e excluir (login especial) ---------------------
+
+async function patchBanco(
+  sb: { url: string; chave: string },
+  caminho: string,
+  corpo: Record<string, unknown>
+): Promise<boolean> {
+  try {
+    const r = await fetchComTimeout(
+      `${sb.url}/rest/v1/${caminho}`,
+      {
+        method: "PATCH",
+        headers: {
+          ...cabecalhosServidor(sb.chave),
+          "content-type": "application/json",
+          Prefer: "return=representation",
+        },
+        body: JSON.stringify({ ...corpo, atualizado_em: new Date().toISOString() }),
+        cache: "no-store",
+      },
+      TIMEOUT_ESCRITA_MS
+    );
+    if (!r.ok) return false;
+    const linhas = await r.json().catch(() => null);
+    return Array.isArray(linhas) && linhas.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+// Setinha subir/descer produto dentro da própria categoria: troca a
+// ordem com o vizinho. false = já é o primeiro/último ou não liberado.
+export async function moverProdutoServidor(
+  slug: string,
+  direcao: -1 | 1
+): Promise<boolean> {
+  const sb = supabaseServidor();
+  if (!sb) return false;
+  try {
+    const leitura = await lerLinhasProdutos(sb);
+    if (!leitura.ok) return false;
+    const linhas = await leitura.json().catch(() => null);
+    if (!Array.isArray(linhas)) return false;
+    const produtos = linhas
+      .map((l) => produtoDaLinha(l))
+      .filter((p): p is Produto => p !== null);
+    const ordens = new Map<string, number>();
+    for (const l of linhas as Record<string, unknown>[]) {
+      if (typeof l?.slug === "string" && typeof l?.ordem === "number") {
+        ordens.set(l.slug, l.ordem);
+      }
+    }
+    const atual = produtos.find((p) => p.slug === slug);
+    if (!atual) return false;
+    const daCategoria = produtos.filter((p) => p.categoria === atual.categoria);
+    const i = daCategoria.indexOf(atual);
+    const vizinho = daCategoria[i + direcao];
+    if (!vizinho) return false;
+    const ordemAtual = ordens.get(atual.slug) ?? i;
+    const ordemVizinho = ordens.get(vizinho.slug) ?? i + direcao;
+    // Ordens iguais (seed antigo): usa a posição para desempatar.
+    const [novaAtual, novaVizinho] = ordemAtual === ordemVizinho
+      ? [ordemVizinho + direcao, ordemAtual]
+      : [ordemVizinho, ordemAtual];
+    const okA = await patchBanco(sb, `produtos?slug=eq.${encodeURIComponent(atual.slug)}`, { ordem: novaAtual });
+    if (!okA) return false;
+    const okB = await patchBanco(sb, `produtos?slug=eq.${encodeURIComponent(vizinho.slug)}`, { ordem: novaVizinho });
+    if (!okB) return false;
+    cache = null;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+type LinhaCategoria = { slug: string; nome: string; emoji: string; ordem: number };
+
+async function lerLinhasCategorias(
+  sb: { url: string; chave: string }
+): Promise<LinhaCategoria[] | null> {
+  try {
+    const r = await fetchComTimeout(
+      `${sb.url}/rest/v1/categorias?select=slug,nome,emoji,ordem&order=ordem.asc,slug.asc&limit=100`,
+      { headers: cabecalhosServidor(sb.chave), cache: "no-store" },
+      TIMEOUT_LEITURA_MS
+    );
+    if (!r.ok) return null;
+    const linhas = await r.json().catch(() => null);
+    if (!Array.isArray(linhas)) return null;
+    return (linhas as Record<string, unknown>[])
+      .filter((l) => slugValido(l?.slug) && typeof l?.nome === "string")
+      .map((l, i) => ({
+        slug: l.slug as string,
+        nome: String(l.nome),
+        emoji: typeof l.emoji === "string" ? l.emoji : "",
+        ordem: typeof l.ordem === "number" ? l.ordem : i,
+      }));
+  } catch {
+    return null;
+  }
+}
+
+// Setinha subir/descer categoria no trilho.
+export async function moverCategoriaServidor(
+  slug: string,
+  direcao: -1 | 1
+): Promise<boolean> {
+  const sb = supabaseServidor();
+  if (!sb) return false;
+  const categorias = await lerLinhasCategorias(sb);
+  if (!categorias) return false;
+  const i = categorias.findIndex((c) => c.slug === slug);
+  const vizinha = categorias[i + direcao];
+  if (i < 0 || !vizinha) return false;
+  const atual = categorias[i];
+  const [novaAtual, novaVizinha] = atual.ordem === vizinha.ordem
+    ? [vizinha.ordem + direcao, atual.ordem]
+    : [vizinha.ordem, atual.ordem];
+  const okA = await patchBanco(sb, `categorias?slug=eq.${encodeURIComponent(atual.slug)}`, { ordem: novaAtual });
+  if (!okA) return false;
+  const okB = await patchBanco(sb, `categorias?slug=eq.${encodeURIComponent(vizinha.slug)}`, { ordem: novaVizinha });
+  if (!okB) return false;
+  cache = null;
+  return true;
+}
+
+export async function renomearCategoriaServidor(
+  slug: string,
+  nome: string,
+  emoji: string
+): Promise<boolean> {
+  const sb = supabaseServidor();
+  if (!sb) return false;
+  const ok = await patchBanco(sb, `categorias?slug=eq.${encodeURIComponent(slug)}`, { nome, emoji });
+  if (ok) cache = null;
+  return ok;
+}
+
+export type ResultadoExcluirCategoria =
+  | { ok: true }
+  | { ok: false; motivo: "nao-liberado" | "com-produtos" };
+
+// Excluir categoria só sem nenhum produto nela (pausado conta).
+export async function excluirCategoriaServidor(
+  slug: string
+): Promise<ResultadoExcluirCategoria> {
+  const sb = supabaseServidor();
+  if (!sb) return { ok: false, motivo: "nao-liberado" };
+  try {
+    const leitura = await lerLinhasProdutos(sb);
+    if (!leitura.ok) return { ok: false, motivo: "nao-liberado" };
+    const linhas = await leitura.json().catch(() => null);
+    if (!Array.isArray(linhas)) return { ok: false, motivo: "nao-liberado" };
+    const temProduto = (linhas as Record<string, unknown>[])
+      .some((l) => l?.categoria === slug);
+    if (temProduto) return { ok: false, motivo: "com-produtos" };
+    const r = await fetchComTimeout(
+      `${sb.url}/rest/v1/categorias?slug=eq.${encodeURIComponent(slug)}`,
+      {
+        method: "DELETE",
+        headers: { ...cabecalhosServidor(sb.chave), Prefer: "return=representation" },
+        cache: "no-store",
+      },
+      TIMEOUT_ESCRITA_MS
+    );
+    if (!r.ok) return { ok: false, motivo: "nao-liberado" };
+    const apagadas = await r.json().catch(() => null);
+    if (!Array.isArray(apagadas) || !apagadas.length) {
+      return { ok: false, motivo: "nao-liberado" };
+    }
+    cache = null;
+    return { ok: true };
+  } catch {
+    return { ok: false, motivo: "nao-liberado" };
+  }
+}
+
 // Catálogo que o cliente pode ver/comprar (sem pausados).
 export async function lerCatalogoPublicoServidor(): Promise<Produto[]> {
   const { produtos } = await lerCatalogoServidor();
@@ -214,18 +401,7 @@ export async function salvarProdutoServidor(
   try {
     // Estado real do banco (sem cache e sem fallback do código): é ele
     // que diz se a edição está liberada e quais slugs já existem.
-    let leitura = await fetchComTimeout(
-      `${sb.url}/rest/v1/produtos?select=${COLUNAS}&order=ordem.asc,slug.asc&limit=500`,
-      { headers: cabecalhosServidor(sb.chave), cache: "no-store" },
-      TIMEOUT_LEITURA_MS
-    );
-    if (!leitura.ok) {
-      leitura = await fetchComTimeout(
-        `${sb.url}/rest/v1/produtos?select=${COLUNAS_SEM_DESTAQUE}&order=ordem.asc,slug.asc&limit=500`,
-        { headers: cabecalhosServidor(sb.chave), cache: "no-store" },
-        TIMEOUT_LEITURA_MS
-      );
-    }
+    const leitura = await lerLinhasProdutos(sb);
     if (!leitura.ok) return { ok: false, motivo: "nao-liberado" };
     const linhas = await leitura.json().catch(() => null);
     if (!Array.isArray(linhas)) return { ok: false, motivo: "nao-liberado" };
@@ -260,6 +436,8 @@ export async function salvarProdutoServidor(
       foto: atual?.foto ?? null,
       pausado: editado.pausado,
       destaque: editado.destaque,
+      selo: editado.selo,
+      preco_antigo: editado.precoAntigo,
       ordem,
       // Grupos editados na folha valem; sem edição, preserva os atuais.
       grupos: editado.grupos ?? atual?.grupos ?? [],
@@ -289,9 +467,14 @@ export async function salvarProdutoServidor(
         );
     let r = await enviar(linha);
     if (!r.ok) {
-      // SQL 011 ainda não rodado: salva sem a coluna destaque.
-      const { destaque: _destaque, ...semDestaque } = linha;
-      r = await enviar(semDestaque);
+      // SQL 012 ainda não rodado: salva sem selo/preço antigo.
+      const { selo: _selo, preco_antigo: _pa, ...sem012 } = linha;
+      r = await enviar(sem012);
+      if (!r.ok) {
+        // SQL 011 também não: salva sem a coluna destaque.
+        const { destaque: _destaque, ...semDestaque } = sem012;
+        r = await enviar(semDestaque);
+      }
     }
     if (!r.ok) return { ok: false, motivo: "nao-liberado" };
     const gravadas = await r.json().catch(() => null);
