@@ -734,12 +734,6 @@ export function PaginaCheckout() {
         </button>
       </div>
 
-      <p className="nota-finalizacao">
-        Ao finalizar, o pedido é registrado e abre uma conversa no WhatsApp com a
-        mensagem do pedido pronta para você conferir e enviar.{" "}
-        <strong>Isso não significa que o pedido foi recebido</strong> — a confirmação depende do
-        estabelecimento.
-      </p>
 
       {avisoRegistro ? (
         <p className="alerta" role="status">{avisoRegistro}</p>
